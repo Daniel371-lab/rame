@@ -4,6 +4,8 @@ import 'core/theme/app_theme.dart';
 import 'features/dashboard/providers/dashboard_provider.dart';
 import 'features/dashboard/screens/dashboard_screen.dart';
 import 'shared/widgets/app_drawer.dart';
+import 'features/diary/screens/diary_screen.dart';
+import 'features/tasks/screens/tasks_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,9 +22,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case 0:
         return const DashboardScreen();
       case 1:
-        return const _PlaceholderScreen(icon: '📖', title: 'Diario');
+  return const DiaryScreen();
       case 2:
-        return const _PlaceholderScreen(icon: '✓', title: 'Tareas');
+  return const TasksScreen();
       case 3:
         return const _PlaceholderScreen(icon: '?', title: 'Ayuda');
       default:
