@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'core/theme/app_theme.dart';
+import 'home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,25 +27,8 @@ class RameApp extends StatelessWidget {
     return MaterialApp(
       title: 'Ramé',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF7C3AED),
-        ),
-        useMaterial3: true,
-      ),
-      home: const Scaffold(
-        backgroundColor: Color(0xFFFAF7FF),
-        body: Center(
-          child: Text(
-            'Ramé ✦',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF7C3AED),
-            ),
-          ),
-        ),
-      ),
+      theme: AppTheme.theme,
+      home: const HomeScreen(),
     );
   }
 }
