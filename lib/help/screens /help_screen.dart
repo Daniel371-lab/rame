@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
+import 'calm_screen.dart';
+import 'refuge_screen.dart';
+import 'express_screen.dart';
+
+class HelpScreen extends StatelessWidget {
+  const HelpScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 16),
+              Center(
+                child: Text(
+                  'M I   E S P A C I O',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 6,
+                    color: AppColors.gold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Center(
+                child: Text(
+                  '¿Qué necesitás en este momento?',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 48),
+              _HelpOption(
+                title: 'CALMAR',
+                subtitle: 'Ansiedad · Agobio · Pánico · Estrés',
+                filled: true,
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const CalmScreen())),
+              ),
+              const SizedBox(height: 16),
+              _HelpOption(
+                title: 'REFUGIO',
+                subtitle: 'Tristeza · Vacío · Bloqueo emocional',
+                filled: false,
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const RefugeScreen())),
+              ),
+              const SizedBox(height: 16),
+              _HelpOption(
+                title: 'EXPRESAR',
+                subtitle: 'Soltá lo que cargás',
+                filled: false,
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const ExpressScreen())),
+              ),
+              const Spacer(),
+              const Center(
+                child: Text('🦋', style: TextStyle(fontSize: 36)),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HelpOption extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool filled;
+  final VoidCallback onTap;
+
+  const _HelpOption({
+    required this.title,
+    required this.subtitle,
+    required this.filled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+        decoration: BoxDecoration(
+          color: filled ? AppColors.primaryDeep : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: filled ? AppColors.primaryDeep : AppColors.textPrimary,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 3,
+                color: filled ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 12,
+                color: filled ? Colors.white60 : AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

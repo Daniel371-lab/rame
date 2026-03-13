@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class DiaryEntry {
   final String id;
   final String emoji;
@@ -5,6 +7,7 @@ class DiaryEntry {
   final String? title;
   final String content;
   final DateTime createdAt;
+  final Color paperColor;
 
   DiaryEntry({
     required this.id,
@@ -13,6 +16,7 @@ class DiaryEntry {
     this.title,
     required this.content,
     required this.createdAt,
+    this.paperColor = Colors.white,
   });
 
   String get displayTitle {
@@ -31,6 +35,7 @@ class DiaryEntry {
     String? title,
     String? content,
     DateTime? createdAt,
+    Color? paperColor,
   }) {
     return DiaryEntry(
       id: id ?? this.id,
@@ -39,6 +44,7 @@ class DiaryEntry {
       title: title ?? this.title,
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
+      paperColor: paperColor ?? this.paperColor,
     );
   }
 
@@ -50,6 +56,7 @@ class DiaryEntry {
       'title': title,
       'content': content,
       'createdAt': createdAt.toIso8601String(),
+      'paperColor': paperColor.value,
     };
   }
 
@@ -61,6 +68,7 @@ class DiaryEntry {
       title: map['title'],
       content: map['content'],
       createdAt: DateTime.parse(map['createdAt']),
+      paperColor: Color(map['paperColor'] ?? Colors.white.value),
     );
   }
 }

@@ -16,6 +16,21 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
   final _contentController = TextEditingController();
   String _selectedEmoji = '';
   String _selectedLabel = '';
+  Color _paperColor = Colors.white;
+
+  final List<Color> _paperColors = [
+    Colors.white,
+    const Color(0xFFEDE7F6),
+    const Color(0xFFE3F2FD),
+    const Color(0xFFE1F5FE),
+    const Color(0xFFE8F5E9),
+    const Color(0xFFE0F2F1),
+    const Color(0xFFFFFDE7),
+    const Color(0xFFFFF3E0),
+    const Color(0xFFFCE4EC),
+    const Color(0xFFFFEBEE),
+    const Color(0xFFECEFF1),
+  ];
 
   final List<Map<String, String>> _emojis = [
     {'emoji': '😊', 'label': 'Feliz'},
@@ -48,6 +63,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
       _selectedLabel = widget.entry!.emojiLabel;
       _titleController.text = widget.entry!.title ?? '';
       _contentController.text = widget.entry!.content;
+      _paperColor = widget.entry!.paperColor;
     }
   }
 
@@ -81,6 +97,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
           : _titleController.text.trim(),
       content: _contentController.text.trim(),
       createdAt: widget.entry?.createdAt ?? DateTime.now(),
+      paperColor: _paperColor,
     );
 
     Navigator.pop(context, entry);
@@ -91,7 +108,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     final isEditing = widget.entry != null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: _paperColor,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         leading: IconButton(
@@ -201,6 +218,58 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
             ),
             const SizedBox(height: 24),
             const Text(
+              'Color del papel',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _paperColors.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final color = _paperColors[index];
+                  final isSelected = _paperColor == color;
+                  return GestureDetector(
+                    onTap: () => setState(() => _paperColor = color),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.border,
+                          width: isSelected ? 3 : 1.5,
+                        ),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: AppColors.primary.withOpacity(0.3),
+                                  blurRadius: 8,
+                                )
+                              ]
+                            : [],
+                      ),
+                      child: isSelected
+                          ? const Icon(Icons.check,
+                              color: AppColors.primary, size: 18)
+                          : null,
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
               'Título (opcional)',
               style: TextStyle(
                 fontSize: 14,
@@ -215,7 +284,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 hintText: 'Dale un nombre a esta entrada...',
                 hintStyle: const TextStyle(color: AppColors.textMuted),
                 filled: true,
-                fillColor: AppColors.surface,
+                fillColor: Colors.white.withOpacity(0.7),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: const BorderSide(color: AppColors.border),
@@ -226,8 +295,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                      color: AppColors.primary, width: 2),
+                  borderSide:
+                      const BorderSide(color: AppColors.primary, width: 2),
                 ),
               ),
             ),
@@ -248,7 +317,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 hintText: 'Contá cómo fue tu día...',
                 hintStyle: const TextStyle(color: AppColors.textMuted),
                 filled: true,
-                fillColor: AppColors.surface,
+                fillColor: Colors.white.withOpacity(0.7),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: const BorderSide(color: AppColors.border),
@@ -259,8 +328,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                      color: AppColors.primary, width: 2),
+                  borderSide:
+                      const BorderSide(color: AppColors.primary, width: 2),
                 ),
               ),
             ),
