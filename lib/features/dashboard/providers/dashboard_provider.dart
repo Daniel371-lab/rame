@@ -1,15 +1,19 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../tasks/models/task_model.dart';
 import '../../../core/constants/quotes.dart';
 
 class DashboardProvider extends ChangeNotifier {
   String _quote = '';
-  bool _isLoading = false;
-  int _completedToday = 0;
+  List<TaskModel> _tasks = [];
 
   String get quote => _quote;
-  bool get isLoading => _isLoading;
-  int get completedToday => _completedToday;
+
+  List<TaskModel> get topTasks {
+    final pending = _tasks.where((t) => !t.isCompleted).toList();
+    pending.sort((a, b) => a.priority.order.compareTo(b.priority.order));
+    return pending.take(5).toList();
+  }
 
   void init() {
     _pickRandomQuote();
@@ -23,5 +27,10 @@ class DashboardProvider extends ChangeNotifier {
 
   void refreshQuote() {
     _pickRandomQuote();
+  }
+
+  void updateTasks(List<TaskModel> tasks) {
+    _tasks = tasks;
+    notifyListeners();
   }
 }
