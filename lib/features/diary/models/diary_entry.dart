@@ -1,6 +1,7 @@
 class DiaryEntry {
   final String id;
   final String emoji;
+  final String emojiLabel;
   final String? title;
   final String content;
   final DateTime createdAt;
@@ -8,6 +9,7 @@ class DiaryEntry {
   DiaryEntry({
     required this.id,
     required this.emoji,
+    required this.emojiLabel,
     this.title,
     required this.content,
     required this.createdAt,
@@ -25,6 +27,7 @@ class DiaryEntry {
   DiaryEntry copyWith({
     String? id,
     String? emoji,
+    String? emojiLabel,
     String? title,
     String? content,
     DateTime? createdAt,
@@ -32,6 +35,7 @@ class DiaryEntry {
     return DiaryEntry(
       id: id ?? this.id,
       emoji: emoji ?? this.emoji,
+      emojiLabel: emojiLabel ?? this.emojiLabel,
       title: title ?? this.title,
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
@@ -42,6 +46,7 @@ class DiaryEntry {
     return {
       'id': id,
       'emoji': emoji,
+      'emojiLabel': emojiLabel,
       'title': title,
       'content': content,
       'createdAt': createdAt.toIso8601String(),
@@ -52,6 +57,7 @@ class DiaryEntry {
     return DiaryEntry(
       id: map['id'],
       emoji: map['emoji'],
+      emojiLabel: map['emojiLabel'] ?? '',
       title: map['title'],
       content: map['content'],
       createdAt: DateTime.parse(map['createdAt']),

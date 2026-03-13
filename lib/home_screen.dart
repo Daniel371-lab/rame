@@ -20,7 +20,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildScreen(int index) {
     switch (index) {
       case 0:
-        return const DashboardScreen();
+  return DashboardScreen(
+    onGoToTasks: () => setState(() => _currentIndex = 2),
+  );
       case 1:
   return const DiaryScreen();
       case 2:

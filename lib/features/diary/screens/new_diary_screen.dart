@@ -15,12 +15,29 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
   String _selectedEmoji = '';
+  String _selectedLabel = '';
 
-  final List<String> _emojis = [
-    '😊', '😄', '🥰', '😎', '🤩',
-    '😌', '🙂', '😐', '😔', '😢',
-    '😤', '😠', '😰', '😴', '🤒',
-    '🥳', '😇', '🤔', '😮', '🥺',
+  final List<Map<String, String>> _emojis = [
+    {'emoji': '😊', 'label': 'Feliz'},
+    {'emoji': '🥰', 'label': 'Amoroso'},
+    {'emoji': '🤩', 'label': 'Emocionado'},
+    {'emoji': '😌', 'label': 'En calma'},
+    {'emoji': '🥳', 'label': 'Celebrando'},
+    {'emoji': '😇', 'label': 'Agradecido'},
+    {'emoji': '🤔', 'label': 'Pensativo'},
+    {'emoji': '😮', 'label': 'Sorprendido'},
+    {'emoji': '😎', 'label': 'Seguro'},
+    {'emoji': '😐', 'label': 'Neutral'},
+    {'emoji': '😔', 'label': 'Melancólico'},
+    {'emoji': '😢', 'label': 'Triste'},
+    {'emoji': '😰', 'label': 'Ansioso'},
+    {'emoji': '😤', 'label': 'Frustrado'},
+    {'emoji': '😠', 'label': 'Enojado'},
+    {'emoji': '🥺', 'label': 'Vulnerable'},
+    {'emoji': '😴', 'label': 'Agotado'},
+    {'emoji': '🤒', 'label': 'Enfermo'},
+    {'emoji': '💪', 'label': 'Motivado'},
+    {'emoji': '🌧️', 'label': 'Abrumado'},
   ];
 
   @override
@@ -28,6 +45,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     super.initState();
     if (widget.entry != null) {
       _selectedEmoji = widget.entry!.emoji;
+      _selectedLabel = widget.entry!.emojiLabel;
       _titleController.text = widget.entry!.title ?? '';
       _contentController.text = widget.entry!.content;
     }
@@ -57,6 +75,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     final entry = DiaryEntry(
       id: widget.entry?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       emoji: _selectedEmoji,
+      emojiLabel: _selectedLabel,
       title: _titleController.text.trim().isEmpty
           ? null
           : _titleController.text.trim(),
@@ -121,13 +140,18 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 crossAxisCount: 5,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
+                childAspectRatio: 0.85,
               ),
               itemCount: _emojis.length,
               itemBuilder: (context, index) {
-                final emoji = _emojis[index];
+                final emoji = _emojis[index]['emoji']!;
+                final label = _emojis[index]['label']!;
                 final isSelected = _selectedEmoji == emoji;
                 return GestureDetector(
-                  onTap: () => setState(() => _selectedEmoji = emoji),
+                  onTap: () => setState(() {
+                    _selectedEmoji = emoji;
+                    _selectedLabel = label;
+                  }),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     decoration: BoxDecoration(
@@ -151,9 +175,25 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                             ]
                           : [],
                     ),
-                    child: Center(
-                      child: Text(emoji,
-                          style: const TextStyle(fontSize: 26)),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(emoji, style: const TextStyle(fontSize: 22)),
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: isSelected
+                                ? Colors.white
+                                : AppColors.textMuted,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
                 );

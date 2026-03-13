@@ -60,15 +60,26 @@ class DiaryDetailScreen extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        width: 56,
-                        height: 56,
+                        width: 64,
+                        height: 64,
                         decoration: BoxDecoration(
                           color: AppColors.primary.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(18),
                         ),
-                        child: Center(
-                          child: Text(entry.emoji,
-                              style: const TextStyle(fontSize: 30)),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(entry.emoji,
+                                style: const TextStyle(fontSize: 28)),
+                            Text(
+                              entry.emojiLabel,
+                              style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -98,10 +109,7 @@ class DiaryDetailScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Container(
-                    height: 1,
-                    color: AppColors.border,
-                  ),
+                  Container(height: 1, color: AppColors.border),
                   const SizedBox(height: 20),
                   Text(
                     entry.content,
