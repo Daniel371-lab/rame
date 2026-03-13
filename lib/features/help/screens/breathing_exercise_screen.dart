@@ -83,12 +83,9 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
   void _runStep() {
     final step = _steps[_currentStep];
     final seconds = step['seconds'] as int;
-
     setState(() => _secondsLeft = seconds);
-
     _controller.duration = Duration(seconds: seconds);
     _controller.forward(from: 0);
-
     _stepTimer?.cancel();
     _stepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() => _secondsLeft--);
@@ -137,14 +134,16 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
           steps: _steps,
         );
       case BreathingExercise.circle:
-      case BreathingExercise.simple:
-        return _CircleBreathing(
+        return _BarBreathing(
           controller: _controller,
           currentStep: _currentStep,
           steps: _steps,
-          label: _isRunning
-              ? _steps[_currentStep]['label']
-              : '',
+        );
+      case BreathingExercise.simple:
+        return _LungsBreathing(
+          controller: _controller,
+          currentStep: _currentStep,
+          steps: _steps,
         );
     }
   }
@@ -182,7 +181,7 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             if (_isRunning)
               Text(
                 'Ciclo ${_cycles + 1} de 3',
@@ -191,16 +190,20 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                   color: AppColors.textMuted,
                 ),
               ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             Expanded(child: _buildVisual()),
             const SizedBox(height: 24),
             if (_isRunning) ...[
-              Text(
-                currentLabel,
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: currentColor,
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 400),
+                child: Text(
+                  currentLabel,
+                  key: ValueKey(currentLabel),
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: currentColor,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -408,12 +411,6 @@ class _SquarePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    final paintActive = Paint()
-      ..color = activeColor
-      ..strokeWidth = 4
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
     final rect = RRect.fromRectAndRadius(
       Rect.fromLTRB(left, top, right, bottom),
       const Radius.circular(12),
@@ -421,7 +418,6 @@ class _SquarePainter extends CustomPainter {
     canvas.drawRRect(rect, paintLine);
 
     final perimeter = squareSize * 4;
-    final stepLength = squareSize;
     final totalProgress = (currentStep + progress) / 4;
     final dotDistance = totalProgress * perimeter;
 
@@ -440,15 +436,12 @@ class _SquarePainter extends CustomPainter {
     canvas.drawCircle(dotPos, 10, paintDot);
 
     final labels = ['Inhalá', 'Retené', 'Exhalá', 'Retené'];
-    final textStyle = TextStyle(
-      color: AppColors.textMuted,
-      fontSize: 11,
-    );
+    final textStyle = TextStyle(color: AppColors.textMuted, fontSize: 11);
     final positions = [
       Offset(center.dx, top - 20),
-      Offset(right + 20, center.dy),
+      Offset(right + 36, center.dy),
       Offset(center.dx, bottom + 20),
-      Offset(left - 20, center.dy),
+      Offset(left - 36, center.dy),
     ];
 
     for (int i = 0; i < labels.length; i++) {
@@ -464,17 +457,15 @@ class _SquarePainter extends CustomPainter {
   bool shouldRepaint(_SquarePainter old) => old.progress != progress;
 }
 
-class _CircleBreathing extends StatelessWidget {
+class _BarBreathing extends StatelessWidget {
   final AnimationController controller;
   final int currentStep;
   final List<Map<String, dynamic>> steps;
-  final String label;
 
-  const _CircleBreathing({
+  const _BarBreathing({
     required this.controller,
     required this.currentStep,
     required this.steps,
-    required this.label,
   });
 
   @override
@@ -482,37 +473,128 @@ class _CircleBreathing extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
-        final isInhale = steps[currentStep]['label'] == 'Inhalá';
-        final scale = isInhale
-            ? 0.5 + controller.value * 0.5
-            : 1.0 - controller.value * 0.5;
+        final label = steps[currentStep]['label'] as String;
         final color = steps[currentStep]['color'] as Color;
+        double barHeight;
+        if (label == 'Inhalá') {
+          barHeight = controller.value;
+        } else if (label == 'Exhalá') {
+          barHeight = 1.0 - controller.value;
+        } else {
+          barHeight = 1.0;
+        }
 
         return Center(
-          child: Transform.scale(
-            scale: scale,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color.withOpacity(0.15),
-                border: Border.all(color: color, width: 3),
-              ),
-              child: Center(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('exhalar', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              const SizedBox(height: 8),
+              Container(
+                width: 80,
+                height: 220,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(40),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 100),
+                      height: 220 * barHeight,
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.7),
+                        borderRadius: BorderRadius.circular(40),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
+              const SizedBox(height: 8),
+              const Text('inhalar', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+            ],
           ),
         );
       },
+    );
+  }
+}
+
+class _LungsBreathing extends StatelessWidget {
+  final AnimationController controller;
+  final int currentStep;
+  final List<Map<String, dynamic>> steps;
+
+  const _LungsBreathing({
+    required this.controller,
+    required this.currentStep,
+    required this.steps,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final label = steps[currentStep]['label'] as String;
+        final color = steps[currentStep]['color'] as Color;
+        final scale = label == 'Inhalá'
+            ? 0.7 + controller.value * 0.3
+            : 1.0 - controller.value * 0.3;
+
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Transform.scale(
+                scale: scale,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _Lung(color: color, isLeft: true),
+                    const SizedBox(width: 12),
+                    _Lung(color: color, isLeft: false),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Lung extends StatelessWidget {
+  final Color color;
+  final bool isLeft;
+
+  const _Lung({required this.color, required this.isLeft});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 90,
+      height: 140,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.only(
+          topLeft: isLeft ? const Radius.circular(50) : const Radius.circular(10),
+          topRight: isLeft ? const Radius.circular(10) : const Radius.circular(50),
+          bottomLeft: const Radius.circular(40),
+          bottomRight: const Radius.circular(40),
+        ),
+        border: Border.all(color: color, width: 2.5),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.air,
+          color: color.withOpacity(0.6),
+          size: 32,
+        ),
+      ),
     );
   }
 }

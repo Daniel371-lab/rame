@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -10,10 +10,9 @@ class ExpressScreen extends StatefulWidget {
 }
 
 class _ExpressScreenState extends State<ExpressScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final _controller = TextEditingController();
   late AnimationController _burnController;
-  late Animation<double> _burnAnimation;
   bool _isBurning = false;
   bool _burned = false;
 
@@ -22,10 +21,7 @@ class _ExpressScreenState extends State<ExpressScreen>
     super.initState();
     _burnController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 3),
-    );
-    _burnAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _burnController, curve: Curves.easeIn),
+      duration: const Duration(seconds: 6),
     );
     _burnController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
@@ -49,7 +45,6 @@ class _ExpressScreenState extends State<ExpressScreen>
       );
       return;
     }
-
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -132,55 +127,83 @@ class _ExpressScreenState extends State<ExpressScreen>
           child: Text(
             'Escribí todo lo que cargás.\nNadie lo verá.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
         ),
         const SizedBox(height: 24),
         Expanded(
           child: AnimatedBuilder(
-            animation: _burnAnimation,
+            animation: _burnController,
             builder: (context, child) {
-              return Opacity(
-                opacity: _isBurning ? _burnAnimation.value : 1.0,
-                child: Transform.scale(
-                  scale: _isBurning ? _burnAnimation.value : 1.0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFFDE7),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _isBurning
-                              ? Colors.deepOrange.withOpacity(
-                                  1 - _burnAnimation.value)
-                              : Colors.transparent,
-                          blurRadius: 20,
-                          spreadRadius: 4,
+              final t = _burnController.value;
+              final paperColor = Color.lerp(
+                const Color(0xFFFFFDE7),
+                const Color(0xFF1A0A00),
+                Curves.easeIn.transform(t),
+              )!;
+              final borderColor = Color.lerp(
+                AppColors.border,
+                Colors.deepOrange.shade900,
+                Curves.easeIn.transform(t),
+              )!;
+              final textColor = Color.lerp(
+                AppColors.textPrimary,
+                Colors.grey.shade700,
+                Curves.easeIn.transform(t),
+              )!;
+              final glowOpacity = (t * 0.8).clamp(0.0, 0.8);
+              final scale = 1.0 - (t * 0.08);
+
+              return Transform.scale(
+                scale: scale,
+                child: Stack(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: paperColor,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.deepOrange.withOpacity(glowOpacity),
+                            blurRadius: 40,
+                            spreadRadius: 8,
+                          ),
+                          BoxShadow(
+                            color: Colors.orange.withOpacity(glowOpacity * 0.5),
+                            blurRadius: 20,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: _controller,
+                        maxLines: null,
+                        expands: true,
+                        enabled: !_isBurning,
+                        decoration: const InputDecoration(
+                          hintText: 'Escribí aquí todo lo que sentís...',
+                          hintStyle: TextStyle(color: AppColors.textMuted),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.all(20),
                         ),
-                      ],
-                    ),
-                    child: TextField(
-                      controller: _controller,
-                      maxLines: null,
-                      expands: true,
-                      enabled: !_isBurning,
-                      decoration: const InputDecoration(
-                        hintText: 'Escribí aquí todo lo que sentís...',
-                        hintStyle: TextStyle(color: AppColors.textMuted),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.all(20),
-                      ),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        color: AppColors.textPrimary,
-                        height: 1.7,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: textColor,
+                          height: 1.7,
+                        ),
                       ),
                     ),
-                  ),
+                    if (_isBurning)
+                      Positioned.fill(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: CustomPaint(
+                            painter: _BurnPainter(t),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               );
             },
@@ -231,7 +254,7 @@ class _ExpressScreenState extends State<ExpressScreen>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text('🔥', style: TextStyle(fontSize: 72)),
+        const Text('🌫️', style: TextStyle(fontSize: 72)),
         const SizedBox(height: 24),
         const Text(
           'Lo soltaste',
@@ -298,4 +321,60 @@ class _ExpressScreenState extends State<ExpressScreen>
       ],
     );
   }
+}
+
+class _BurnPainter extends CustomPainter {
+  final double progress;
+  final Random _random = Random(42);
+
+  _BurnPainter(this.progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress < 0.1) return;
+
+    final burnEdge = progress * (size.height + 100) - 50;
+
+    for (int i = 0; i < 120; i++) {
+      final x = _random.nextDouble() * size.width;
+      final y = _random.nextDouble() * size.height;
+
+      final distFromEdge = burnEdge - y;
+
+      if (distFromEdge < 0) continue;
+
+      if (distFromEdge < 30) {
+        final edgeProgress = distFromEdge / 30;
+        final flickerSeed = (i * 13 + (progress * 20).toInt()) % 5;
+        final flicker = flickerSeed / 5.0;
+
+        final flamePaint = Paint()
+          ..color = Color.lerp(
+            Colors.yellow.withOpacity(0.9),
+            Colors.deepOrange.withOpacity(0.6),
+            flicker,
+          )!;
+        canvas.drawCircle(Offset(x, y), (1 - edgeProgress) * 4 + 1, flamePaint);
+      } else if (distFromEdge < 80) {
+        final ashProgress = (distFromEdge - 30) / 50;
+        final ashColor = Color.lerp(
+          Colors.grey.shade600,
+          Colors.grey.shade300,
+          ashProgress,
+        )!.withOpacity(0.7 * (1 - ashProgress * 0.5));
+        final radius = _random.nextDouble() * 2.5 + 0.5;
+        canvas.drawCircle(Offset(x, y), radius, Paint()..color = ashColor);
+      }
+    }
+
+    final charPaint = Paint()
+      ..color = const Color(0xFF1A0A00).withOpacity(0.85);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, burnEdge - 25),
+      charPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BurnPainter old) => old.progress != progress;
 }
