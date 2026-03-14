@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/dashboard_provider.dart';
-import '../widgets/welcome_card.dart';
-import '../widgets/stats_row.dart';
+import '../../habits/providers/habit_provider.dart';
+import '../../habits/models/habit_model.dart';
+import '../../habits/widgets/habit_tile.dart';
+import '../../habits/screens/new_habit_screen.dart';
 import '../../tasks/models/task_model.dart';
+import '../widgets/welcome_card.dart';
 import '../../../core/theme/app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -24,10 +27,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
+  void _openNewHabit(BuildContext context) async {
+    final result = await Navigator.push<HabitModel>(
+      context,
+      MaterialPageRoute(builder: (_) => const NewHabitScreen()),
+    );
+    if (result != null && context.mounted) {
+      context.read<HabitProvider>().addHabit(result);
+    }
+  }
+
+  void _openEditHabit(BuildContext context, HabitModel habit) async {
+    final result = await Navigator.push<HabitModel>(
+      context,
+      MaterialPageRoute(builder: (_) => NewHabitScreen(habit: habit)),
+    );
+    if (result != null && context.mounted) {
+      context.read<HabitProvider>().editHabit(result);
+    }
+  }
+
+  void _deleteHabit(BuildContext context, String habitId) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Eliminar hábito'),
+        content: const Text('¿Estás seguro que querés eliminar este hábito?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar',
+                style: TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () {
+              context.read<HabitProvider>().deleteHabit(habitId);
+              Navigator.pop(context);
+            },
+            child: Text('Eliminar',
+                style: TextStyle(color: Colors.red.shade400)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Consumer<DashboardProvider>(
-      builder: (context, provider, _) {
+    return Consumer2<DashboardProvider, HabitProvider>(
+      builder: (context, dashboard, habits, _) {
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           child: Column(
@@ -35,9 +85,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               WelcomeCard(
                 userName: 'Julio',
-                quote: provider.quote,
-                onRefreshQuote: provider.refreshQuote,
+                quote: dashboard.quote,
+                onRefreshQuote: dashboard.refreshQuote,
               ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Mis hábitos de hoy',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (habits.todayTotal > 0)
+                        Text(
+                          '${habits.todayCompleted} de ${habits.todayTotal} completados',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                  GestureDetector(
+                    onTap: () => _openNewHabit(context),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.add,
+                          color: Colors.white, size: 20),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              habits.todayHabits.isEmpty
+                  ? _buildEmptyHabits(context)
+                  : ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: habits.todayHabits.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final habit = habits.todayHabits[index];
+                        return HabitTile(
+                          habit: habit,
+                          onToggle: () =>
+                              context.read<HabitProvider>().toggleToday(habit.id),
+                          onEdit: () => _openEditHabit(context, habit),
+                          onDelete: () => _deleteHabit(context, habit.id),
+                        );
+                      },
+                    ),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -72,16 +182,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              provider.topTasks.isEmpty
+              dashboard.topTasks.isEmpty
                   ? _buildEmptyTasks()
                   : ListView.separated(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: provider.topTasks.length,
+                      itemCount: dashboard.topTasks.length,
                       separatorBuilder: (_, __) =>
                           const SizedBox(height: 10),
                       itemBuilder: (context, index) {
-                        final task = provider.topTasks[index];
+                        final task = dashboard.topTasks[index];
                         return _DashboardTaskCard(task: task);
                       },
                     ),
@@ -92,35 +202,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _buildEmptyHabits(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _openNewHabit(context),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: const Column(
+          children: [
+            Text('✨', style: TextStyle(fontSize: 28)),
+            SizedBox(height: 8),
+            Text(
+              'No tenés hábitos para hoy',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryDeep,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Tocá para crear tu primer hábito',
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildEmptyTasks() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
       child: const Column(
         children: [
-          Text('✨', style: TextStyle(fontSize: 36)),
-          SizedBox(height: 12),
+          Text('✨', style: TextStyle(fontSize: 28)),
+          SizedBox(height: 8),
           Text(
             '¡Todo al día!',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
               color: AppColors.primaryDeep,
             ),
           ),
-          SizedBox(height: 6),
+          SizedBox(height: 4),
           Text(
             'No tenés tareas pendientes.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.primaryDark,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -190,7 +330,8 @@ class _DashboardTaskCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: _priorityBgColor,
               borderRadius: BorderRadius.circular(20),
