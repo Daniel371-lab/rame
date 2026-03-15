@@ -5,6 +5,8 @@ class HabitModel {
   final List<int> weekDays;
   final DateTime createdAt;
   final List<DateTime> completedDates;
+  final int? reminderHour;
+  final int? reminderMinute;
 
   HabitModel({
     required this.id,
@@ -13,7 +15,16 @@ class HabitModel {
     required this.weekDays,
     required this.createdAt,
     this.completedDates = const [],
+    this.reminderHour,
+    this.reminderMinute,
   });
+
+  String? get reminderLabel {
+    if (reminderHour == null || reminderMinute == null) return null;
+    final h = reminderHour.toString().padLeft(2, '0');
+    final m = reminderMinute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
 
   bool isCompletedToday() {
     final today = DateTime.now();
@@ -56,6 +67,8 @@ class HabitModel {
     List<int>? weekDays,
     DateTime? createdAt,
     List<DateTime>? completedDates,
+    int? reminderHour,
+    int? reminderMinute,
   }) {
     return HabitModel(
       id: id ?? this.id,
@@ -64,6 +77,8 @@ class HabitModel {
       weekDays: weekDays ?? this.weekDays,
       createdAt: createdAt ?? this.createdAt,
       completedDates: completedDates ?? this.completedDates,
+      reminderHour: reminderHour ?? this.reminderHour,
+      reminderMinute: reminderMinute ?? this.reminderMinute,
     );
   }
 
@@ -75,6 +90,8 @@ class HabitModel {
       'weekDays': weekDays,
       'createdAt': createdAt.toIso8601String(),
       'completedDates': completedDates.map((d) => d.toIso8601String()).toList(),
+      'reminderHour': reminderHour,
+      'reminderMinute': reminderMinute,
     };
   }
 
@@ -88,6 +105,8 @@ class HabitModel {
       completedDates: (map['completedDates'] as List)
           .map((d) => DateTime.parse(d))
           .toList(),
+      reminderHour: map['reminderHour'],
+      reminderMinute: map['reminderMinute'],
     );
   }
 }

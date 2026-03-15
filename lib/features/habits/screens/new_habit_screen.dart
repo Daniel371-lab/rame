@@ -15,6 +15,8 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
   final _nameController = TextEditingController();
   String _selectedEmoji = '⭐';
   List<int> _selectedDays = [1, 2, 3, 4, 5, 6, 7];
+  int? _reminderHour;
+  int? _reminderMinute;
 
   final List<String> _emojis = [
     '⭐', '💧', '📚', '🧘', '💪', '🏃', '🥗', '😴',
@@ -31,6 +33,8 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
       _nameController.text = widget.habit!.name;
       _selectedEmoji = widget.habit!.emoji;
       _selectedDays = List.from(widget.habit!.weekDays);
+      _reminderHour = widget.habit!.reminderHour;
+      _reminderMinute = widget.habit!.reminderMinute;
     }
   }
 
@@ -38,6 +42,47 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
   void dispose() {
     _nameController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _reminderHour ?? 8,
+        minute: _reminderMinute ?? 0,
+      ),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.primary,
+              onPrimary: Colors.white,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      setState(() {
+        _reminderHour = picked.hour;
+        _reminderMinute = picked.minute;
+      });
+    }
+  }
+
+  void _clearTime() {
+    setState(() {
+      _reminderHour = null;
+      _reminderMinute = null;
+    });
+  }
+
+  String get _reminderLabel {
+    if (_reminderHour == null || _reminderMinute == null) return 'Elegí una hora';
+    final h = _reminderHour.toString().padLeft(2, '0');
+    final m = _reminderMinute.toString().padLeft(2, '0');
+    return '$h:$m';
   }
 
   void _save() {
@@ -61,6 +106,8 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
       weekDays: _selectedDays,
       createdAt: widget.habit?.createdAt ?? DateTime.now(),
       completedDates: widget.habit?.completedDates ?? [],
+      reminderHour: _reminderHour,
+      reminderMinute: _reminderMinute,
     );
 
     Navigator.pop(context, habit);
@@ -69,6 +116,7 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.habit != null;
+    final hasReminder = _reminderHour != null && _reminderMinute != null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -175,10 +223,8 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
                       ),
                     ),
                     child: Center(
-                      child: Text(
-                        emoji,
-                        style: const TextStyle(fontSize: 24),
-                      ),
+                      child: Text(emoji,
+                          style: const TextStyle(fontSize: 24)),
                     ),
                   ),
                 );
@@ -288,6 +334,72 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Recordatorio (opcional)',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: _pickTime,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: hasReminder
+                      ? AppColors.primary.withOpacity(0.08)
+                      : AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: hasReminder ? AppColors.primary : AppColors.border,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.alarm_outlined,
+                      color: hasReminder
+                          ? AppColors.primary
+                          : AppColors.textMuted,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      _reminderLabel,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: hasReminder
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: hasReminder
+                            ? AppColors.primary
+                            : AppColors.textMuted,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (hasReminder)
+                      GestureDetector(
+                        onTap: _clearTime,
+                        child: const Icon(Icons.close,
+                            color: AppColors.textMuted, size: 18),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Las notificaciones se activarán cuando conectemos Firebase.',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.textMuted,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ],
         ),

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "9209614990",
+    "project_id": "rame-app-a5785",
+    "storage_bucket": "rame-app-a5785.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:9209614990:android:e256f41939b410690a6fdf",
+        "android_client_info": {
+          "package_name": "com.jplabs.rame"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADiNhuDe34IeWqw67ceH0DfLc5dbCkCCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
