@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'features/dashboard/screens/dashboard_screen.dart';
 import 'features/diary/screens/diary_screen.dart';
+import 'features/diary/screens/diary_lock_screen.dart';
 import 'features/tasks/screens/tasks_screen.dart';
 import 'features/goals/screens/goals_screen.dart';
 import 'features/help/screens/help_screen.dart';
-import 'core/theme/app_theme.dart';
-import 'shared/widgets/app_drawer.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'features/diary/screens/diary_lock_screen.dart';
-import 'package:provider/provider.dart';
 import 'features/habits/providers/habit_provider.dart';
 import 'features/goals/providers/goal_provider.dart';
+import 'core/theme/app_theme.dart';
+import 'shared/widgets/app_drawer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onGoToTasks: () => setState(() => _currentIndex = 2),
         );
       case 1:
-  return _DiaryWithLock();
+        return const _DiaryWithLock();
       case 2:
         return const TasksScreen();
       case 3:
@@ -210,10 +210,10 @@ class _NavItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 10,
-                fontWeight: isSelected
-                    ? FontWeight.bold
-                    : FontWeight.normal,
-                color: isSelected ? AppColors.primary : AppColors.textMuted,
+                fontWeight:
+                    isSelected ? FontWeight.bold : FontWeight.normal,
+                color:
+                    isSelected ? AppColors.primary : AppColors.textMuted,
               ),
             ),
           ],
@@ -221,8 +221,11 @@ class _NavItem extends StatelessWidget {
       ),
     );
   }
-  
-  class _DiaryWithLock extends StatefulWidget {
+}
+
+class _DiaryWithLock extends StatefulWidget {
+  const _DiaryWithLock();
+
   @override
   State<_DiaryWithLock> createState() => _DiaryWithLockState();
 }
@@ -251,5 +254,4 @@ class _DiaryWithLockState extends State<_DiaryWithLock> {
       },
     );
   }
-}
 }
