@@ -178,8 +178,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         () => _obscurePassword = !_obscurePassword),
                     child: Icon(
                       _obscurePassword
-                          ? Icons.visibility_outline
-                          : Icons.visibility_off_outline,
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: AppColors.textMuted,
                     ),
                   ),

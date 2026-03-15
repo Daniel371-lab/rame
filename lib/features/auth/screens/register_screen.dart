@@ -182,8 +182,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         () => _obscurePassword = !_obscurePassword),
                     child: Icon(
                       _obscurePassword
-                          ? Icons.visibility_outline
-                          : Icons.visibility_off_outline,
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: AppColors.textMuted,
                     ),
                   ),
@@ -218,8 +218,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         setState(() => _obscureConfirm = !_obscureConfirm),
                     child: Icon(
                       _obscureConfirm
-                          ? Icons.visibility_outline
-                          : Icons.visibility_off_outline,
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: AppColors.textMuted,
                     ),
                   ),
