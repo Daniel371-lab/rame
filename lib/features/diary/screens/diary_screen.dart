@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/diary_entry.dart';
 import '../screens/new_diary_screen.dart';
 import '../screens/diary_detail_screen.dart';
 import '../widgets/diary_card.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/firestore_service.dart';
 
 class DiaryScreen extends StatefulWidget {
   const DiaryScreen({super.key});
@@ -13,33 +15,27 @@ class DiaryScreen extends StatefulWidget {
 }
 
 class _DiaryScreenState extends State<DiaryScreen> {
-  final List<DiaryEntry> _entries = [];
+  final _firestoreService = FirestoreService();
   bool _showAll = false;
-  bool _searching = false;
   String _searchQuery = '';
   final _searchController = TextEditingController();
 
-  List<DiaryEntry> get _filteredEntries {
-    if (_searchQuery.isEmpty) return _entries;
-    return _entries.where((e) {
+  List<DiaryEntry> _filterEntries(List<DiaryEntry> entries) {
+    if (_searchQuery.isEmpty) return entries;
+    return entries.where((e) {
       return e.displayTitle.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           e.content.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           e.emojiLabel.toLowerCase().contains(_searchQuery.toLowerCase());
     }).toList();
   }
 
-  List<DiaryEntry> get _displayedEntries {
-    if (_showAll || _searchQuery.isNotEmpty) return _filteredEntries;
-    return _filteredEntries.take(5).toList();
-  }
-
-  void _openNew() async {
+  void _openNew(BuildContext context) async {
     final result = await Navigator.push<DiaryEntry>(
       context,
       MaterialPageRoute(builder: (_) => const NewDiaryScreen()),
     );
     if (result != null) {
-      setState(() => _entries.insert(0, result));
+      await _firestoreService.saveDiaryEntry(result);
     }
   }
 
@@ -56,10 +52,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       MaterialPageRoute(builder: (_) => NewDiaryScreen(entry: entry)),
     );
     if (result != null) {
-      setState(() {
-        final index = _entries.indexWhere((e) => e.id == entry.id);
-        if (index != -1) _entries[index] = result;
-      });
+      await _firestoreService.saveDiaryEntry(result);
     }
   }
 
@@ -70,7 +63,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20)),
         title: const Text('Eliminar entrada'),
-        content: const Text('¿Estás seguro que querés eliminar esta entrada?'),
+        content: const Text(
+            '¿Estás seguro que querés eliminar esta entrada?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -78,9 +72,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 style: TextStyle(color: AppColors.textMuted)),
           ),
           TextButton(
-            onPressed: () {
-              setState(() => _entries.removeWhere((e) => e.id == entry.id));
-              Navigator.pop(context);
+            onPressed: () async {
+              await _firestoreService.deleteDiaryEntry(entry.id);
+              if (context.mounted) Navigator.pop(context);
             },
             child: Text('Eliminar',
                 style: TextStyle(color: Colors.red.shade400)),
@@ -101,109 +95,135 @@ class _DiaryScreenState extends State<DiaryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton(
-        onPressed: _openNew,
+        onPressed: () => _openNew(context),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (val) => setState(() => _searchQuery = val),
-              decoration: InputDecoration(
-                hintText: 'Buscar en mi diario...',
-                hintStyle: const TextStyle(color: AppColors.textMuted),
-                prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? GestureDetector(
-                        onTap: () => setState(() {
-                          _searchQuery = '';
-                          _searchController.clear();
-                        }),
-                        child: const Icon(Icons.close,
-                            color: AppColors.textMuted),
-                      )
-                    : null,
-                filled: true,
-                fillColor: AppColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide:
-                      const BorderSide(color: AppColors.primary, width: 2),
+      body: StreamBuilder<List<DiaryEntry>>(
+        stream: _firestoreService.getDiaryEntries(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
+          }
+
+          final entries = snapshot.data ?? [];
+          final filtered = _filterEntries(entries);
+          final displayed = _showAll || _searchQuery.isNotEmpty
+              ? filtered
+              : filtered.take(5).toList();
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (val) => setState(() => _searchQuery = val),
+                  decoration: InputDecoration(
+                    hintText: 'Buscar en mi diario...',
+                    hintStyle:
+                        const TextStyle(color: AppColors.textMuted),
+                    prefixIcon: const Icon(Icons.search,
+                        color: AppColors.primary),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? GestureDetector(
+                            onTap: () => setState(() {
+                              _searchQuery = '';
+                              _searchController.clear();
+                            }),
+                            child: const Icon(Icons.close,
+                                color: AppColors.textMuted),
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide:
+                          const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide:
+                          const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                          color: AppColors.primary, width: 2),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          Expanded(
-            child: _entries.isEmpty
-                ? _buildEmpty()
-                : _displayedEntries.isEmpty
-                    ? _buildNoResults()
-                    : SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
-                        child: Column(
-                          children: [
-                            ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: _displayedEntries.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) {
-                                final entry = _displayedEntries[index];
-                                return DiaryCard(
-                                  entry: entry,
-                                  onTap: () => _openDetail(entry),
-                                  onEdit: () => _openEdit(entry),
-                                  onDelete: () => _delete(entry),
-                                );
-                              },
-                            ),
-                            if (_filteredEntries.length > 5 &&
-                                _searchQuery.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 16),
-                                child: GestureDetector(
-                                  onTap: () =>
-                                      setState(() => _showAll = !_showAll),
-                                  child: Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.all(14),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryLight,
-                                      borderRadius: BorderRadius.circular(14),
-                                      border:
-                                          Border.all(color: AppColors.border),
-                                    ),
-                                    child: Text(
-                                      _showAll
-                                          ? 'Ver menos ↑'
-                                          : 'Ver todas (${_entries.length}) ↓',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.primary,
+              Expanded(
+                child: entries.isEmpty
+                    ? _buildEmpty()
+                    : filtered.isEmpty
+                        ? _buildNoResults()
+                        : SingleChildScrollView(
+                            padding:
+                                const EdgeInsets.fromLTRB(16, 0, 16, 80),
+                            child: Column(
+                              children: [
+                                ListView.separated(
+                                  shrinkWrap: true,
+                                  physics:
+                                      const NeverScrollableScrollPhysics(),
+                                  itemCount: displayed.length,
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(height: 12),
+                                  itemBuilder: (context, index) {
+                                    final entry = displayed[index];
+                                    return DiaryCard(
+                                      entry: entry,
+                                      onTap: () => _openDetail(entry),
+                                      onEdit: () => _openEdit(entry),
+                                      onDelete: () => _delete(entry),
+                                    );
+                                  },
+                                ),
+                                if (filtered.length > 5 &&
+                                    _searchQuery.isEmpty)
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(top: 16),
+                                    child: GestureDetector(
+                                      onTap: () => setState(
+                                          () => _showAll = !_showAll),
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding:
+                                            const EdgeInsets.all(14),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryLight,
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                              color: AppColors.border),
+                                        ),
+                                        child: Text(
+                                          _showAll
+                                              ? 'Ver menos ↑'
+                                              : 'Ver todas (${entries.length}) ↓',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-          ),
-        ],
+                              ],
+                            ),
+                          ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -263,7 +283,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
           Text(
             'No encontramos entradas con "$_searchQuery"',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+            style: const TextStyle(
+                fontSize: 13, color: AppColors.textMuted),
           ),
         ],
       ),

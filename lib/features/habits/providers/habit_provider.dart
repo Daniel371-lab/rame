@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/habit_model.dart';
+import '../../../core/services/firestore_service.dart';
 
 class HabitProvider extends ChangeNotifier {
-  final List<HabitModel> _habits = [];
+  final _firestoreService = FirestoreService();
+  List<HabitModel> _habits = [];
 
   List<HabitModel> get habits => _habits;
 
@@ -14,12 +16,18 @@ class HabitProvider extends ChangeNotifier {
 
   int get todayTotal => todayHabits.length;
 
-  void addHabit(HabitModel habit) {
-    _habits.add(habit);
-    notifyListeners();
+  void listenToHabits() {
+    _firestoreService.getHabits().listen((habits) {
+      _habits = habits;
+      notifyListeners();
+    });
   }
 
-  void toggleToday(String habitId) {
+  void addHabit(HabitModel habit) async {
+    await _firestoreService.saveHabit(habit);
+  }
+
+  void toggleToday(String habitId) async {
     final index = _habits.indexWhere((h) => h.id == habitId);
     if (index == -1) return;
 
@@ -41,20 +49,15 @@ class HabitProvider extends ChangeNotifier {
       newDates = [...habit.completedDates, todayClean];
     }
 
-    _habits[index] = habit.copyWith(completedDates: newDates);
-    notifyListeners();
+    final updated = habit.copyWith(completedDates: newDates);
+    await _firestoreService.saveHabit(updated);
   }
 
-  void editHabit(HabitModel updated) {
-    final index = _habits.indexWhere((h) => h.id == updated.id);
-    if (index != -1) {
-      _habits[index] = updated;
-      notifyListeners();
-    }
+  void editHabit(HabitModel updated) async {
+    await _firestoreService.saveHabit(updated);
   }
 
-  void deleteHabit(String habitId) {
-    _habits.removeWhere((h) => h.id == habitId);
-    notifyListeners();
+  void deleteHabit(String habitId) async {
+    await _firestoreService.deleteHabit(habitId);
   }
 }

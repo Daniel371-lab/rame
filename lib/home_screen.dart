@@ -6,6 +6,11 @@ import 'features/goals/screens/goals_screen.dart';
 import 'features/help/screens/help_screen.dart';
 import 'core/theme/app_theme.dart';
 import 'shared/widgets/app_drawer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'features/diary/screens/diary_lock_screen.dart';
+import 'package:provider/provider.dart';
+import 'features/habits/providers/habit_provider.dart';
+import 'features/goals/providers/goal_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,6 +22,15 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<HabitProvider>().listenToHabits();
+      context.read<GoalProvider>().listenToGoals();
+    });
+  }
+
   Widget _buildScreen() {
     switch (_currentIndex) {
       case 0:
@@ -24,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onGoToTasks: () => setState(() => _currentIndex = 2),
         );
       case 1:
-        return const DiaryScreen();
+  return _DiaryWithLock();
       case 2:
         return const TasksScreen();
       case 3:
@@ -207,4 +221,35 @@ class _NavItem extends StatelessWidget {
       ),
     );
   }
+  
+  class _DiaryWithLock extends StatefulWidget {
+  @override
+  State<_DiaryWithLock> createState() => _DiaryWithLockState();
+}
+
+class _DiaryWithLockState extends State<_DiaryWithLock> {
+  bool _unlocked = false;
+
+  Future<bool> _isLockEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('diary_lock_enabled') ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _isLockEnabled(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox();
+        final lockEnabled = snapshot.data!;
+        if (!lockEnabled || _unlocked) {
+          return const DiaryScreen();
+        }
+        return DiaryLockScreen(
+          onUnlocked: () => setState(() => _unlocked = true),
+        );
+      },
+    );
+  }
+}
 }

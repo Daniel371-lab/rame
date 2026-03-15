@@ -2,8 +2,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../tasks/models/task_model.dart';
 import '../../../core/constants/quotes.dart';
+import '../../../core/services/firestore_service.dart';
 
 class DashboardProvider extends ChangeNotifier {
+  final _firestoreService = FirestoreService();
   String _quote = '';
   List<TaskModel> _tasks = [];
 
@@ -17,6 +19,14 @@ class DashboardProvider extends ChangeNotifier {
 
   void init() {
     _pickRandomQuote();
+    _listenToTasks();
+  }
+
+  void _listenToTasks() {
+    _firestoreService.getTasks().listen((tasks) {
+      _tasks = tasks;
+      notifyListeners();
+    });
   }
 
   void _pickRandomQuote() {
@@ -27,10 +37,5 @@ class DashboardProvider extends ChangeNotifier {
 
   void refreshQuote() {
     _pickRandomQuote();
-  }
-
-  void updateTasks(List<TaskModel> tasks) {
-    _tasks = tasks;
-    notifyListeners();
   }
 }

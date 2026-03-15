@@ -4,6 +4,7 @@ import '../screens/new_task_screen.dart';
 import '../screens/task_detail_screen.dart';
 import '../widgets/task_card.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/firestore_service.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -13,11 +14,11 @@ class TasksScreen extends StatefulWidget {
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  final List<TaskModel> _tasks = [];
+  final _firestoreService = FirestoreService();
   bool _showAll = false;
 
-  List<TaskModel> get _sortedTasks {
-    final sorted = List<TaskModel>.from(_tasks);
+  List<TaskModel> _sortTasks(List<TaskModel> tasks) {
+    final sorted = List<TaskModel>.from(tasks);
     sorted.sort((a, b) {
       if (a.isCompleted != b.isCompleted) {
         return a.isCompleted ? 1 : -1;
@@ -27,18 +28,13 @@ class _TasksScreenState extends State<TasksScreen> {
     return sorted;
   }
 
-  List<TaskModel> get _displayedTasks {
-    if (_showAll) return _sortedTasks;
-    return _sortedTasks.take(5).toList();
-  }
-
   void _openNew() async {
     final result = await Navigator.push<TaskModel>(
       context,
       MaterialPageRoute(builder: (_) => const NewTaskScreen()),
     );
     if (result != null) {
-      setState(() => _tasks.add(result));
+      await _firestoreService.saveTask(result);
     }
   }
 
@@ -48,10 +44,7 @@ class _TasksScreenState extends State<TasksScreen> {
       MaterialPageRoute(builder: (_) => TaskDetailScreen(task: task)),
     );
     if (result != null) {
-      setState(() {
-        final index = _tasks.indexWhere((t) => t.id == task.id);
-        if (index != -1) _tasks[index] = result;
-      });
+      await _firestoreService.saveTask(result);
     }
   }
 
@@ -61,10 +54,7 @@ class _TasksScreenState extends State<TasksScreen> {
       MaterialPageRoute(builder: (_) => NewTaskScreen(task: task)),
     );
     if (result != null) {
-      setState(() {
-        final index = _tasks.indexWhere((t) => t.id == task.id);
-        if (index != -1) _tasks[index] = result;
-      });
+      await _firestoreService.saveTask(result);
     }
   }
 
@@ -75,7 +65,8 @@ class _TasksScreenState extends State<TasksScreen> {
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20)),
         title: const Text('Eliminar tarea'),
-        content: const Text('¿Estás seguro que querés eliminar esta tarea?'),
+        content:
+            const Text('¿Estás seguro que querés eliminar esta tarea?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -83,9 +74,9 @@ class _TasksScreenState extends State<TasksScreen> {
                 style: TextStyle(color: AppColors.textMuted)),
           ),
           TextButton(
-            onPressed: () {
-              setState(() => _tasks.removeWhere((t) => t.id == task.id));
-              Navigator.pop(context);
+            onPressed: () async {
+              await _firestoreService.deleteTask(task.id);
+              if (context.mounted) Navigator.pop(context);
             },
             child: Text('Eliminar',
                 style: TextStyle(color: Colors.red.shade400)),
@@ -95,19 +86,15 @@ class _TasksScreenState extends State<TasksScreen> {
     );
   }
 
-  void _toggleTask(TaskModel task) {
-    setState(() {
-      final index = _tasks.indexWhere((t) => t.id == task.id);
-      if (index != -1) {
-        final allCompleted = !_tasks[index].isCompleted;
-        _tasks[index] = _tasks[index].copyWith(
-          isCompleted: allCompleted,
-          subtasks: _tasks[index].subtasks
-              .map((s) => s.copyWith(isCompleted: allCompleted))
-              .toList(),
-        );
-      }
-    });
+  void _toggleTask(TaskModel task) async {
+    final allCompleted = !task.isCompleted;
+    final updated = task.copyWith(
+      isCompleted: allCompleted,
+      subtasks: task.subtasks
+          .map((s) => s.copyWith(isCompleted: allCompleted))
+          .toList(),
+    );
+    await _firestoreService.saveTask(updated);
   }
 
   @override
@@ -119,58 +106,77 @@ class _TasksScreenState extends State<TasksScreen> {
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
-      body: _tasks.isEmpty
-          ? _buildEmpty()
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
-              child: Column(
-                children: [
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _displayedTasks.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final task = _displayedTasks[index];
-                      return TaskCard(
-                        task: task,
-                        onTap: () => _openDetail(task),
-                        onEdit: () => _openEdit(task),
-                        onDelete: () => _delete(task),
-                        onToggle: () => _toggleTask(task),
-                      );
-                    },
-                  ),
-                  if (_tasks.length > 5)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _showAll = !_showAll),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Text(
-                            _showAll
-                                ? 'Ver menos ↑'
-                                : 'Ver todas (${_tasks.length}) ↓',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+      body: StreamBuilder<List<TaskModel>>(
+        stream: _firestoreService.getTasks(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
+          }
+
+          final tasks = snapshot.data ?? [];
+          final sorted = _sortTasks(tasks);
+          final displayed =
+              _showAll ? sorted : sorted.take(5).toList();
+
+          return tasks.isEmpty
+              ? _buildEmpty()
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+                  child: Column(
+                    children: [
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: displayed.length,
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final task = displayed[index];
+                          return TaskCard(
+                            task: task,
+                            onTap: () => _openDetail(task),
+                            onEdit: () => _openEdit(task),
+                            onDelete: () => _delete(task),
+                            onToggle: () => _toggleTask(task),
+                          );
+                        },
+                      ),
+                      if (tasks.length > 5)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: GestureDetector(
+                            onTap: () =>
+                                setState(() => _showAll = !_showAll),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryLight,
+                                borderRadius: BorderRadius.circular(14),
+                                border:
+                                    Border.all(color: AppColors.border),
+                              ),
+                              child: Text(
+                                _showAll
+                                    ? 'Ver menos ↑'
+                                    : 'Ver todas (${tasks.length}) ↓',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+                    ],
+                  ),
+                );
+        },
+      ),
     );
   }
 
@@ -187,8 +193,9 @@ class _TasksScreenState extends State<TasksScreen> {
               borderRadius: BorderRadius.circular(24),
             ),
             child: const Center(
-              child: Text('✓', style: TextStyle(fontSize: 40,
-                  color: AppColors.primary)),
+              child: Text('✓',
+                  style: TextStyle(
+                      fontSize: 40, color: AppColors.primary)),
             ),
           ),
           const SizedBox(height: 16),
@@ -204,10 +211,7 @@ class _TasksScreenState extends State<TasksScreen> {
           const Text(
             'Tocá el botón + para agregar\ntu primera tarea',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textMuted,
-            ),
+            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
         ],
       ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/goal_model.dart';
+import '../../../core/services/firestore_service.dart';
 
 class GoalProvider extends ChangeNotifier {
-  final List<GoalModel> _goals = [];
+  final _firestoreService = FirestoreService();
+  List<GoalModel> _goals = [];
 
   List<GoalModel> get goals => _goals;
 
@@ -12,35 +14,32 @@ class GoalProvider extends ChangeNotifier {
   List<GoalModel> get completedGoals =>
       _goals.where((g) => g.isCompleted).toList();
 
-  void addGoal(GoalModel goal) {
-    _goals.add(goal);
-    notifyListeners();
-  }
-
-  void editGoal(GoalModel updated) {
-    final index = _goals.indexWhere((g) => g.id == updated.id);
-    if (index != -1) {
-      _goals[index] = updated;
+  void listenToGoals() {
+    _firestoreService.getGoals().listen((goals) {
+      _goals = goals;
       notifyListeners();
-    }
+    });
   }
 
-  void deleteGoal(String goalId) {
-    _goals.removeWhere((g) => g.id == goalId);
-    notifyListeners();
+  void addGoal(GoalModel goal) async {
+    await _firestoreService.saveGoal(goal);
   }
 
-  void toggleStep(String goalId, String stepId) {
-    final goalIndex = _goals.indexWhere((g) => g.id == goalId);
-    if (goalIndex == -1) return;
+  void editGoal(GoalModel updated) async {
+    await _firestoreService.saveGoal(updated);
+  }
 
-    final goal = _goals[goalIndex];
+  void deleteGoal(String goalId) async {
+    await _firestoreService.deleteGoal(goalId);
+  }
+
+  void toggleStep(String goalId, String stepId) async {
+    final goal = _goals.firstWhere((g) => g.id == goalId);
     final newSteps = goal.steps.map((s) {
       if (s.id == stepId) return s.copyWith(isCompleted: !s.isCompleted);
       return s;
     }).toList();
-
-    _goals[goalIndex] = goal.copyWith(steps: newSteps);
-    notifyListeners();
+    final updated = goal.copyWith(steps: newSteps);
+    await _firestoreService.saveGoal(updated);
   }
 }
