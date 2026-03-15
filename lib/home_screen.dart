@@ -5,6 +5,7 @@ import 'features/tasks/screens/tasks_screen.dart';
 import 'features/goals/screens/goals_screen.dart';
 import 'features/help/screens/help_screen.dart';
 import 'core/theme/app_theme.dart';
+import 'shared/widgets/app_drawer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const AppDrawer(),
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: _buildTitle(),
