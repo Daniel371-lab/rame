@@ -8,6 +8,7 @@ import '../../habits/screens/new_habit_screen.dart';
 import '../../tasks/models/task_model.dart';
 import '../widgets/welcome_card.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../habits/screens/habits_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final VoidCallback? onGoToTasks;
@@ -130,24 +131,71 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 12),
               habits.todayHabits.isEmpty
-                  ? _buildEmptyHabits(context)
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: habits.todayHabits.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final habit = habits.todayHabits[index];
-                        return HabitTile(
-                          habit: habit,
-                          onToggle: () =>
-                              context.read<HabitProvider>().toggleToday(habit.id),
-                          onEdit: () => _openEditHabit(context, habit),
-                          onDelete: () => _deleteHabit(context, habit.id),
-                        );
-                      },
+    ? _buildEmptyHabits(context)
+    : Column(
+        children: [
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: habits.todayHabits.length > 3
+                ? 3
+                : habits.todayHabits.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final sorted = habits.todayHabits
+                ..sort((a, b) => b.streak.compareTo(a.streak));
+              final habit = sorted[index];
+              return HabitTile(
+                habit: habit,
+                onToggle: () => context
+                    .read<HabitProvider>()
+                    .toggleToday(habit.id),
+                onEdit: () => _openEditHabit(context, habit),
+                onDelete: () => _deleteHabit(context, habit.id),
+              );
+            },
+          ),
+          if (habits.todayHabits.length > 3)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const HabitsScreen()),
+                ),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Text(
+                    'Ver todos (${habits.todayHabits.length}) →',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
                     ),
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 4),
+          const Text(
+            'Mantené presionado para editar o eliminar',
+            style: TextStyle(
+              fontSize: 11,
+              color: AppColors.textMuted,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

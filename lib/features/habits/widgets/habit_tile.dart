@@ -7,6 +7,7 @@ class HabitTile extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final bool showHint;
 
   const HabitTile({
     super.key,
@@ -14,6 +15,7 @@ class HabitTile extends StatelessWidget {
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
+    this.showHint = false,
   });
 
   @override
@@ -32,7 +34,9 @@ class HabitTile extends StatelessWidget {
               : AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isCompleted ? AppColors.primary.withOpacity(0.3) : AppColors.border,
+            color: isCompleted
+                ? AppColors.primary.withOpacity(0.3)
+                : AppColors.border,
           ),
         ),
         child: Row(
@@ -113,7 +117,8 @@ class HabitTile extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              leading:
+                  const Icon(Icons.edit_outlined, color: AppColors.primary),
               title: const Text('Editar hábito'),
               onTap: () {
                 Navigator.pop(context);

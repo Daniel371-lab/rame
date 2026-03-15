@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/theme_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -13,7 +15,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
   bool _loading = false;
   bool _saved = false;
-  bool _darkMode = false;
   String _language = 'Español';
 
   final List<String> _languages = ['Español', 'Inglés', 'Portugués'];
@@ -145,6 +146,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
+    final themeProvider = context.watch<ThemeProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -271,13 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   icon: Icons.dark_mode_outlined,
                   title: 'Modo oscuro',
                   trailing: Switch(
-                    value: _darkMode,
-                    onChanged: (val) {
-                      setState(() => _darkMode = val);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Próximamente 🌙')),
-                      );
-                    },
+                    value: themeProvider.isDarkMode,
+                    onChanged: (val) => themeProvider.toggleDarkMode(val),
                     activeColor: AppColors.primary,
                   ),
                 ),
