@@ -10,11 +10,13 @@ import 'features/habits/providers/habit_provider.dart';
 import 'features/goals/providers/goal_provider.dart';
 import 'features/auth/screens/splash_screen.dart';
 import 'home_screen.dart';
+import 'core/services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp();
+await NotificationService().init();
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,

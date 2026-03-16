@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../providers/dashboard_provider.dart';
 import '../../habits/providers/habit_provider.dart';
 import '../../habits/models/habit_model.dart';
 import '../../habits/widgets/habit_tile.dart';
 import '../../habits/screens/new_habit_screen.dart';
+import '../../habits/screens/habits_screen.dart';
 import '../../tasks/models/task_model.dart';
+import '../../tasks/models/reminder_model.dart';
 import '../widgets/welcome_card.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../habits/screens/habits_screen.dart';
+import '../../../core/services/firestore_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   final VoidCallback? onGoToTasks;
@@ -55,7 +58,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Eliminar hábito'),
-        content: const Text('¿Estás seguro que querés eliminar este hábito?'),
+        content:
+            const Text('¿Estás seguro que querés eliminar este hábito?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -79,174 +83,262 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Consumer2<DashboardProvider, HabitProvider>(
       builder: (context, dashboard, habits, _) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              WelcomeCard(
-                userName: 'Julio',
-                quote: dashboard.quote,
-                onRefreshQuote: dashboard.refreshQuote,
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        return StreamBuilder<List<ReminderModel>>(
+          stream: FirestoreService().getUpcomingReminders(),
+          builder: (context, reminderSnap) {
+            final upcomingReminders = reminderSnap.data ?? [];
+            final user = FirebaseAuth.instance.currentUser;
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  WelcomeCard(
+                    userName: user?.displayName ?? 'Usuario',
+                    quote: dashboard.quote,
+                    onRefreshQuote: dashboard.refreshQuote,
+                  ),
+                  if (upcomingReminders.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    _buildUpcomingReminder(upcomingReminders),
+                  ],
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Mis hábitos de hoy',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          if (habits.todayTotal > 0)
+                            Text(
+                              '${habits.todayCompleted} de ${habits.todayTotal} completados',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                        ],
+                      ),
+                      GestureDetector(
+                        onTap: () => _openNewHabit(context),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.add,
+                              color: Colors.white, size: 20),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  habits.todayHabits.isEmpty
+                      ? _buildEmptyHabits(context)
+                      : Column(
+                          children: [
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: habits.todayHabits.length > 3
+                                  ? 3
+                                  : habits.todayHabits.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (context, index) {
+                                final sorted = habits.todayHabits
+                                  ..sort((a, b) =>
+                                      b.streak.compareTo(a.streak));
+                                final habit = sorted[index];
+                                return HabitTile(
+                                  habit: habit,
+                                  onToggle: () => context
+                                      .read<HabitProvider>()
+                                      .toggleToday(habit.id),
+                                  onEdit: () =>
+                                      _openEditHabit(context, habit),
+                                  onDelete: () =>
+                                      _deleteHabit(context, habit.id),
+                                );
+                              },
+                            ),
+                            if (habits.todayHabits.length > 3)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: GestureDetector(
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) =>
+                                            const HabitsScreen()),
+                                  ),
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryLight,
+                                      borderRadius:
+                                          BorderRadius.circular(14),
+                                      border: Border.all(
+                                          color: AppColors.border),
+                                    ),
+                                    child: Text(
+                                      'Ver todos (${habits.todayHabits.length}) →',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Mantené presionado para editar o eliminar',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textMuted,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                        ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Mis hábitos de hoy',
+                        'Tareas prioritarias',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      if (habits.todayTotal > 0)
-                        Text(
-                          '${habits.todayCompleted} de ${habits.todayTotal} completados',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
+                      GestureDetector(
+                        onTap: () => widget.onGoToTasks?.call(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'Ver todas →',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
+                      ),
                     ],
                   ),
-                  GestureDetector(
-                    onTap: () => _openNewHabit(context),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.add,
-                          color: Colors.white, size: 20),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              habits.todayHabits.isEmpty
-    ? _buildEmptyHabits(context)
-    : Column(
-        children: [
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: habits.todayHabits.length > 3
-                ? 3
-                : habits.todayHabits.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final sorted = habits.todayHabits
-                ..sort((a, b) => b.streak.compareTo(a.streak));
-              final habit = sorted[index];
-              return HabitTile(
-                habit: habit,
-                onToggle: () => context
-                    .read<HabitProvider>()
-                    .toggleToday(habit.id),
-                onEdit: () => _openEditHabit(context, habit),
-                onDelete: () => _deleteHabit(context, habit.id),
-              );
-            },
-          ),
-          if (habits.todayHabits.length > 3)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: GestureDetector(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const HabitsScreen()),
-                ),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(
-                    'Ver todos (${habits.todayHabits.length}) →',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 4),
-          const Text(
-            'Mantené presionado para editar o eliminar',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.textMuted,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-        ],
-      ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Tareas prioritarias',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => widget.onGoToTasks?.call(),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        'Ver todas →',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
+                  const SizedBox(height: 12),
+                  dashboard.topTasks.isEmpty
+                      ? _buildEmptyTasks()
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: dashboard.topTasks.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final task = dashboard.topTasks[index];
+                            return _DashboardTaskCard(task: task);
+                          },
                         ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 12),
-              dashboard.topTasks.isEmpty
-                  ? _buildEmptyTasks()
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: dashboard.topTasks.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final task = dashboard.topTasks[index];
-                        return _DashboardTaskCard(task: task);
-                      },
-                    ),
-            ],
-          ),
+            );
+          },
         );
       },
+    );
+  }
+
+  Widget _buildUpcomingReminder(List<ReminderModel> reminders) {
+    final first = reminders.first;
+    final extra = reminders.length - 1;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.gold.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.gold.withOpacity(0.4)),
+      ),
+      child: Row(
+        children: [
+          const Text('⏰', style: TextStyle(fontSize: 24)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Próximo recordatorio',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  first.title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  first.timeLabel,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (extra > 0)
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.gold.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '+$extra más',
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.gold,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -323,17 +415,23 @@ class _DashboardTaskCard extends StatelessWidget {
 
   Color get _priorityColor {
     switch (task.priority) {
-      case TaskPriority.high:   return AppColors.priorityHigh;
-      case TaskPriority.medium: return AppColors.priorityMedium;
-      case TaskPriority.low:    return AppColors.priorityLow;
+      case TaskPriority.high:
+        return AppColors.priorityHigh;
+      case TaskPriority.medium:
+        return AppColors.priorityMedium;
+      case TaskPriority.low:
+        return AppColors.priorityLow;
     }
   }
 
   Color get _priorityBgColor {
     switch (task.priority) {
-      case TaskPriority.high:   return AppColors.priorityHighBg;
-      case TaskPriority.medium: return AppColors.priorityMediumBg;
-      case TaskPriority.low:    return AppColors.priorityLowBg;
+      case TaskPriority.high:
+        return AppColors.priorityHighBg;
+      case TaskPriority.medium:
+        return AppColors.priorityMediumBg;
+      case TaskPriority.low:
+        return AppColors.priorityLowBg;
     }
   }
 

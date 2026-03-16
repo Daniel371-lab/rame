@@ -4,6 +4,7 @@ import '../../features/diary/models/diary_entry.dart';
 import '../../features/tasks/models/task_model.dart';
 import '../../features/habits/models/habit_model.dart';
 import '../../features/goals/models/goal_model.dart';
+import '../../features/tasks/models/reminder_model.dart';
 
 class FirestoreService {
   static final FirestoreService _instance = FirestoreService._internal();
@@ -95,6 +96,44 @@ class FirestoreService {
         .snapshots()
         .map((snap) => snap.docs
             .map((d) => GoalModel.fromMap(d.data() as Map<String, dynamic>))
+            .toList());
+  }
+  
+  // REMINDERS
+  CollectionReference get _reminders =>
+      _db.collection('users').doc(_uid).collection('reminders');
+
+  Future<void> saveReminder(ReminderModel reminder) async {
+    await _reminders.doc(reminder.id).set(reminder.toMap());
+  }
+
+  Future<void> deleteReminder(String id) async {
+    await _reminders.doc(id).delete();
+  }
+
+  Stream<List<ReminderModel>> getReminders() {
+    return _reminders
+        .orderBy('dateTime')
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((d) =>
+                ReminderModel.fromMap(d.data() as Map<String, dynamic>))
+            .toList());
+  }
+
+  Stream<List<ReminderModel>> getUpcomingReminders() {
+    final now = DateTime.now();
+    final oneHourLater = now.add(const Duration(hours: 1));
+    return _reminders
+        .where('dateTime',
+            isGreaterThanOrEqualTo: now.toIso8601String())
+        .where('dateTime',
+            isLessThanOrEqualTo: oneHourLater.toIso8601String())
+        .where('isCompleted', isEqualTo: false)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((d) =>
+                ReminderModel.fromMap(d.data() as Map<String, dynamic>))
             .toList());
   }
 }

@@ -6,6 +6,7 @@ import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/profile_screen.dart';
 import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/stats_screen.dart';
+import '../../features/settings/screens/notifications_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -99,17 +100,18 @@ class AppDrawer extends StatelessWidget {
     );
   },
 ),
-                  _DrawerItem(
-                    icon: Icons.notifications_outlined,
-                    title: 'Notificaciones',
-                    badge: 'Próximamente',
-                    onTap: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Próximamente 🔔')),
-                      );
-                    },
-                  ),
+_DrawerItem(
+  icon: Icons.notifications_outlined,
+  title: 'Notificaciones',
+  onTap: () {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (_) => const NotificationsScreen()),
+    );
+  },
+),
                 _DrawerItem(
   icon: Icons.lock_outline,
   title: 'Privacidad',
