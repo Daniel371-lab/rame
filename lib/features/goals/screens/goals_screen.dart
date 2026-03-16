@@ -189,10 +189,13 @@ class _GoalCard extends StatelessWidget {
                     children: [
                       Text(
                         goal.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
+                          decoration: goal.isCompleted
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
                         ),
                       ),
                       if (goal.deadline != null) ...[
@@ -214,16 +217,49 @@ class _GoalCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(
-                  '${(progress * 100).toInt()}%',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: goal.isCompleted
-                        ? AppColors.gold
-                        : AppColors.primary,
+                if (goal.steps.isNotEmpty)
+                  Text(
+                    '${(progress * 100).toInt()}%',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: goal.isCompleted
+                          ? AppColors.gold
+                          : AppColors.primary,
+                    ),
                   ),
-                ),
+                if (goal.steps.isEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      context.read<GoalProvider>().editGoal(
+                            goal.copyWith(
+                              steps: goal.isCompleted ? [] : [],
+                              isCompleted: !goal.isCompleted,
+                            ),
+                          );
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: goal.isCompleted
+                            ? AppColors.gold
+                            : Colors.transparent,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: goal.isCompleted
+                              ? AppColors.gold
+                              : AppColors.border,
+                          width: 2,
+                        ),
+                      ),
+                      child: goal.isCompleted
+                          ? const Icon(Icons.check,
+                              color: Colors.white, size: 16)
+                          : null,
+                    ),
+                  ),
               ],
             ),
             if (goal.steps.isNotEmpty) ...[

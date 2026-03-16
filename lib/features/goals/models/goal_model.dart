@@ -6,6 +6,7 @@ class GoalModel {
   final DateTime? deadline;
   final List<GoalStep> steps;
   final DateTime createdAt;
+  final bool manuallyCompleted;
 
   GoalModel({
     required this.id,
@@ -15,15 +16,18 @@ class GoalModel {
     this.deadline,
     this.steps = const [],
     required this.createdAt,
+    this.manuallyCompleted = false,
   });
 
   double get progress {
-    if (steps.isEmpty) return 0;
+    if (steps.isEmpty) return manuallyCompleted ? 1.0 : 0.0;
     final completed = steps.where((s) => s.isCompleted).length;
     return completed / steps.length;
   }
 
-  bool get isCompleted => steps.isNotEmpty && steps.every((s) => s.isCompleted);
+  bool get isCompleted =>
+      manuallyCompleted ||
+      (steps.isNotEmpty && steps.every((s) => s.isCompleted));
 
   GoalModel copyWith({
     String? id,
@@ -33,6 +37,8 @@ class GoalModel {
     DateTime? deadline,
     List<GoalStep>? steps,
     DateTime? createdAt,
+    bool? manuallyCompleted,
+    bool? isCompleted,
   }) {
     return GoalModel(
       id: id ?? this.id,
@@ -42,6 +48,8 @@ class GoalModel {
       deadline: deadline ?? this.deadline,
       steps: steps ?? this.steps,
       createdAt: createdAt ?? this.createdAt,
+      manuallyCompleted:
+          isCompleted ?? manuallyCompleted ?? this.manuallyCompleted,
     );
   }
 
@@ -54,6 +62,7 @@ class GoalModel {
       'deadline': deadline?.toIso8601String(),
       'steps': steps.map((s) => s.toMap()).toList(),
       'createdAt': createdAt.toIso8601String(),
+      'manuallyCompleted': manuallyCompleted,
     };
   }
 
@@ -69,6 +78,7 @@ class GoalModel {
           .map((s) => GoalStep.fromMap(s))
           .toList(),
       createdAt: DateTime.parse(map['createdAt']),
+      manuallyCompleted: map['manuallyCompleted'] ?? false,
     );
   }
 }

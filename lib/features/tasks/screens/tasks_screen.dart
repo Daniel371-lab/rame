@@ -8,6 +8,7 @@ import '../widgets/task_card.dart';
 import '../widgets/reminder_card.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/firestore_service.dart';
+import '../../../core/services/notification_service.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -32,6 +33,18 @@ class _TasksScreenState extends State<TasksScreen> {
     return sorted;
   }
 
+  Future<void> _scheduleReminderNotification(ReminderModel reminder) async {
+    final notificationService = NotificationService();
+    final times = reminder.getScheduledTimes();
+    for (int i = 0; i < times.length; i++) {
+      await notificationService.scheduleReminderNotification(
+        id: reminder.id.hashCode + i,
+        title: reminder.title,
+        dateTime: times[i],
+      );
+    }
+  }
+
   void _openNew() async {
     if (_selectedTab == 0) {
       final result = await Navigator.push<TaskModel>(
@@ -48,6 +61,7 @@ class _TasksScreenState extends State<TasksScreen> {
       );
       if (result != null) {
         await _firestoreService.saveReminder(result);
+        await _scheduleReminderNotification(result);
       }
     }
   }
@@ -80,6 +94,7 @@ class _TasksScreenState extends State<TasksScreen> {
     );
     if (result != null) {
       await _firestoreService.saveReminder(result);
+      await _scheduleReminderNotification(result);
     }
   }
 
@@ -128,6 +143,8 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
           TextButton(
             onPressed: () async {
+              await NotificationService()
+                  .cancelNotification(reminder.id.hashCode);
               await _firestoreService.deleteReminder(reminder.id);
               if (context.mounted) Navigator.pop(context);
             },
@@ -152,6 +169,10 @@ class _TasksScreenState extends State<TasksScreen> {
 
   void _toggleReminder(ReminderModel reminder) async {
     final updated = reminder.copyWith(isCompleted: !reminder.isCompleted);
+    if (updated.isCompleted) {
+      await NotificationService()
+          .cancelNotification(reminder.id.hashCode);
+    }
     await _firestoreService.saveReminder(updated);
   }
 
