@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -8,8 +9,138 @@ import '../../goals/providers/goal_provider.dart';
 import '../../diary/models/diary_entry.dart';
 import '../../tasks/models/task_model.dart';
 
-class StatsScreen extends StatelessWidget {
+enum MoodCategory { positive, calm, melancholic, tense, exhausted }
+
+class MoodAnalysis {
+  static const Map<String, MoodCategory> moodMap = {
+    'Feliz': MoodCategory.positive,
+    'Amoroso': MoodCategory.positive,
+    'Emocionado': MoodCategory.positive,
+    'Celebrando': MoodCategory.positive,
+    'Agradecido': MoodCategory.positive,
+    'Seguro': MoodCategory.positive,
+    'Motivado': MoodCategory.positive,
+    'En calma': MoodCategory.calm,
+    'Pensativo': MoodCategory.calm,
+    'Neutral': MoodCategory.calm,
+    'Triste': MoodCategory.melancholic,
+    'Melancólico': MoodCategory.melancholic,
+    'Vulnerable': MoodCategory.melancholic,
+    'Ansioso': MoodCategory.tense,
+    'Frustrado': MoodCategory.tense,
+    'Enojado': MoodCategory.tense,
+    'Abrumado': MoodCategory.tense,
+    'Agotado': MoodCategory.exhausted,
+    'Enfermo': MoodCategory.exhausted,
+    'Sorprendido': MoodCategory.exhausted,
+  };
+
+  static const Map<MoodCategory, String> categoryEmoji = {
+    MoodCategory.positive: '😊',
+    MoodCategory.calm: '😌',
+    MoodCategory.melancholic: '😔',
+    MoodCategory.tense: '😰',
+    MoodCategory.exhausted: '😴',
+  };
+
+  static const Map<MoodCategory, String> categoryLabel = {
+    MoodCategory.positive: 'Positivo',
+    MoodCategory.calm: 'Tranquilo',
+    MoodCategory.melancholic: 'Melancólico',
+    MoodCategory.tense: 'Tenso',
+    MoodCategory.exhausted: 'Agotado',
+  };
+
+  static const Map<MoodCategory, List<String>> singleAdvice = {
+    MoodCategory.positive: [
+      'Estás brillando esta semana. Tu energía positiva es un motor poderoso — aprovechala para avanzar en lo que más importa.',
+      'Qué buena racha. Cuando estás así de bien, todo fluye mejor. Seguí construyendo desde este lugar.',
+      'Tu estado de ánimo esta semana habla de alguien que está bien consigo mismo. Eso no es casualidad, es trabajo tuyo.',
+    ],
+    MoodCategory.calm: [
+      'Tu mente está en paz. Ese equilibrio es valioso, cuidalo. Es el mejor estado para tomar decisiones importantes.',
+      'La calma que mostrás esta semana es una fortaleza. No todos logran estar así — valoralo.',
+      'Estás en un buen punto de equilibrio. Desde la calma se construyen las mejores versiones de uno mismo.',
+    ],
+    MoodCategory.melancholic: [
+      'Parece que estás cargando algo pesado últimamente. No tenés que resolverlo todo hoy. Date permiso de sentir y buscá tu refugio.',
+      'La melancolía también dice cosas importantes. Escuchala sin quedarte atrapado en ella. Esto también pasa.',
+      'Hay días así. No significan que algo esté mal en vos — significan que sos humano. Tratate con gentileza.',
+    ],
+    MoodCategory.tense: [
+      'Tu semana estuvo cargada de tensión. El cuerpo y la mente piden una pausa. Intentá un ejercicio de respiración en Mi Espacio.',
+      'Mucha presión acumulada esta semana. Recordá que no todo tiene que resolverse ya. Respirá y priorizá.',
+      'La tensión sostenida agota. Si algo te está pesando demasiado, quizás es momento de soltarlo o pedirle ayuda a alguien de confianza.',
+    ],
+    MoodCategory.exhausted: [
+      'Tu cuerpo está hablando. El descanso no es perder el tiempo — es recargarte para seguir. Priorizate.',
+      'El cansancio que mostrás esta semana es una señal. Antes de seguir dando, asegurate de tener algo para dar.',
+      'Estás al límite. Un paso a la vez. No necesitás hacer todo hoy — solo lo necesario y descansar.',
+    ],
+  };
+
+  static const Map<String, List<String>> dualAdvice = {
+    'positive_tense': [
+      'Tu semana tuvo luces y sombras. Algo te está generando tensión en medio de momentos buenos. Vale la pena identificar qué es.',
+      'Entre la alegría y la tensión hay una historia. ¿Qué momentos te dieron energía y cuáles te la quitaron esta semana?',
+      'Días buenos y días difíciles conviviendo. Eso es la vida real. Lo importante es que notás la diferencia.',
+    ],
+    'positive_melancholic': [
+      'Hay una mezcla de alegría y tristeza en vos últimamente. A veces las emociones coexisten — eso también es humano.',
+      'Tu semana tuvo momentos hermosos y momentos difíciles. Ninguno cancela al otro — los dos son válidos.',
+      'Entre la alegría y la tristeza hay matices. Quizás algo bueno te está costando más de lo que parece.',
+    ],
+    'calm_exhausted': [
+      'Entre la calma y el cansancio hay una línea fina. Asegurate de que tu paz no sea agotamiento disfrazado.',
+      'Calma y cansancio juntos. A veces el cuerpo se rinde antes que la mente. Escuchá a los dos.',
+      'Tu semana fue tranquila pero pesada. Quizás necesitás un descanso real, no solo ausencia de conflicto.',
+    ],
+    'melancholic_tense': [
+      'Estás entre la tristeza y la tensión. Este es un momento para cuidarte mucho. Tu bienestar es lo primero.',
+      'Tristeza y tensión al mismo tiempo es agotador. No tenés que cargar eso solo — buscá tu espacio de refugio.',
+      'Cuando la tristeza y la tensión se mezclan, el cuerpo lo siente. Date permiso de parar y respirar hondo.',
+    ],
+    'calm_positive': [
+      'Tu semana fue mayormente positiva con momentos de mucha calma. Estás en un buen lugar.',
+      'Alegría y tranquilidad juntas — esa combinación es oro. Disfrutala conscientemente.',
+      'Una semana equilibrada y positiva. Eso no siempre pasa. Notalo y agradecelo.',
+    ],
+  };
+
+  static String getDualKey(MoodCategory a, MoodCategory b) {
+    final pairs = [
+      [MoodCategory.positive, MoodCategory.tense, 'positive_tense'],
+      [MoodCategory.positive, MoodCategory.melancholic, 'positive_melancholic'],
+      [MoodCategory.calm, MoodCategory.exhausted, 'calm_exhausted'],
+      [MoodCategory.melancholic, MoodCategory.tense, 'melancholic_tense'],
+      [MoodCategory.calm, MoodCategory.positive, 'calm_positive'],
+    ];
+    for (final pair in pairs) {
+      if ((pair[0] == a && pair[1] == b) || (pair[0] == b && pair[1] == a)) {
+        return pair[2] as String;
+      }
+    }
+    return '';
+  }
+}
+
+class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
+
+  @override
+  State<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends State<StatsScreen> {
+  final _random = Random();
+  final Map<String, int> _adviceIndices = {};
+
+  int _getAdviceIndex(String key, int length) {
+    if (!_adviceIndices.containsKey(key)) {
+      _adviceIndices[key] = _random.nextInt(length);
+    }
+    return _adviceIndices[key]!;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,10 +203,8 @@ class StatsScreen extends StatelessWidget {
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
     final weekEntries = entries.where((e) =>
         e.createdAt.isAfter(weekStart.subtract(const Duration(days: 1)))).toList();
-    final completedTasks =
-        tasks.where((t) => t.isCompleted).length;
-    final pendingTasks =
-        tasks.where((t) => !t.isCompleted).length;
+    final completedTasks = tasks.where((t) => t.isCompleted).length;
+    final pendingTasks = tasks.where((t) => !t.isCompleted).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,13 +267,16 @@ class StatsScreen extends StatelessWidget {
     final now = DateTime.now();
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
     final weekEntries = entries
-        .where((e) =>
-            e.createdAt.isAfter(weekStart.subtract(const Duration(days: 1))))
+        .where((e) => e.createdAt
+            .isAfter(weekStart.subtract(const Duration(days: 1))))
         .toList();
+
+    final sourceEntries =
+        weekEntries.isNotEmpty ? weekEntries : entries;
 
     final moodCount = <String, int>{};
     final moodEmoji = <String, String>{};
-    for (final entry in weekEntries.isEmpty ? entries : weekEntries) {
+    for (final entry in sourceEntries) {
       moodCount[entry.emojiLabel] =
           (moodCount[entry.emojiLabel] ?? 0) + 1;
       moodEmoji[entry.emojiLabel] = entry.emoji;
@@ -159,6 +291,58 @@ class StatsScreen extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     final topMood = sorted.first;
     final total = moodCount.values.reduce((a, b) => a + b);
+
+    final categoryCount = <MoodCategory, int>{};
+    for (final entry in moodCount.entries) {
+      final cat = MoodAnalysis.moodMap[entry.key];
+      if (cat != null) {
+        categoryCount[cat] = (categoryCount[cat] ?? 0) + entry.value;
+      }
+    }
+
+    final sortedCategories = categoryCount.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    String advice = '';
+    Color adviceColor = AppColors.primary;
+
+    if (sortedCategories.isNotEmpty) {
+      final top = sortedCategories.first;
+      final topPercent = top.value / total;
+
+      if (sortedCategories.length >= 2) {
+        final second = sortedCategories[1];
+        final secondPercent = second.value / total;
+        final diff = topPercent - secondPercent;
+
+        if (diff < 0.15) {
+          final key =
+              MoodAnalysis.getDualKey(top.key, second.key);
+          if (key.isNotEmpty &&
+              MoodAnalysis.dualAdvice.containsKey(key)) {
+            final phrases = MoodAnalysis.dualAdvice[key]!;
+            final idx = _getAdviceIndex(key, phrases.length);
+            advice = phrases[idx];
+          }
+        }
+      }
+
+      if (advice.isEmpty && topPercent >= 0.4) {
+        final phrases = MoodAnalysis.singleAdvice[top.key];
+        if (phrases != null) {
+          final key = top.key.toString();
+          final idx = _getAdviceIndex(key, phrases.length);
+          advice = phrases[idx];
+          adviceColor = top.key == MoodCategory.positive ||
+                  top.key == MoodCategory.calm
+              ? Colors.green.shade700
+              : top.key == MoodCategory.tense ||
+                      top.key == MoodCategory.melancholic
+                  ? Colors.deepOrange.shade700
+                  : AppColors.primaryDeep;
+        }
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,9 +375,9 @@ class StatsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              const Text(
                 'Tu emoción más frecuente esta semana',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
@@ -201,6 +385,44 @@ class StatsScreen extends StatelessWidget {
             ],
           ),
         ),
+        if (advice.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: adviceColor.withOpacity(0.06),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: adviceColor.withOpacity(0.2)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  sortedCategories.isNotEmpty
+                      ? MoodAnalysis.categoryEmoji[
+                              sortedCategories.first.key] ??
+                          '💬'
+                      : '💬',
+                  style: const TextStyle(fontSize: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    advice,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: adviceColor,
+                      height: 1.6,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
@@ -284,7 +506,8 @@ class StatsScreen extends StatelessWidget {
 
   Widget _buildMoodCalendar(List<DiaryEntry> entries) {
     final now = DateTime.now();
-    final daysInMonth = DateUtils.getDaysInMonth(now.year, now.month);
+    final daysInMonth =
+        DateUtils.getDaysInMonth(now.year, now.month);
     final firstDay = DateTime(now.year, now.month, 1);
 
     final dayMoods = <int, String>{};
@@ -294,29 +517,6 @@ class StatsScreen extends StatelessWidget {
         dayMoods[entry.createdAt.day] = entry.emoji;
       }
     }
-
-    final moodColors = <String, Color>{
-      'Feliz': Colors.yellow.shade300,
-      'Muy feliz': Colors.yellow.shade400,
-      'Emocionado': Colors.orange.shade300,
-      'Amoroso': Colors.pink.shade200,
-      'Celebrando': Colors.purple.shade200,
-      'Agradecido': Colors.green.shade200,
-      'En calma': Colors.blue.shade100,
-      'Pensativo': Colors.blueGrey.shade200,
-      'Seguro': Colors.teal.shade200,
-      'Neutral': Colors.grey.shade200,
-      'Melancólico': Colors.blueGrey.shade300,
-      'Triste': Colors.blue.shade300,
-      'Ansioso': Colors.orange.shade400,
-      'Frustrado': Colors.red.shade300,
-      'Enojado': Colors.red.shade400,
-      'Vulnerable': Colors.purple.shade300,
-      'Agotado': Colors.grey.shade400,
-      'Enfermo': Colors.green.shade400,
-      'Motivado': Colors.amber.shade300,
-      'Abrumado': Colors.deepPurple.shade300,
-    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,9 +565,11 @@ class StatsScreen extends StatelessWidget {
                   crossAxisSpacing: 4,
                   childAspectRatio: 1,
                 ),
-                itemCount: (firstDay.weekday - 1) + daysInMonth,
+                itemCount:
+                    (firstDay.weekday - 1) + daysInMonth,
                 itemBuilder: (context, index) {
-                  final dayOffset = index - (firstDay.weekday - 1);
+                  final dayOffset =
+                      index - (firstDay.weekday - 1);
                   if (dayOffset < 0) return const SizedBox();
                   final day = dayOffset + 1;
                   final emoji = dayMoods[day];
@@ -434,85 +636,83 @@ class StatsScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.border),
           ),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 160,
-                child: BarChart(
-                  BarChartData(
-                    alignment: BarChartAlignment.spaceAround,
-                    maxY: habits.habits.length.toDouble(),
-                    barTouchData: BarTouchData(enabled: false),
-                    titlesData: FlTitlesData(
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      rightTitles: AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      topTitles: AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          getTitlesWidget: (value, meta) {
-                            final index = value.toInt();
-                            if (index < 0 || index >= 7)
-                              return const SizedBox();
-                            final day = last7Days[index];
-                            return Text(
-                              dayLabels[day.weekday - 1],
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textMuted,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    gridData: FlGridData(show: false),
-                    borderData: FlBorderData(show: false),
-                    barGroups: List.generate(7, (i) {
-                      final day = last7Days[i];
-                      final completed = habits.habits
-                          .where((h) => h.completedDates.any((d) =>
-                              d.year == day.year &&
-                              d.month == day.month &&
-                              d.day == day.day))
-                          .length;
-                      return BarChartGroupData(
-                        x: i,
-                        barRods: [
-                          BarChartRodData(
-                            toY: completed.toDouble(),
-                            color: AppColors.primary,
-                            width: 20,
-                            borderRadius: BorderRadius.circular(6),
-                            backDrawRodData: BackgroundBarChartRodData(
-                              show: true,
-                              toY: habits.habits.length.toDouble(),
-                              color: AppColors.primaryLight,
-                            ),
+          child: SizedBox(
+            height: 160,
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                maxY: habits.habits.length.toDouble(),
+                barTouchData: BarTouchData(enabled: false),
+                titlesData: FlTitlesData(
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        final index = value.toInt();
+                        if (index < 0 || index >= 7)
+                          return const SizedBox();
+                        final day = last7Days[index];
+                        return Text(
+                          dayLabels[day.weekday - 1],
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
                           ),
-                        ],
-                      );
-                    }),
+                        );
+                      },
+                    ),
                   ),
                 ),
+                gridData: FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                barGroups: List.generate(7, (i) {
+                  final day = last7Days[i];
+                  final completed = habits.habits
+                      .where((h) => h.completedDates.any((d) =>
+                          d.year == day.year &&
+                          d.month == day.month &&
+                          d.day == day.day))
+                      .length;
+                  return BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: completed.toDouble(),
+                        color: AppColors.primary,
+                        width: 20,
+                        borderRadius: BorderRadius.circular(6),
+                        backDrawRodData: BackgroundBarChartRodData(
+                          show: true,
+                          toY: habits.habits.length.toDouble(),
+                          color: AppColors.primaryLight,
+                        ),
+                      ),
+                    ],
+                  );
+                }),
               ),
-            ],
+            ),
           ),
         ),
       ],
     );
   }
 
-Widget _buildHistory(List<DiaryEntry> entries, List<TaskModel> tasks,
-      HabitProvider habits) {
+  Widget _buildHistory(List<DiaryEntry> entries,
+      List<TaskModel> tasks, HabitProvider habits) {
     final maxStreak = habits.habits.isNotEmpty
-        ? habits.habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b)
+        ? habits.habits
+            .map((h) => h.streak)
+            .reduce((a, b) => a > b ? a : b)
         : 0;
     final completedTasks = tasks.where((t) => t.isCompleted).length;
 
@@ -560,7 +760,8 @@ Widget _buildHistory(List<DiaryEntry> entries, List<TaskModel> tasks,
     );
   }
 
-  Widget _buildEmptySection(String title, String emoji, String message) {
+  Widget _buildEmptySection(
+      String title, String emoji, String message) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -596,7 +797,8 @@ Widget _buildHistory(List<DiaryEntry> entries, List<TaskModel> tasks,
   String _monthName(int month) {
     const months = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre',
+      'Diciembre'
     ];
     return months[month - 1];
   }
