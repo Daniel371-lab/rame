@@ -134,12 +134,33 @@ class StatsScreen extends StatefulWidget {
 class _StatsScreenState extends State<StatsScreen> {
   final _random = Random();
   final Map<String, int> _adviceIndices = {};
+  String _moodFilter = 'semana';
 
   int _getAdviceIndex(String key, int length) {
     if (!_adviceIndices.containsKey(key)) {
       _adviceIndices[key] = _random.nextInt(length);
     }
     return _adviceIndices[key]!;
+  }
+
+  List<DiaryEntry> _filterEntries(List<DiaryEntry> entries) {
+    final now = DateTime.now();
+    switch (_moodFilter) {
+      case 'semana':
+        final weekStart = now.subtract(Duration(days: now.weekday - 1));
+        return entries
+            .where((e) => e.createdAt
+                .isAfter(weekStart.subtract(const Duration(days: 1))))
+            .toList();
+      case 'mes':
+        return entries
+            .where((e) =>
+                e.createdAt.year == now.year &&
+                e.createdAt.month == now.month)
+            .toList();
+      default:
+        return entries;
+    }
   }
 
   @override
@@ -201,8 +222,10 @@ class _StatsScreenState extends State<StatsScreen> {
       HabitProvider habits) {
     final now = DateTime.now();
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
-    final weekEntries = entries.where((e) =>
-        e.createdAt.isAfter(weekStart.subtract(const Duration(days: 1)))).toList();
+    final weekEntries = entries
+        .where((e) => e.createdAt
+            .isAfter(weekStart.subtract(const Duration(days: 1))))
+        .toList();
     final completedTasks = tasks.where((t) => t.isCompleted).length;
     final pendingTasks = tasks.where((t) => !t.isCompleted).length;
 
@@ -216,7 +239,8 @@ class _StatsScreenState extends State<StatsScreen> {
             Expanded(
               child: _StatCard(
                 emoji: '🔥',
-                value: '${habits.habits.isNotEmpty ? habits.habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b) : 0}',
+                value:
+                    '${habits.habits.isNotEmpty ? habits.habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b) : 0}',
                 label: 'Racha máx.',
                 color: Colors.orange,
               ),
@@ -258,47 +282,21 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildMoodStats(List<DiaryEntry> entries) {
-    if (entries.isEmpty) {
-      return _buildEmptySection('MIS EMOCIONES', '😊',
-          'Escribí en tu diario para ver tus emociones');
-    }
-
-    final now = DateTime.now();
-    final weekStart = now.subtract(Duration(days: now.weekday - 1));
-    final weekEntries = entries
-        .where((e) => e.createdAt
-            .isAfter(weekStart.subtract(const Duration(days: 1))))
-        .toList();
-
-    final sourceEntries =
-        weekEntries.isNotEmpty ? weekEntries : entries;
-
-    final moodCount = <String, int>{};
-    final moodEmoji = <String, String>{};
-    for (final entry in sourceEntries) {
-      moodCount[entry.emojiLabel] =
-          (moodCount[entry.emojiLabel] ?? 0) + 1;
-      moodEmoji[entry.emojiLabel] = entry.emoji;
-    }
-
-    if (moodCount.isEmpty) {
-      return _buildEmptySection('MIS EMOCIONES', '😊',
-          'Escribí en tu diario para ver tus emociones');
-    }
-
-    final sorted = moodCount.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final topMood = sorted.first;
-    final total = moodCount.values.reduce((a, b) => a + b);
+  Widget _buildMoodStats(List<DiaryEntry> allEntries) {
+    final filtered = _filterEntries(allEntries);
+    final showAdvice = _moodFilter == 'semana';
 
     final categoryCount = <MoodCategory, int>{};
-    for (final entry in moodCount.entries) {
-      final cat = MoodAnalysis.moodMap[entry.key];
+    for (final entry in filtered) {
+      final cat = MoodAnalysis.moodMap[entry.emojiLabel];
       if (cat != null) {
-        categoryCount[cat] = (categoryCount[cat] ?? 0) + entry.value;
+        categoryCount[cat] = (categoryCount[cat] ?? 0) + 1;
       }
     }
+
+    final total = categoryCount.values.isEmpty
+        ? 0
+        : categoryCount.values.reduce((a, b) => a + b);
 
     final sortedCategories = categoryCount.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -306,7 +304,7 @@ class _StatsScreenState extends State<StatsScreen> {
     String advice = '';
     Color adviceColor = AppColors.primary;
 
-    if (sortedCategories.isNotEmpty) {
+    if (showAdvice && sortedCategories.isNotEmpty && total > 0) {
       final top = sortedCategories.first;
       final topPercent = top.value / total;
 
@@ -316,8 +314,7 @@ class _StatsScreenState extends State<StatsScreen> {
         final diff = topPercent - secondPercent;
 
         if (diff < 0.15) {
-          final key =
-              MoodAnalysis.getDualKey(top.key, second.key);
+          final key = MoodAnalysis.getDualKey(top.key, second.key);
           if (key.isNotEmpty &&
               MoodAnalysis.dualAdvice.containsKey(key)) {
             final phrases = MoodAnalysis.dualAdvice[key]!;
@@ -350,164 +347,197 @@ class _StatsScreenState extends State<StatsScreen> {
         _SectionTitle(title: 'MIS EMOCIONES'),
         const SizedBox(height: 12),
         Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFF3E8FF), Color(0xFFFAF5FF)],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
+            color: AppColors.primaryLight,
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Column(
+          padding: const EdgeInsets.all(4),
+          child: Row(
             children: [
-              Text(
-                moodEmoji[topMood.key] ?? '😊',
-                style: const TextStyle(fontSize: 48),
+              _FilterButton(
+                label: 'Esta semana',
+                isSelected: _moodFilter == 'semana',
+                onTap: () => setState(() => _moodFilter = 'semana'),
               ),
-              const SizedBox(height: 8),
-              Text(
-                topMood.key,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryDeep,
-                ),
+              _FilterButton(
+                label: 'Este mes',
+                isSelected: _moodFilter == 'mes',
+                onTap: () => setState(() => _moodFilter = 'mes'),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Tu emoción más frecuente esta semana',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
+              _FilterButton(
+                label: 'Todo',
+                isSelected: _moodFilter == 'todo',
+                onTap: () => setState(() => _moodFilter = 'todo'),
               ),
             ],
           ),
         ),
-        if (advice.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: adviceColor.withOpacity(0.06),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: adviceColor.withOpacity(0.2)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  sortedCategories.isNotEmpty
-                      ? MoodAnalysis.categoryEmoji[
-                              sortedCategories.first.key] ??
-                          '💬'
-                      : '💬',
-                  style: const TextStyle(fontSize: 20),
+        const SizedBox(height: 12),
+        filtered.isEmpty
+            ? Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    advice,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: adviceColor,
-                      height: 1.6,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Distribución de emociones',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ...sorted.take(6).map((entry) {
-                final percent = entry.value / total;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      Text(
-                        moodEmoji[entry.key] ?? '😊',
-                        style: const TextStyle(fontSize: 16),
+                child: const Column(
+                  children: [
+                    Text('😊', style: TextStyle(fontSize: 32)),
+                    SizedBox(height: 8),
+                    Text(
+                      'Sin entradas en este período',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textMuted,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                    ),
+                  ],
+                ),
+              )
+            : Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ...sortedCategories.map((entry) {
+                          final percent =
+                              total > 0 ? entry.value / total : 0.0;
+                          final emoji =
+                              MoodAnalysis.categoryEmoji[entry.key] ??
+                                  '😊';
+                          final label =
+                              MoodAnalysis.categoryLabel[entry.key] ??
+                                  '';
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: Row(
                               children: [
-                                Text(
-                                  entry.key,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                Text(
-                                  '${entry.value}x',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.textMuted,
+                                Text(emoji,
+                                    style:
+                                        const TextStyle(fontSize: 20)),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment
+                                                .spaceBetween,
+                                        children: [
+                                          Text(
+                                            label,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${(percent * 100).toInt()}%',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppColors.primary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      ClipRRect(
+                                        borderRadius:
+                                            BorderRadius.circular(6),
+                                        child: LinearProgressIndicator(
+                                          value: percent,
+                                          minHeight: 8,
+                                          backgroundColor: AppColors.border,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            _categoryColor(entry.key),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: percent,
-                                minHeight: 6,
-                                backgroundColor: AppColors.border,
-                                valueColor:
-                                    const AlwaysStoppedAnimation<Color>(
-                                        AppColors.primary),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                  if (advice.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: adviceColor.withOpacity(0.06),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                            color: adviceColor.withOpacity(0.2)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            MoodAnalysis.categoryEmoji[
+                                    sortedCategories.first.key] ??
+                                '💬',
+                            style: const TextStyle(fontSize: 20),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              advice,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: adviceColor,
+                                height: 1.6,
+                                fontStyle: FontStyle.italic,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              }),
-            ],
-          ),
-        ),
+                    ),
+                  ],
+                ],
+              ),
       ],
     );
   }
 
+  Color _categoryColor(MoodCategory cat) {
+    switch (cat) {
+      case MoodCategory.positive:
+        return Colors.green.shade400;
+      case MoodCategory.calm:
+        return Colors.blue.shade400;
+      case MoodCategory.melancholic:
+        return Colors.blueGrey.shade400;
+      case MoodCategory.tense:
+        return Colors.deepOrange.shade400;
+      case MoodCategory.exhausted:
+        return Colors.grey.shade400;
+    }
+  }
+
   Widget _buildMoodCalendar(List<DiaryEntry> entries) {
     final now = DateTime.now();
-    final daysInMonth =
-        DateUtils.getDaysInMonth(now.year, now.month);
+    final daysInMonth = DateUtils.getDaysInMonth(now.year, now.month);
     final firstDay = DateTime(now.year, now.month, 1);
 
     final dayMoods = <int, String>{};
@@ -565,11 +595,9 @@ class _StatsScreenState extends State<StatsScreen> {
                   crossAxisSpacing: 4,
                   childAspectRatio: 1,
                 ),
-                itemCount:
-                    (firstDay.weekday - 1) + daysInMonth,
+                itemCount: (firstDay.weekday - 1) + daysInMonth,
                 itemBuilder: (context, index) {
-                  final dayOffset =
-                      index - (firstDay.weekday - 1);
+                  final dayOffset = index - (firstDay.weekday - 1);
                   if (dayOffset < 0) return const SizedBox();
                   final day = dayOffset + 1;
                   final emoji = dayMoods[day];
@@ -707,8 +735,8 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildHistory(List<DiaryEntry> entries,
-      List<TaskModel> tasks, HabitProvider habits) {
+  Widget _buildHistory(List<DiaryEntry> entries, List<TaskModel> tasks,
+      HabitProvider habits) {
     final maxStreak = habits.habits.isNotEmpty
         ? habits.habits
             .map((h) => h.streak)
@@ -760,8 +788,7 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildEmptySection(
-      String title, String emoji, String message) {
+  Widget _buildEmptySection(String title, String emoji, String message) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -797,8 +824,7 @@ class _StatsScreenState extends State<StatsScreen> {
   String _monthName(int month) {
     const months = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre',
-      'Diciembre'
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ];
     return months[month - 1];
   }
@@ -905,6 +931,45 @@ class _HistoryRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FilterButton extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _FilterButton({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: isSelected ? Colors.white : AppColors.primary,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
