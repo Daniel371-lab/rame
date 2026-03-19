@@ -40,18 +40,39 @@ class AppDrawer extends StatelessWidget {
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Center(
-                      child: Text(
-                        user?.displayName?.isNotEmpty == true
-                            ? user!.displayName![0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+                    child: user?.photoURL != null
+                        ? ClipOval(
+                            child: Image.network(
+                              user!.photoURL!,
+                              width: 60,
+                              height: 60,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Center(
+                                child: Text(
+                                  user.displayName?.isNotEmpty == true
+                                      ? user.displayName![0].toUpperCase()
+                                      : '?',
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: Text(
+                              user?.displayName?.isNotEmpty == true
+                                  ? user!.displayName![0].toUpperCase()
+                                  : '?',
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -90,39 +111,41 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
                   _DrawerItem(
-  icon: Icons.bar_chart_rounded,
-  title: 'Mis estadísticas',
-  onTap: () {
-    Navigator.pop(context);
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const StatsScreen()),
-    );
-  },
-),
-_DrawerItem(
-  icon: Icons.notifications_outlined,
-  title: 'Notificaciones',
-  onTap: () {
-    Navigator.pop(context);
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-          builder: (_) => const NotificationsScreen()),
-    );
-  },
-),
-                _DrawerItem(
-  icon: Icons.lock_outline,
-  title: 'Privacidad',
-  onTap: () {
-    Navigator.pop(context);
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const PrivacyScreen()),
-    );
-  },
-),
+                    icon: Icons.bar_chart_rounded,
+                    title: 'Mis estadísticas',
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const StatsScreen()),
+                      );
+                    },
+                  ),
+                  _DrawerItem(
+                    icon: Icons.notifications_outlined,
+                    title: 'Notificaciones',
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen()),
+                      );
+                    },
+                  ),
+                  _DrawerItem(
+                    icon: Icons.lock_outline,
+                    title: 'Privacidad',
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const PrivacyScreen()),
+                      );
+                    },
+                  ),
                   const Divider(indent: 16, endIndent: 16),
                   _DrawerItem(
                     icon: Icons.card_giftcard_outlined,
@@ -206,8 +229,7 @@ _DrawerItem(
         '¡Organizá tu vida con Ramé! Descargala en https://play.google.com/store/apps/details?id=com.jplabs.rame';
     Clipboard.setData(const ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Enlace copiado al portapapeles 📋')),
+      const SnackBar(content: Text('Enlace copiado al portapapeles 📋')),
     );
   }
 }

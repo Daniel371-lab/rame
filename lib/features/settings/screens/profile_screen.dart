@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/theme_provider.dart';
+import '../../../core/services/storage_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -15,6 +16,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
   bool _loading = false;
   bool _saved = false;
+  bool _uploadingPhoto = false;
   String _language = 'Español';
 
   final List<String> _languages = ['Español', 'Inglés', 'Portugués'];
@@ -30,6 +32,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void dispose() {
     _nameController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhoto() async {
+    setState(() => _uploadingPhoto = true);
+    try {
+      final url = await StorageService().pickAndUploadProfilePhoto();
+      if (url != null) {
+        await FirebaseAuth.instance.currentUser?.updatePhotoURL(url);
+        setState(() {});
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Foto actualizada ✓')),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error al subir la foto.')),
+        );
+      }
+    } finally {
+      setState(() => _uploadingPhoto = false);
+    }
   }
 
   Future<void> _saveName() async {
@@ -78,7 +104,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                        content: Text('Correo enviado. Revisá tu bandeja.')),
+                        content:
+                            Text('Correo enviado. Revisá tu bandeja.')),
                   );
                 }
               } catch (e) {
@@ -120,6 +147,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () async {
               Navigator.pop(context);
               try {
+                await StorageService().deleteProfilePhoto();
                 await FirebaseAuth.instance.currentUser?.delete();
               } catch (e) {
                 if (mounted) {
@@ -169,24 +197,78 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Center(
               child: Column(
                 children: [
-                  Container(
-                    width: 90,
-                    height: 90,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        user?.displayName?.isNotEmpty == true
-                            ? user!.displayName![0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(
-                          fontSize: 40,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                  GestureDetector(
+                    onTap: _uploadingPhoto ? null : _pickPhoto,
+                    child: Stack(
+                      children: [
+                        Container(
+                          width: 90,
+                          height: 90,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: _uploadingPhoto
+                              ? const Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : user?.photoURL != null
+                                  ? ClipOval(
+                                      child: Image.network(
+                                        user!.photoURL!,
+                                        width: 90,
+                                        height: 90,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Center(
+                                          child: Text(
+                                            user.displayName?.isNotEmpty ==
+                                                    true
+                                                ? user.displayName![0]
+                                                    .toUpperCase()
+                                                : '?',
+                                            style: const TextStyle(
+                                              fontSize: 40,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        user?.displayName?.isNotEmpty == true
+                                            ? user!.displayName![0]
+                                                .toUpperCase()
+                                            : '?',
+                                        style: const TextStyle(
+                                          fontSize: 40,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
                         ),
-                      ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: AppColors.gold,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                  color: Colors.white, width: 2),
+                            ),
+                            child: const Icon(Icons.camera_alt,
+                                color: Colors.white, size: 14),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -300,7 +382,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       if (val != null) {
                         setState(() => _language = val);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Próximamente 🌍')),
+                          const SnackBar(
+                              content: Text('Próximamente 🌍')),
                         );
                       }
                     },
