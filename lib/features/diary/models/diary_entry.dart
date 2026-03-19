@@ -8,6 +8,7 @@ class DiaryEntry {
   final String content;
   final DateTime createdAt;
   final Color paperColor;
+  final String? themeId;
 
   DiaryEntry({
     required this.id,
@@ -17,6 +18,7 @@ class DiaryEntry {
     required this.content,
     required this.createdAt,
     this.paperColor = Colors.white,
+    this.themeId,
   });
 
   String get displayTitle {
@@ -36,6 +38,7 @@ class DiaryEntry {
     String? content,
     DateTime? createdAt,
     Color? paperColor,
+    String? themeId,
   }) {
     return DiaryEntry(
       id: id ?? this.id,
@@ -45,6 +48,7 @@ class DiaryEntry {
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
       paperColor: paperColor ?? this.paperColor,
+      themeId: themeId ?? this.themeId,
     );
   }
 
@@ -57,6 +61,7 @@ class DiaryEntry {
       'content': content,
       'createdAt': createdAt.toIso8601String(),
       'paperColor': paperColor.value,
+      'themeId': themeId,
     };
   }
 
@@ -69,6 +74,7 @@ class DiaryEntry {
       content: map['content'],
       createdAt: DateTime.parse(map['createdAt']),
       paperColor: Color(map['paperColor'] ?? Colors.white.value),
+      themeId: map['themeId'],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/diary_entry.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/constants/diary_themes.dart';
 
 class NewDiaryScreen extends StatefulWidget {
   final DiaryEntry? entry;
@@ -17,6 +18,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
   String _selectedEmoji = '';
   String _selectedLabel = '';
   Color _paperColor = Colors.white;
+  String? _selectedThemeId;
+  int _selectedCategoryIndex = 0;
 
   final List<Color> _paperColors = [
     Colors.white,
@@ -30,6 +33,15 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     const Color(0xFFFCE4EC),
     const Color(0xFFFFEBEE),
     const Color(0xFFECEFF1),
+  ];
+
+  final List<Map<String, dynamic>> _categories = [
+    {'label': 'Color', 'category': null},
+    {'label': 'Sereno', 'category': DiaryThemeCategory.sereno},
+    {'label': 'Oscuro', 'category': DiaryThemeCategory.oscuro},
+    {'label': 'Cálido', 'category': DiaryThemeCategory.calido},
+    {'label': 'Natural', 'category': DiaryThemeCategory.natural},
+    {'label': '👑 Premium', 'category': DiaryThemeCategory.premium},
   ];
 
   final List<Map<String, String>> _emojis = [
@@ -64,6 +76,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
       _titleController.text = widget.entry!.title ?? '';
       _contentController.text = widget.entry!.content;
       _paperColor = widget.entry!.paperColor;
+      _selectedThemeId = widget.entry!.themeId;
     }
   }
 
@@ -98,17 +111,45 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
       content: _contentController.text.trim(),
       createdAt: widget.entry?.createdAt ?? DateTime.now(),
       paperColor: _paperColor,
+      themeId: _selectedThemeId,
     );
 
     Navigator.pop(context, entry);
   }
 
+  Color get _bgColor {
+    if (_selectedThemeId != null) {
+      final theme = DiaryThemes.findById(_selectedThemeId!);
+      if (theme != null) return theme.colors.first;
+    }
+    return _paperColor;
+  }
+
+  Color get _textColor {
+    if (_selectedThemeId != null) {
+      final theme = DiaryThemes.findById(_selectedThemeId!);
+      if (theme != null) return theme.textColor;
+    }
+    return AppColors.textPrimary;
+  }
+
+  Color get _fieldColor {
+    if (_selectedThemeId != null) {
+      final theme = DiaryThemes.findById(_selectedThemeId!);
+      if (theme != null) return theme.textFieldColor;
+    }
+    return Colors.white.withOpacity(0.7);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.entry != null;
+    final activeTheme = _selectedThemeId != null
+        ? DiaryThemes.findById(_selectedThemeId!)
+        : null;
 
     return Scaffold(
-      backgroundColor: _paperColor,
+      backgroundColor: _bgColor,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         leading: IconButton(
@@ -136,95 +177,153 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              '¿Cómo te sentís hoy?',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+      body: activeTheme != null
+          ? Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: activeTheme.colors,
+                ),
               ),
+              child: _buildBody(isEditing),
+            )
+          : _buildBody(isEditing),
+    );
+  }
+
+  Widget _buildBody(bool isEditing) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '¿Cómo te sentís hoy?',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: _textColor,
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 80,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _emojis.length,
-                itemBuilder: (context, index) {
-                  final emoji = _emojis[index]['emoji']!;
-                  final label = _emojis[index]['label']!;
-                  final isSelected = _selectedEmoji == emoji;
-                  return GestureDetector(
-                    onTap: () => setState(() {
-                      _selectedEmoji = emoji;
-                      _selectedLabel = label;
-                    }),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.only(right: 10),
-                      width: 64,
-                      decoration: BoxDecoration(
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 80,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _emojis.length,
+              itemBuilder: (context, index) {
+                final emoji = _emojis[index]['emoji']!;
+                final label = _emojis[index]['label']!;
+                final isSelected = _selectedEmoji == emoji;
+                return GestureDetector(
+                  onTap: () => setState(() {
+                    _selectedEmoji = emoji;
+                    _selectedLabel = label;
+                  }),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.only(right: 10),
+                    width: 64,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
                         color: isSelected
                             ? AppColors.primary
-                            : AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.border,
-                          width: 2,
-                        ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                )
-                              ]
-                            : [],
+                            : AppColors.border,
+                        width: 2,
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(emoji,
-                              style: const TextStyle(fontSize: 24)),
-                          const SizedBox(height: 4),
-                          Text(
-                            label,
-                            style: TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
-                              color: isSelected
-                                  ? Colors.white
-                                  : AppColors.textMuted,
-                            ),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: AppColors.primary.withOpacity(0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              )
+                            ]
+                          : [],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(emoji,
+                            style: const TextStyle(fontSize: 24)),
+                        const SizedBox(height: 4),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: isSelected
+                                ? Colors.white
+                                : _textColor.withOpacity(0.6),
                           ),
-                        ],
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Tema',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: _textColor,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 36,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categories.length,
+              itemBuilder: (context, index) {
+                final isSelected = _selectedCategoryIndex == index;
+                return GestureDetector(
+                  onTap: () =>
+                      setState(() => _selectedCategoryIndex = index),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.border,
                       ),
                     ),
-                  );
-                },
-              ),
+                    child: Text(
+                      _categories[index]['label'],
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color:
+                            isSelected ? Colors.white : AppColors.primary,
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Color del papel',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 12),
+          if (_selectedCategoryIndex == 0)
             SizedBox(
               height: 44,
               child: ListView.separated(
@@ -233,9 +332,13 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final color = _paperColors[index];
-                  final isSelected = _paperColor == color;
+                  final isSelected =
+                      _paperColor == color && _selectedThemeId == null;
                   return GestureDetector(
-                    onTap: () => setState(() => _paperColor = color),
+                    onTap: () => setState(() {
+                      _paperColor = color;
+                      _selectedThemeId = null;
+                    }),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       width: 44,
@@ -266,74 +369,166 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                   );
                 },
               ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Título (opcional)',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+            )
+          else
+            SizedBox(
+              height: 80,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: DiaryThemes.byCategory(
+                        _categories[_selectedCategoryIndex]['category'])
+                    .length,
+                itemBuilder: (context, index) {
+                  final theme = DiaryThemes.byCategory(
+                      _categories[_selectedCategoryIndex]
+                          ['category'])[index];
+                  final isSelected = _selectedThemeId == theme.id;
+                  return GestureDetector(
+                    onTap: () {
+                      if (theme.isPremium) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                '👑 Disponible próximamente con Ramé Premium'),
+                          ),
+                        );
+                        return;
+                      }
+                      setState(() => _selectedThemeId = theme.id);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.only(right: 10),
+                      width: 64,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: theme.colors,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.border,
+                          width: isSelected ? 3 : 1.5,
+                        ),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: AppColors.primary.withOpacity(0.3),
+                                  blurRadius: 8,
+                                )
+                              ]
+                            : [],
+                      ),
+                      child: Stack(
+                        children: [
+                          if (isSelected)
+                            const Center(
+                              child: Icon(Icons.check,
+                                  color: Colors.white, size: 20),
+                            ),
+                          if (theme.isPremium)
+                            const Positioned(
+                              bottom: 4,
+                              right: 4,
+                              child:
+                                  Text('👑', style: TextStyle(fontSize: 12)),
+                            ),
+                          Positioned(
+                            bottom: 4,
+                            left: 0,
+                            right: theme.isPremium ? 16 : 0,
+                            child: Text(
+                              theme.name
+                                  .replaceAll(' ✨', '')
+                                  .replaceAll('👑 ', ''),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 8,
+                                fontWeight: FontWeight.bold,
+                                color: theme.textColor.withOpacity(0.8),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _titleController,
-              decoration: InputDecoration(
-                hintText: 'Dale un nombre a esta entrada...',
-                hintStyle: const TextStyle(color: AppColors.textMuted),
-                filled: true,
-                fillColor: Colors.white.withOpacity(0.7),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide:
-                      const BorderSide(color: AppColors.primary, width: 2),
-                ),
+          const SizedBox(height: 24),
+          Text(
+            'Título (opcional)',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: _textColor,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _titleController,
+            style: TextStyle(color: _textColor),
+            decoration: InputDecoration(
+              hintText: 'Dale un nombre a esta entrada...',
+              hintStyle: TextStyle(color: _textColor.withOpacity(0.5)),
+              filled: true,
+              fillColor: _fieldColor,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide:
+                    const BorderSide(color: AppColors.primary, width: 2),
               ),
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'Escribí sobre tu día',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Escribí sobre tu día',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: _textColor,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _contentController,
+            maxLines: 12,
+            style: TextStyle(color: _textColor),
+            decoration: InputDecoration(
+              hintText: 'Contá cómo fue tu día...',
+              hintStyle: TextStyle(color: _textColor.withOpacity(0.5)),
+              filled: true,
+              fillColor: _fieldColor,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide:
+                    const BorderSide(color: AppColors.primary, width: 2),
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _contentController,
-              maxLines: 12,
-              decoration: InputDecoration(
-                hintText: 'Contá cómo fue tu día...',
-                hintStyle: const TextStyle(color: AppColors.textMuted),
-                filled: true,
-                fillColor: Colors.white.withOpacity(0.7),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide:
-                      const BorderSide(color: AppColors.primary, width: 2),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
