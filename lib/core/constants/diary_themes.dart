@@ -10,6 +10,7 @@ class DiaryTheme {
   final Color textColor;
   final Color textFieldColor;
   final bool isPremium;
+  final String? assetImage;
 
   const DiaryTheme({
     required this.id,
@@ -19,6 +20,7 @@ class DiaryTheme {
     required this.textColor,
     required this.textFieldColor,
     this.isPremium = false,
+    this.assetImage,
   });
 }
 
@@ -75,14 +77,6 @@ class DiaryThemes {
       textFieldColor: Color(0xFF0F3460),
     ),
     DiaryTheme(
-      id: 'cosmos',
-      name: 'Cosmos',
-      category: DiaryThemeCategory.oscuro,
-      colors: [Color(0xFF0D0D0D), Color(0xFF1A0533)],
-      textColor: Color(0xFFE1BEE7),
-      textFieldColor: Color(0xFF12005E),
-    ),
-    DiaryTheme(
       id: 'carbon',
       name: 'Carbón',
       category: DiaryThemeCategory.oscuro,
@@ -99,14 +93,6 @@ class DiaryThemes {
       textFieldColor: Color(0xFF283593),
     ),
     // CÁLIDO
-    DiaryTheme(
-      id: 'atardecer',
-      name: 'Atardecer',
-      category: DiaryThemeCategory.calido,
-      colors: [Color(0xFFFF8A65), Color(0xFFFFCC02)],
-      textColor: Color(0xFF4E342E),
-      textFieldColor: Color(0xFFFFF8E1),
-    ),
     DiaryTheme(
       id: 'coral',
       name: 'Coral',
@@ -132,14 +118,6 @@ class DiaryThemes {
       textFieldColor: Color(0xFFFFF0F5),
     ),
     // NATURAL
-    DiaryTheme(
-      id: 'bosque',
-      name: 'Bosque',
-      category: DiaryThemeCategory.natural,
-      colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
-      textColor: Color(0xFFE8F5E9),
-      textFieldColor: Color(0xFF388E3C),
-    ),
     DiaryTheme(
       id: 'jade',
       name: 'Jade',
@@ -167,30 +145,123 @@ class DiaryThemes {
     // PREMIUM
     DiaryTheme(
       id: 'premium_cosmos',
-      name: 'Cosmos ✨',
+      name: 'Cosmos',
       category: DiaryThemeCategory.premium,
       colors: [Color(0xFF0D0D0D), Color(0xFF1A0533)],
       textColor: Color(0xFFE1BEE7),
-      textFieldColor: Color(0xFF12005E),
+      textFieldColor: Color(0x4412005E),
       isPremium: true,
+      assetImage: 'assets/diary_themes/cosmos.jpg',
     ),
     DiaryTheme(
-      id: 'premium_aurora',
-      name: 'Aurora Boreal ✨',
+      id: 'premium_auroraboreal',
+      name: 'Aurora Boreal',
       category: DiaryThemeCategory.premium,
       colors: [Color(0xFF004D40), Color(0xFF00BCD4)],
       textColor: Color(0xFFE0F7FA),
-      textFieldColor: Color(0xFF00695C),
+      textFieldColor: Color(0x4400695C),
       isPremium: true,
+      assetImage: 'assets/diary_themes/auroraboreal.jpg',
     ),
     DiaryTheme(
       id: 'premium_sunset',
-      name: 'Sunset ✨',
+      name: 'Sunset',
       category: DiaryThemeCategory.premium,
       colors: [Color(0xFF6A1B9A), Color(0xFFE91E63)],
       textColor: Color(0xFFFCE4EC),
-      textFieldColor: Color(0xFF880E4F),
+      textFieldColor: Color(0x44880E4F),
       isPremium: true,
+      assetImage: 'assets/diary_themes/sunset.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_atardecer',
+      name: 'Atardecer',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFFFF8A65), Color(0xFFFFCC02)],
+      textColor: Color(0xFF4E342E),
+      textFieldColor: Color(0x44FFF8E1),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/atardecer.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_bosque',
+      name: 'Bosque',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+      textColor: Color(0xFFE8F5E9),
+      textFieldColor: Color(0x44388E3C),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/bosque.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_invierno',
+      name: 'Invierno',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFFE3F2FD), Color(0xFF90CAF9)],
+      textColor: Color(0xFF0D47A1),
+      textFieldColor: Color(0x44BBDEFB),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/invierno.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_minimalista',
+      name: 'Minimalista',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFFFAFAFA), Color(0xFFEEEEEE)],
+      textColor: Color(0xFF212121),
+      textFieldColor: Color(0x44FFFFFF),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/minimalista.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_otono',
+      name: 'Otoño',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFFE65100), Color(0xFFFFB300)],
+      textColor: Color(0xFF4E342E),
+      textFieldColor: Color(0x44FFF8E1),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/otono.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_pink',
+      name: 'Pink',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFFFCE4EC), Color(0xFFF48FB1)],
+      textColor: Color(0xFF880E4F),
+      textFieldColor: Color(0x44FCE4EC),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/Pink.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_skyline',
+      name: 'Skyline',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFF0D0D0D), Color(0xFF1A237E)],
+      textColor: Color(0xFFE8EAF6),
+      textFieldColor: Color(0x441A237E),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/skyline.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_acuarela',
+      name: 'Acuarela',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFFE1F5FE), Color(0xFFF8BBD0)],
+      textColor: Color(0xFF4A148C),
+      textFieldColor: Color(0x44E1F5FE),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/acuarela.jpg',
+    ),
+    DiaryTheme(
+      id: 'premium_vintage',
+      name: 'Vintage',
+      category: DiaryThemeCategory.premium,
+      colors: [Color(0xFFEFEBE9), Color(0xFFD7CCC8)],
+      textColor: Color(0xFF3E2723),
+      textFieldColor: Color(0x44EFEBE9),
+      isPremium: true,
+      assetImage: 'assets/diary_themes/vintage.jpg',
     ),
   ];
 

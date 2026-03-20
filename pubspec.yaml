@@ -26,3 +26,17 @@ dev_dependencies:
   flutter_lints: ^4.0.0
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/diary_themes/acuarela.jpg
+    - assets/diary_themes/atardecer.jpg
+    - assets/diary_themes/auroraboreal.jpg
+    - assets/diary_themes/bosque.jpg
+    - assets/diary_themes/cosmos.jpg
+    - assets/diary_themes/invierno.jpg
+    - assets/diary_themes/minimalista.jpg
+    - assets/diary_themes/otono.jpg
+    - assets/diary_themes/Pink.jpg
+    - assets/diary_themes/skyline.jpg
+    - assets/diary_themes/sunset.jpg
+    - assets/diary_themes/vintage.jpg

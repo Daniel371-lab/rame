@@ -102,7 +102,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     }
 
     final entry = DiaryEntry(
-      id: widget.entry?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.entry?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       emoji: _selectedEmoji,
       emojiLabel: _selectedLabel,
       title: _titleController.text.trim().isEmpty
@@ -115,14 +116,6 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     );
 
     Navigator.pop(context, entry);
-  }
-
-  Color get _bgColor {
-    if (_selectedThemeId != null) {
-      final theme = DiaryThemes.findById(_selectedThemeId!);
-      if (theme != null) return theme.colors.first;
-    }
-    return _paperColor;
   }
 
   Color get _textColor {
@@ -141,15 +134,41 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     return Colors.white.withOpacity(0.7);
   }
 
+  Widget _buildBackground({required Widget child}) {
+    if (_selectedThemeId != null) {
+      final theme = DiaryThemes.findById(_selectedThemeId!);
+      if (theme != null) {
+        if (theme.assetImage != null) {
+          return Container(
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage(theme.assetImage!),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: child,
+          );
+        }
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: theme.colors,
+            ),
+          ),
+          child: child,
+        );
+      }
+    }
+    return Container(color: _paperColor, child: child);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.entry != null;
-    final activeTheme = _selectedThemeId != null
-        ? DiaryThemes.findById(_selectedThemeId!)
-        : null;
 
     return Scaffold(
-      backgroundColor: _bgColor,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         leading: IconButton(
@@ -177,22 +196,11 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
           ),
         ],
       ),
-      body: activeTheme != null
-          ? Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: activeTheme.colors,
-                ),
-              ),
-              child: _buildBody(isEditing),
-            )
-          : _buildBody(isEditing),
+      body: _buildBackground(child: _buildBody()),
     );
   }
 
-  Widget _buildBody(bool isEditing) {
+  Widget _buildBody() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -313,8 +321,9 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color:
-                            isSelected ? Colors.white : AppColors.primary,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.primary,
                       ),
                     ),
                   ),
@@ -401,11 +410,6 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                       margin: const EdgeInsets.only(right: 10),
                       width: 64,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: theme.colors,
-                        ),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isSelected
@@ -421,6 +425,19 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                                 )
                               ]
                             : [],
+                        image: theme.assetImage != null
+                            ? DecorationImage(
+                                image: AssetImage(theme.assetImage!),
+                                fit: BoxFit.cover,
+                              )
+                            : null,
+                        gradient: theme.assetImage == null
+                            ? LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: theme.colors,
+                              )
+                            : null,
                       ),
                       child: Stack(
                         children: [
@@ -433,8 +450,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                             const Positioned(
                               bottom: 4,
                               right: 4,
-                              child:
-                                  Text('👑', style: TextStyle(fontSize: 12)),
+                              child: Text('👑',
+                                  style: TextStyle(fontSize: 12)),
                             ),
                           Positioned(
                             bottom: 4,
