@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/task_model.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/firestore_service.dart';
 
 class TaskDetailScreen extends StatefulWidget {
   final TaskModel task;
@@ -13,6 +15,7 @@ class TaskDetailScreen extends StatefulWidget {
 
 class _TaskDetailScreenState extends State<TaskDetailScreen> {
   late TaskModel _task;
+  final _firestoreService = FirestoreService();
 
   @override
   void initState() {
@@ -21,6 +24,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   }
 
   String _formatDate(DateTime date) {
+    final months = [
+      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+      'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
+    ];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
+  String _formatCreatedAt(DateTime date) {
     final months = [
       'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
       'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
@@ -32,40 +43,97 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     return '${days[date.weekday - 1]}, ${date.day} de ${months[date.month - 1]} de ${date.year}';
   }
 
-  void _toggleSubtask(SubTask subtask) {
-    setState(() {
-      final index = _task.subtasks.indexWhere((s) => s.id == subtask.id);
-      if (index != -1) {
-        _task.subtasks[index].isCompleted = !_task.subtasks[index].isCompleted;
-      }
-    });
+  int _daysUntilDue(DateTime dueDate) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final due = DateTime(dueDate.year, dueDate.month, dueDate.day);
+    return due.difference(today).inDays;
   }
 
-  void _toggleTask() {
-    setState(() {
-      final allCompleted = !_task.isCompleted;
-      _task = _task.copyWith(
-        isCompleted: allCompleted,
-        subtasks: _task.subtasks
-            .map((s) => s.copyWith(isCompleted: allCompleted))
-            .toList(),
-      );
-    });
+  Widget _buildDueDateRow(DateTime dueDate) {
+    final days = _daysUntilDue(dueDate);
+    Color color;
+    String label;
+
+    if (days < 0) {
+      color = Colors.red.shade400;
+      label = 'Venció hace ${days.abs()} día${days.abs() == 1 ? '' : 's'}';
+    } else if (days == 0) {
+      color = Colors.red.shade400;
+      label = '¡Vence hoy!';
+    } else if (days == 1) {
+      color = Colors.orange.shade400;
+      label = 'Vence mañana';
+    } else if (days <= 3) {
+      color = Colors.orange.shade300;
+      label = 'Vence en $days días · ${_formatDate(dueDate)}';
+    } else {
+      color = AppColors.textMuted;
+      label = 'Vence: ${_formatDate(dueDate)}';
+    }
+
+    return Row(
+      children: [
+        Icon(Icons.calendar_today_outlined, size: 14, color: color),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: color,
+            fontWeight: days <= 1 ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _toggleSubtask(SubTask subtask) async {
+    final index = _task.subtasks.indexWhere((s) => s.id == subtask.id);
+    if (index == -1) return;
+
+    final newSubtasks = List<SubTask>.from(_task.subtasks);
+    newSubtasks[index] =
+        subtask.copyWith(isCompleted: !subtask.isCompleted);
+
+    final updated = _task.copyWith(subtasks: newSubtasks);
+    setState(() => _task = updated);
+    HapticFeedback.lightImpact();
+    await _firestoreService.saveTask(updated);
+  }
+
+  void _toggleTask() async {
+    final allCompleted = !_task.isCompleted;
+    final updated = _task.copyWith(
+      isCompleted: allCompleted,
+      subtasks: _task.subtasks
+          .map((s) => s.copyWith(isCompleted: allCompleted))
+          .toList(),
+    );
+    setState(() => _task = updated);
+    HapticFeedback.lightImpact();
+    await _firestoreService.saveTask(updated);
   }
 
   Color get _priorityColor {
     switch (_task.priority) {
-      case TaskPriority.high:   return AppColors.priorityHigh;
-      case TaskPriority.medium: return AppColors.priorityMedium;
-      case TaskPriority.low:    return AppColors.priorityLow;
+      case TaskPriority.high:
+        return AppColors.priorityHigh;
+      case TaskPriority.medium:
+        return AppColors.priorityMedium;
+      case TaskPriority.low:
+        return AppColors.priorityLow;
     }
   }
 
   Color get _priorityBgColor {
     switch (_task.priority) {
-      case TaskPriority.high:   return AppColors.priorityHighBg;
-      case TaskPriority.medium: return AppColors.priorityMediumBg;
-      case TaskPriority.low:    return AppColors.priorityLowBg;
+      case TaskPriority.high:
+        return AppColors.priorityHighBg;
+      case TaskPriority.medium:
+        return AppColors.priorityMediumBg;
+      case TaskPriority.low:
+        return AppColors.priorityLowBg;
     }
   }
 
@@ -185,21 +253,25 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   if (_task.dueDate != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 12, left: 40),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.calendar_today_outlined,
-                              size: 14, color: AppColors.textMuted),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Vence: ${_formatDate(_task.dueDate!)}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: _buildDueDateRow(_task.dueDate!),
                     ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, left: 40),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.access_time_outlined,
+                            size: 14, color: AppColors.textMuted),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Creada el ${_formatCreatedAt(_task.createdAt)}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   if (_task.hasSubtasks)
                     Padding(
                       padding: const EdgeInsets.only(top: 12, left: 40),
@@ -212,7 +284,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 value: _task.progressValue,
                                 backgroundColor: AppColors.border,
                                 valueColor:
-                                    const AlwaysStoppedAnimation(AppColors.gold),
+                                    const AlwaysStoppedAnimation(
+                                        AppColors.gold),
                                 minHeight: 6,
                               ),
                             ),

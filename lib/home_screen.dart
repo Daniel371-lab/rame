@@ -37,8 +37,15 @@ class _HomeScreenState extends State<HomeScreen> {
     await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return;
 
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now();
+    final todayKey = 'missed_habits_checked_${today.year}_${today.month}_${today.day}';
+
+    final alreadyChecked = prefs.getBool(todayKey) ?? false;
+    if (alreadyChecked) return;
+
     final provider = context.read<HabitProvider>();
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final yesterday = today.subtract(const Duration(days: 1));
     final yesterdayClean =
         DateTime(yesterday.year, yesterday.month, yesterday.day);
 
@@ -52,11 +59,14 @@ class _HomeScreenState extends State<HomeScreen> {
     }).take(2).toList();
 
     if (missed.isNotEmpty && mounted) {
+      await prefs.setBool(todayKey, true);
       showDialog(
         context: context,
         barrierDismissible: false,
         builder: (_) => MissedHabitsDialog(missedHabits: missed),
       );
+    } else {
+      await prefs.setBool(todayKey, true);
     }
   }
 

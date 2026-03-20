@@ -19,8 +19,17 @@ class TasksScreen extends StatefulWidget {
 
 class _TasksScreenState extends State<TasksScreen> {
   final _firestoreService = FirestoreService();
+  final _searchController = TextEditingController();
   bool _showAll = false;
   int _selectedTab = 0;
+  String _searchQuery = '';
+  String _filter = 'todas';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   List<TaskModel> _sortTasks(List<TaskModel> tasks) {
     final sorted = List<TaskModel>.from(tasks);
@@ -33,7 +42,32 @@ class _TasksScreenState extends State<TasksScreen> {
     return sorted;
   }
 
-  Future<void> _scheduleReminderNotification(ReminderModel reminder) async {
+  List<TaskModel> _applyFilters(List<TaskModel> tasks) {
+    var filtered = tasks;
+    if (_searchQuery.isNotEmpty) {
+      filtered = filtered
+          .where((t) =>
+              t.title.toLowerCase().contains(_searchQuery.toLowerCase()))
+          .toList();
+    }
+    switch (_filter) {
+      case 'pendientes':
+        filtered = filtered.where((t) => !t.isCompleted).toList();
+        break;
+      case 'completadas':
+        filtered = filtered.where((t) => t.isCompleted).toList();
+        break;
+      case 'alta':
+        filtered = filtered
+            .where((t) => t.priority == TaskPriority.high)
+            .toList();
+        break;
+    }
+    return filtered;
+  }
+
+  Future<void> _scheduleReminderNotification(
+      ReminderModel reminder) async {
     final notificationService = NotificationService();
     final times = reminder.getScheduledTimes();
     for (int i = 0; i < times.length; i++) {
@@ -277,7 +311,8 @@ class _TasksScreenState extends State<TasksScreen> {
           );
         }
         final tasks = snapshot.data ?? [];
-        final sorted = _sortTasks(tasks);
+        final filtered = _applyFilters(tasks);
+        final sorted = _sortTasks(filtered);
         final displayed = _showAll ? sorted : sorted.take(5).toList();
 
         return tasks.isEmpty
@@ -286,24 +321,119 @@ class _TasksScreenState extends State<TasksScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
                 child: Column(
                   children: [
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: displayed.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final task = displayed[index];
-                        return TaskCard(
-                          task: task,
-                          onTap: () => _openDetail(task),
-                          onEdit: () => _openEditTask(task),
-                          onDelete: () => _deleteTask(task),
-                          onToggle: () => _toggleTask(task),
-                        );
-                      },
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _searchController,
+                      onChanged: (val) =>
+                          setState(() => _searchQuery = val),
+                      decoration: InputDecoration(
+                        hintText: 'Buscar tarea...',
+                        hintStyle: const TextStyle(
+                            color: AppColors.textMuted),
+                        prefixIcon: const Icon(Icons.search,
+                            color: AppColors.primary),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? GestureDetector(
+                                onTap: () => setState(() {
+                                  _searchQuery = '';
+                                  _searchController.clear();
+                                }),
+                                child: const Icon(Icons.close,
+                                    color: AppColors.textMuted),
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: AppColors.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                              color: AppColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                              color: AppColors.border),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                              color: AppColors.primary, width: 2),
+                        ),
+                      ),
                     ),
-                    if (tasks.length > 5)
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 36,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _FilterChip(
+                            label: 'Todas',
+                            isSelected: _filter == 'todas',
+                            onTap: () =>
+                                setState(() => _filter = 'todas'),
+                          ),
+                          _FilterChip(
+                            label: 'Pendientes',
+                            isSelected: _filter == 'pendientes',
+                            onTap: () =>
+                                setState(() => _filter = 'pendientes'),
+                          ),
+                          _FilterChip(
+                            label: 'Completadas',
+                            isSelected: _filter == 'completadas',
+                            onTap: () =>
+                                setState(() => _filter = 'completadas'),
+                          ),
+                          _FilterChip(
+                            label: '🔴 Alta prioridad',
+                            isSelected: _filter == 'alta',
+                            onTap: () =>
+                                setState(() => _filter = 'alta'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    sorted.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 40),
+                            child: Column(
+                              children: [
+                                const Text('🔍',
+                                    style: TextStyle(fontSize: 40)),
+                                const SizedBox(height: 12),
+                                Text(
+                                  _searchQuery.isNotEmpty
+                                      ? 'Sin resultados para "$_searchQuery"'
+                                      : 'Sin tareas en este filtro',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.textMuted,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: displayed.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final task = displayed[index];
+                              return TaskCard(
+                                task: task,
+                                onTap: () => _openDetail(task),
+                                onEdit: () => _openEditTask(task),
+                                onDelete: () => _deleteTask(task),
+                                onToggle: () => _toggleTask(task),
+                              );
+                            },
+                          ),
+                    if (sorted.length > 5)
                       Padding(
                         padding: const EdgeInsets.only(top: 16),
                         child: GestureDetector(
@@ -321,7 +451,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             child: Text(
                               _showAll
                                   ? 'Ver menos ↑'
-                                  : 'Ver todas (${tasks.length}) ↓',
+                                  : 'Ver todas (${sorted.length}) ↓',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontSize: 13,
@@ -504,6 +634,47 @@ class _TasksScreenState extends State<TasksScreen> {
             style: TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        margin: const EdgeInsets.only(right: 8),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color:
+              isSelected ? AppColors.primary : AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: isSelected ? Colors.white : AppColors.primary,
+          ),
+        ),
       ),
     );
   }
