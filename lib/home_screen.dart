@@ -11,6 +11,7 @@ import 'features/habits/providers/habit_provider.dart';
 import 'features/goals/providers/goal_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'shared/widgets/app_drawer.dart';
+import 'features/habits/widgets/missed_habits_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,13 +23,41 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  @override
+ @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<HabitProvider>().listenToHabits();
       context.read<GoalProvider>().listenToGoals();
+      _checkMissedHabits();
     });
+  }
+
+  Future<void> _checkMissedHabits() async {
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+
+    final provider = context.read<HabitProvider>();
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final yesterdayClean =
+        DateTime(yesterday.year, yesterday.month, yesterday.day);
+
+    final missed = provider.habits.where((h) {
+      if (!h.weekDays.contains(yesterday.weekday)) return false;
+      final alreadyAnswered = h.completedDates.any((d) =>
+          d.year == yesterdayClean.year &&
+          d.month == yesterdayClean.month &&
+          d.day == yesterdayClean.day);
+      return !alreadyAnswered;
+    }).take(2).toList();
+
+    if (missed.isNotEmpty && mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => MissedHabitsDialog(missedHabits: missed),
+      );
+    }
   }
 
   Widget _buildScreen() {

@@ -5,6 +5,7 @@ import '../providers/habit_provider.dart';
 import '../widgets/habit_tile.dart';
 import '../screens/new_habit_screen.dart';
 import '../../../core/theme/app_theme.dart';
+import '../screens/habit_detail_screen.dart';
 
 class HabitsScreen extends StatelessWidget {
   const HabitsScreen({super.key});
@@ -121,6 +122,13 @@ class HabitsScreen extends StatelessWidget {
                       final habit = todayHabits[index];
                       return HabitTile(
                         habit: habit,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                HabitDetailScreen(habit: habit),
+                          ),
+                        ),
                         onToggle: () =>
                             provider.toggleToday(habit.id),
                         onEdit: () async {

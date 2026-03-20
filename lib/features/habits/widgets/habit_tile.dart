@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/habit_model.dart';
+import '../providers/habit_provider.dart';
 import '../../../core/theme/app_theme.dart';
 
 class HabitTile extends StatelessWidget {
   final HabitModel habit;
-  final VoidCallback onToggle;
+  final VoidCallback? onTap;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final bool showHint;
@@ -12,9 +14,9 @@ class HabitTile extends StatelessWidget {
   const HabitTile({
     super.key,
     required this.habit,
-    required this.onToggle,
     required this.onEdit,
     required this.onDelete,
+    this.onTap,
     this.showHint = false,
   });
 
@@ -24,6 +26,7 @@ class HabitTile extends StatelessWidget {
     final streak = habit.streak;
 
     return GestureDetector(
+      onTap: onTap,
       onLongPress: () => _showOptions(context),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
@@ -42,7 +45,21 @@ class HabitTile extends StatelessWidget {
         child: Row(
           children: [
             GestureDetector(
-              onTap: onToggle,
+              onTap: () async {
+                final phrase = await context
+                    .read<HabitProvider>()
+                    .toggleToday(habit.id);
+                if (phrase != null && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(phrase),
+                      behavior: SnackBarBehavior.floating,
+                      backgroundColor: AppColors.primary,
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
+              },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: 28,
@@ -126,7 +143,8 @@ class HabitTile extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: Icon(Icons.delete_outline, color: Colors.red.shade400),
+              leading:
+                  Icon(Icons.delete_outline, color: Colors.red.shade400),
               title: Text('Eliminar hábito',
                   style: TextStyle(color: Colors.red.shade400)),
               onTap: () {

@@ -173,8 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 );
                               },
                             ),
-                            if (habits.todayHabits.length > 3)
-                              Padding(
+                            Padding(
                                 padding: const EdgeInsets.only(top: 10),
                                 child: GestureDetector(
                                   onTap: () => Navigator.push(
@@ -205,6 +204,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                 ),
                               ),
+                            const SizedBox(height: 8),
+                            GestureDetector(
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => const HabitsScreen()),
+                              ),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryLight,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border:
+                                      Border.all(color: AppColors.border),
+                                ),
+                                child: Text(
+                                  habits.todayHabits.length > 3
+                                      ? 'Ver todos (${habits.todayHabits.length}) →'
+                                      : 'Ver mis hábitos →',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
                             const SizedBox(height: 4),
                             const Text(
                               'Mantené presionado para editar o eliminar',

@@ -24,6 +24,8 @@ class DiaryDetailScreen extends StatelessWidget {
     if (theme != null) {
       if (theme.assetImage != null) {
         return Container(
+          width: double.infinity,
+          height: double.infinity,
           decoration: BoxDecoration(
             image: DecorationImage(
               image: AssetImage(theme.assetImage!),
@@ -34,6 +36,8 @@ class DiaryDetailScreen extends StatelessWidget {
         );
       }
       return Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -44,7 +48,12 @@ class DiaryDetailScreen extends StatelessWidget {
         child: child,
       );
     }
-    return Container(color: bgColor, child: child);
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      color: bgColor,
+      child: child,
+    );
   }
 
   @override
@@ -92,6 +101,7 @@ class DiaryDetailScreen extends StatelessWidget {
   Widget _buildContent(Color textColor, Color cardColor) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
