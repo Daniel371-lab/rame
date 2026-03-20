@@ -393,16 +393,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                           ['category'])[index];
                   final isSelected = _selectedThemeId == theme.id;
                   return GestureDetector(
-                    onTap: () {
-                      if (theme.isPremium) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                                '👑 Disponible próximamente con Ramé Premium'),
-                          ),
-                        );
-                        return;
-                      }
+onTap: () {
                       setState(() => _selectedThemeId = theme.id);
                     },
                     child: AnimatedContainer(

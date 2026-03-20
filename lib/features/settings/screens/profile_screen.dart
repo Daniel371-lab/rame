@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/services/storage_service.dart';
+import 'avatar_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -34,6 +35,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  void _showPhotoOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.face_retouching_natural,
+                  color: AppColors.primary),
+              title: const Row(
+                children: [
+                  Text('Elegir avatar'),
+                  SizedBox(width: 8),
+                  Text('👑', style: TextStyle(fontSize: 14)),
+                ],
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const AvatarScreen()),
+                ).then((_) => setState(() {}));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined,
+                  color: AppColors.primary),
+              title: const Text('Subir foto'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickPhoto();
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _pickPhoto() async {
     setState(() => _uploadingPhoto = true);
     try {
@@ -50,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error al subir la foto.')),
+          SnackBar(content: Text('Error: $e')),
         );
       }
     } finally {
@@ -198,7 +254,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   GestureDetector(
-                    onTap: _uploadingPhoto ? null : _pickPhoto,
+                    onTap: _uploadingPhoto
+                        ? null
+                        : () => _showPhotoOptions(context),
                     child: Stack(
                       children: [
                         Container(
@@ -255,17 +313,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Positioned(
                           bottom: 0,
                           right: 0,
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: AppColors.gold,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: Colors.white, width: 2),
+                          child: GestureDetector(
+                            onTap: () => _showPhotoOptions(context),
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: AppColors.gold,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: Colors.white, width: 2),
+                              ),
+                              child: const Icon(Icons.edit,
+                                  color: Colors.white, size: 14),
                             ),
-                            child: const Icon(Icons.camera_alt,
-                                color: Colors.white, size: 14),
                           ),
                         ),
                       ],
