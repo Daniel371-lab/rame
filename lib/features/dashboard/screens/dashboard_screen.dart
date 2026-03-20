@@ -7,6 +7,7 @@ import '../../habits/models/habit_model.dart';
 import '../../habits/widgets/habit_tile.dart';
 import '../../habits/screens/new_habit_screen.dart';
 import '../../habits/screens/habits_screen.dart';
+import '../../habits/screens/habit_detail_screen.dart';
 import '../../tasks/models/task_model.dart';
 import '../../tasks/models/reminder_model.dart';
 import '../widgets/welcome_card.dart';
@@ -163,9 +164,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 final habit = sorted[index];
                                 return HabitTile(
                                   habit: habit,
-                                  onToggle: () => context
-                                      .read<HabitProvider>()
-                                      .toggleToday(habit.id),
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => HabitDetailScreen(
+                                          habit: habit),
+                                    ),
+                                  ),
                                   onEdit: () =>
                                       _openEditHabit(context, habit),
                                   onDelete: () =>
@@ -173,37 +178,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 );
                               },
                             ),
-                            Padding(
-                                padding: const EdgeInsets.only(top: 10),
-                                child: GestureDetector(
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) =>
-                                            const HabitsScreen()),
-                                  ),
-                                  child: Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryLight,
-                                      borderRadius:
-                                          BorderRadius.circular(14),
-                                      border: Border.all(
-                                          color: AppColors.border),
-                                    ),
-                                    child: Text(
-                                      'Ver todos (${habits.todayHabits.length}) →',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
                             const SizedBox(height: 8),
                             GestureDetector(
                               onTap: () => Navigator.push(
@@ -217,8 +191,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 decoration: BoxDecoration(
                                   color: AppColors.primaryLight,
                                   borderRadius: BorderRadius.circular(14),
-                                  border:
-                                      Border.all(color: AppColors.border),
+                                  border: Border.all(
+                                      color: AppColors.border),
                                 ),
                                 child: Text(
                                   habits.todayHabits.length > 3

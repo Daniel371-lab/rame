@@ -25,13 +25,13 @@ class HabitProvider extends ChangeNotifier {
     '¡Genial! Tu yo del futuro te lo agradece. 🚀',
   ];
 
-  static const List<String> _streakPhrases = {
+  static const Map<int, String> _streakPhrases = {
     7: '¡Una semana completa! Sos increíble. 🏅',
     14: '¡Dos semanas seguidas! Ya es un hábito real. 💎',
     21: '¡21 días! La ciencia dice que ya lo tenés. 🧠',
     30: '¡Un mes entero! Nivel maestro desbloqueado. 🏆',
     66: '¡66 días! Sos oficialmente imparable. 👑',
-  } as Map<int, String>;
+  };
 
   String getMotivationalPhrase(int streak) {
     if (_streakPhrases.containsKey(streak)) {
