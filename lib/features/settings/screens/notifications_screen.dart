@@ -1,11 +1,42 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/services/notification_service.dart';
-import '../../habits/providers/habit_provider.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  bool _habitNotifications = true;
+  bool _reminderNotifications = true;
+  bool _taskNotifications = true;
+  bool _goalNotifications = true;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _habitNotifications = prefs.getBool('notif_habits') ?? true;
+      _reminderNotifications = prefs.getBool('notif_reminders') ?? true;
+      _taskNotifications = prefs.getBool('notif_tasks') ?? true;
+      _goalNotifications = prefs.getBool('notif_goals') ?? true;
+      _loading = false;
+    });
+  }
+
+  Future<void> _toggle(String key, bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,163 +53,41 @@ class NotificationsScreen extends StatelessWidget {
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
-      body: Consumer<HabitProvider>(
-        builder: (context, provider, _) {
-          final habitsWithReminder = provider.habits
-              .where((h) => h.reminderHour != null && h.reminderMinute != null)
-              .toList();
-
-          final habitsWithoutReminder = provider.habits
-              .where((h) => h.reminderHour == null || h.reminderMinute == null)
-              .toList();
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.info_outline,
-                          color: AppColors.primary, size: 18),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Las notificaciones se envían a la hora que configuraste en cada hábito.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primaryDeep,
+      body: _loading
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary))
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.info_outline,
+                            color: AppColors.primary, size: 18),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Activá o desactivá las notificaciones según tus preferencias.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.primaryDeep,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'HÁBITOS CON RECORDATORIO',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textMuted,
-                    letterSpacing: 1,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                habitsWithReminder.isEmpty
-                    ? Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: const Column(
-                          children: [
-                            Text('🔔', style: TextStyle(fontSize: 32)),
-                            SizedBox(height: 8),
-                            Text(
-                              'Ningún hábito tiene hora configurada',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Editá un hábito y agregale una hora\npara recibir recordatorios',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: habitsWithReminder.length,
-                          separatorBuilder: (_, __) =>
-                              const Divider(height: 1),
-                          itemBuilder: (context, index) {
-                            final habit = habitsWithReminder[index];
-                            return ListTile(
-                              leading: Text(habit.emoji,
-                                  style: const TextStyle(fontSize: 24)),
-                              title: Text(
-                                habit.name,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              subtitle: Text(
-                                habit.reminderLabel ?? '',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              trailing: Switch(
-                                value: true,
-                                onChanged: (val) async {
-                                  if (!val) {
-                                    await NotificationService()
-                                        .cancelNotification(
-                                            habit.id.hashCode);
-                                    ScaffoldMessenger.of(context)
-                                        .showSnackBar(
-                                      SnackBar(
-                                          content: Text(
-                                              'Recordatorio de ${habit.name} desactivado')),
-                                    );
-                                  } else {
-                                    await NotificationService()
-                                        .scheduleHabitReminder(
-                                      id: habit.id.hashCode,
-                                      name: habit.name,
-                                      emoji: habit.emoji,
-                                      hour: habit.reminderHour!,
-                                      minute: habit.reminderMinute!,
-                                      weekDays: habit.weekDays,
-                                    );
-                                    ScaffoldMessenger.of(context)
-                                        .showSnackBar(
-                                      SnackBar(
-                                          content: Text(
-                                              'Recordatorio de ${habit.name} activado')),
-                                    );
-                                  }
-                                },
-                                activeColor: AppColors.primary,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                if (habitsWithoutReminder.isNotEmpty) ...[
                   const SizedBox(height: 24),
                   const Text(
-                    'HÁBITOS SIN HORA',
+                    'CONFIGURACIÓN',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -193,46 +102,124 @@ class NotificationsScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: habitsWithoutReminder.length,
-                      separatorBuilder: (_, __) =>
-                          const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final habit = habitsWithoutReminder[index];
-                        return ListTile(
-                          leading: Text(habit.emoji,
-                              style: const TextStyle(fontSize: 24)),
-                          title: Text(
-                            habit.name,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                          subtitle: const Text(
-                            'Sin hora configurada',
+                    child: Column(
+                      children: [
+                        _NotifTile(
+                          emoji: '💪',
+                          title: 'Hábitos',
+                          subtitle: 'Recordatorios de tus hábitos diarios',
+                          value: _habitNotifications,
+                          onChanged: (val) {
+                            setState(() => _habitNotifications = val);
+                            _toggle('notif_habits', val);
+                          },
+                        ),
+                        const Divider(height: 1),
+                        _NotifTile(
+                          emoji: '⏰',
+                          title: 'Recordatorios',
+                          subtitle: 'Alertas de tus recordatorios programados',
+                          value: _reminderNotifications,
+                          onChanged: (val) {
+                            setState(() => _reminderNotifications = val);
+                            _toggle('notif_reminders', val);
+                          },
+                        ),
+                        const Divider(height: 1),
+                        _NotifTile(
+                          emoji: '✅',
+                          title: 'Tareas',
+                          subtitle: 'Avisos de tareas próximas a vencer',
+                          value: _taskNotifications,
+                          onChanged: (val) {
+                            setState(() => _taskNotifications = val);
+                            _toggle('notif_tasks', val);
+                          },
+                        ),
+                        const Divider(height: 1),
+                        _NotifTile(
+                          emoji: '🎯',
+                          title: 'Metas',
+                          subtitle: 'Avisos de metas próximas a vencer',
+                          value: _goalNotifications,
+                          onChanged: (val) {
+                            setState(() => _goalNotifications = val);
+                            _toggle('notif_goals', val);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.shield_outlined,
+                            color: AppColors.primary, size: 18),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Si desactivás una notificación aquí, los recordatorios de esa sección dejarán de llegar.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textMuted,
+                              color: AppColors.primaryDeep,
                             ),
                           ),
-                          trailing: const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 14,
-                            color: AppColors.textMuted,
-                          ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
-          );
-        },
+    );
+  }
+}
+
+class _NotifTile extends StatelessWidget {
+  final String emoji;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _NotifTile({
+    required this.emoji,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Text(emoji, style: const TextStyle(fontSize: 24)),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(
+          fontSize: 11,
+          color: AppColors.textMuted,
+        ),
+      ),
+      trailing: Switch(
+        value: value,
+        onChanged: onChanged,
+        activeColor: AppColors.primary,
       ),
     );
   }

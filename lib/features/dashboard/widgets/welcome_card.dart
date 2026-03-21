@@ -5,20 +5,25 @@ import '../../../core/theme/app_theme.dart';
 class WelcomeCard extends StatelessWidget {
   final String userName;
   final String quote;
-  final VoidCallback onRefreshQuote;
 
   const WelcomeCard({
     super.key,
     required this.userName,
     required this.quote,
-    required this.onRefreshQuote,
   });
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Buenos días';
-    if (hour < 18) return 'Buenas tardes';
+    if (hour >= 5 && hour < 16) return 'Buenos días';
+    if (hour >= 16 && hour < 19) return 'Buenas tardes';
     return 'Buenas noches';
+  }
+
+  String _getDayMessage() {
+    final hour = DateTime.now().hour;
+    if (hour >= 5 && hour < 16) return 'Que tengas un día increíble.';
+    if (hour >= 16 && hour < 19) return 'Que tengas una tarde productiva.';
+    return 'Que descanses bien esta noche.';
   }
 
   @override
@@ -72,7 +77,7 @@ class WelcomeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '¡Hola, $userName! 🌟',
+                            '¡Hola, $userName!',
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -80,9 +85,9 @@ class WelcomeCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            'Que tengas un día increíble.',
-                            style: TextStyle(
+                          Text(
+                            _getDayMessage(),
+                            style: const TextStyle(
                               fontSize: 13,
                               color: AppColors.primaryDark,
                             ),
@@ -118,8 +123,8 @@ class WelcomeCard extends StatelessWidget {
                             ),
                           )
                         : GestureDetector(
-                            onTap: () => Navigator.pushNamed(
-                                context, '/profile'),
+                            onTap: () =>
+                                Navigator.pushNamed(context, '/profile'),
                             child: Container(
                               width: 64,
                               height: 64,
@@ -159,47 +164,25 @@ class WelcomeCard extends StatelessWidget {
                     ),
                   ),
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              '✦  Frase del día',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.gold,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '"$quote"',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontStyle: FontStyle.italic,
-                                color: AppColors.primaryDeep,
-                                height: 1.5,
-                              ),
-                            ),
-                          ],
+                      const Text(
+                        '✦  Frase del día',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.gold,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: onRefreshQuote,
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: AppColors.gold.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.refresh_rounded,
-                            size: 16,
-                            color: AppColors.gold,
-                          ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '"$quote"',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontStyle: FontStyle.italic,
+                          color: AppColors.primaryDeep,
+                          height: 1.5,
                         ),
                       ),
                     ],

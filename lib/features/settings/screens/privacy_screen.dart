@@ -490,30 +490,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.info_outline,
-                            color: AppColors.primary, size: 18),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'El PIN se guarda localmente en tu dispositivo.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.primaryDeep,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

@@ -95,7 +95,20 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.primaryDeep,
+                AppColors.primary,
+                Color(0xFF9F5FE8),
+              ],
+            ),
+          ),
+        ),
+        backgroundColor: Colors.transparent,
         title: _buildTitle(),
         centerTitle: true,
         elevation: 0,

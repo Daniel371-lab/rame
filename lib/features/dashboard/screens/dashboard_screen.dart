@@ -98,7 +98,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   WelcomeCard(
                     userName: user?.displayName ?? 'Usuario',
                     quote: dashboard.quote,
-                    onRefreshQuote: dashboard.refreshQuote,
                   ),
                   if (upcomingReminders.isNotEmpty) ...[
                     const SizedBox(height: 16),

@@ -2,21 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/theme_provider.dart';
 import 'features/dashboard/providers/dashboard_provider.dart';
 import 'features/habits/providers/habit_provider.dart';
 import 'features/goals/providers/goal_provider.dart';
 import 'features/auth/screens/splash_screen.dart';
-import 'home_screen.dart';
 import 'core/services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp();
-await NotificationService().init();
+  await NotificationService().init();
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -53,23 +51,7 @@ class RameApp extends StatelessWidget {
             themeMode: themeProvider.isDarkMode
                 ? ThemeMode.dark
                 : ThemeMode.light,
-            home: StreamBuilder<User?>(
-              stream: FirebaseAuth.instance.authStateChanges(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Scaffold(
-                    body: Center(
-                      child: CircularProgressIndicator(
-                          color: AppColors.primary),
-                    ),
-                  );
-                }
-                if (snapshot.hasData) {
-                  return const HomeScreen();
-                }
-                return const SplashScreen();
-              },
-            ),
+            home: const SplashScreen(),
           );
         },
       ),

@@ -12,7 +12,7 @@ class HelpScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -20,7 +20,7 @@ class HelpScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Center(
                 child: Text(
-                  'M I   E S P A C I O',
+                  'MI ESPACIO',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -118,11 +118,7 @@ class HelpScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              const Center(
-                child: Text('🦋', style: TextStyle(fontSize: 36)),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
             ],
           ),
         ),

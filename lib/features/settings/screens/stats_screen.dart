@@ -527,7 +527,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   crossAxisCount: 7,
                   mainAxisSpacing: 4,
                   crossAxisSpacing: 4,
-                  childAspectRatio: 1,
+                  childAspectRatio: 1.2,
                 ),
                 itemCount: (firstDay.weekday - 1) + daysInMonth,
                 itemBuilder: (context, index) {
@@ -599,7 +599,7 @@ class _StatsScreenState extends State<StatsScreen> {
             border: Border.all(color: AppColors.border),
           ),
           child: SizedBox(
-            height: 160,
+            height: 120,
             child: BarChart(
               BarChartData(
                 alignment: BarChartAlignment.spaceAround,
@@ -650,7 +650,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       BarChartRodData(
                         toY: completed.toDouble(),
                         color: AppColors.primary,
-                        width: 20,
+                        width: 14,
                         borderRadius: BorderRadius.circular(6),
                         backDrawRodData: BackgroundBarChartRodData(
                           show: true,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../home_screen.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -27,9 +29,13 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.forward();
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
+        final user = FirebaseAuth.instance.currentUser;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          MaterialPageRoute(
+            builder: (_) =>
+                user != null ? const HomeScreen() : const LoginScreen(),
+          ),
         );
       }
     });
@@ -47,11 +53,10 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: AppColors.primary,
       body: FadeTransition(
         opacity: _fadeAnimation,
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
+        child: Stack(
+          children: [
+            const Center(
+              child: Text(
                 'RAMÉ',
                 style: TextStyle(
                   fontSize: 64,
@@ -60,9 +65,14 @@ class _SplashScreenState extends State<SplashScreen>
                   letterSpacing: 12,
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(
+            ),
+            Positioned(
+              bottom: 48,
+              left: 0,
+              right: 0,
+              child: Text(
                 'JP LABS',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -70,8 +80,8 @@ class _SplashScreenState extends State<SplashScreen>
                   letterSpacing: 6,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
