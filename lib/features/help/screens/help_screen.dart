@@ -41,14 +41,13 @@ class HelpScreen extends StatelessWidget {
               ),
               const SizedBox(height: 48),
               _HelpOption(
-                _HelpOption(
                 title: 'CALMAR',
                 subtitle: 'Respiración · Refugio emocional · Estrés',
                 filled: true,
                 onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const CalmScreen())),
+                  context,
+                  MaterialPageRoute(builder: (_) => const CalmScreen()),
+                ),
               ),
               const SizedBox(height: 16),
               _HelpOption(
@@ -56,9 +55,10 @@ class HelpScreen extends StatelessWidget {
                 subtitle: 'Soltá lo que cargás',
                 filled: false,
                 onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const ExpressScreen())),
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const ExpressScreen()),
+                ),
               ),
               const SizedBox(height: 16),
               GestureDetector(
@@ -142,13 +142,11 @@ class _HelpOption extends StatelessWidget {
         padding:
             const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
         decoration: BoxDecoration(
-          color:
-              filled ? AppColors.primaryDeep : Colors.transparent,
+          color: filled ? AppColors.primaryDeep : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: filled
-                ? AppColors.primaryDeep
-                : AppColors.textPrimary,
+            color:
+                filled ? AppColors.primaryDeep : AppColors.textPrimary,
             width: 2,
           ),
         ),
@@ -169,9 +167,8 @@ class _HelpOption extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
-                color: filled
-                    ? Colors.white60
-                    : AppColors.textSecondary,
+                color:
+                    filled ? Colors.white60 : AppColors.textSecondary,
               ),
             ),
           ],
