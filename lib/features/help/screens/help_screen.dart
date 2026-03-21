@@ -39,7 +39,19 @@ class HelpScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  DateTime.now().hour >= 5 && DateTime.now().hour < 18
+                      ? 'assets/images/Dia.jpg'
+                      : 'assets/images/noche.jpg',
+                  width: double.infinity,
+                  height: 180,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 24),
               _HelpOption(
                 title: 'CALMAR',
                 subtitle: 'Respiración · Refugio emocional · Estrés',

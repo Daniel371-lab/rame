@@ -384,14 +384,23 @@ class _HabitCalendar extends StatelessWidget {
               final isCompleted = completedDays.contains(day);
               final isFuture = date.isAfter(now);
               final isToday = day == now.day;
-              final isFailed =
-                  isScheduled && !isCompleted && !isFuture && !isToday;
+              final createdAtClean = DateTime(
+                habit.createdAt.year,
+                habit.createdAt.month,
+                habit.createdAt.day,
+              );
+              final isBeforeCreation = date.isBefore(createdAtClean);
+              final isFailed = isScheduled &&
+                  !isCompleted &&
+                  !isFuture &&
+                  !isToday &&
+                  !isBeforeCreation;
 
               Color bgColor = AppColors.primaryLight;
               Color textColor = AppColors.textMuted;
               Widget? child;
 
-              if (!isScheduled) {
+              if (!isScheduled || isBeforeCreation) {
                 bgColor = Colors.transparent;
                 textColor = AppColors.textMuted.withOpacity(0.3);
               } else if (isCompleted) {

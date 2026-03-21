@@ -67,6 +67,24 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     {'emoji': '🌧️', 'label': 'Abrumado'},
   ];
 
+  final List<String> _prompts = [
+    '¿Qué fue lo mejor que te pasó hoy?',
+    '¿Qué te preocupa en este momento?',
+    '¿Qué aprendiste hoy?',
+    '¿A quién querés agradecer hoy?',
+    '¿Qué te gustaría soltar?',
+    '¿Qué te hizo sonreír hoy?',
+    '¿Qué harías diferente si pudieras?',
+    '¿Cómo describís tu energía hoy?',
+    '¿Qué te desafió hoy?',
+    '¿Qué momento de hoy querés recordar?',
+    '¿Qué necesitás escuchar hoy?',
+    '¿Qué te costó trabajo hoy?',
+    '¿De qué te sentís orgulloso hoy?',
+    '¿Qué querés lograr mañana?',
+    '¿Cómo te trataste a vos mismo hoy?',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -85,6 +103,110 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     _titleController.dispose();
     _contentController.dispose();
     super.dispose();
+  }
+
+  void _showPrompts(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        minChildSize: 0.4,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (_, scrollController) => Column(
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              '💡 Preguntas para inspirarte',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryDeep,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Tocá una para agregarla a tu diario',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: ListView.separated(
+                controller: scrollController,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _prompts.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context);
+                      final current = _contentController.text;
+                      if (current.isEmpty) {
+                        _contentController.text =
+                            _prompts[index] + '\n\n';
+                      } else {
+                        _contentController.text =
+                            current + '\n\n' + _prompts[index] + '\n\n';
+                      }
+                      _contentController.selection =
+                          TextSelection.fromPosition(
+                        TextPosition(
+                            offset: _contentController.text.length),
+                      );
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          const Text('✦',
+                              style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 12)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _prompts[index],
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
   }
 
   void _save() {
@@ -280,6 +402,37 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
               },
             ),
           ),
+          const SizedBox(height: 16),
+          GestureDetector(
+            onTap: () => _showPrompts(context),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Row(
+                children: [
+                  Text('💡', style: TextStyle(fontSize: 16)),
+                  SizedBox(width: 10),
+                  Text(
+                    '¿No sabés qué escribir?',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  Spacer(),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                      size: 12, color: AppColors.textMuted),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           Text(
             'Tema',
@@ -364,7 +517,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.3),
+                                  color:
+                                      AppColors.primary.withOpacity(0.3),
                                   blurRadius: 8,
                                 )
                               ]
@@ -393,7 +547,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                           ['category'])[index];
                   final isSelected = _selectedThemeId == theme.id;
                   return GestureDetector(
-onTap: () {
+                    onTap: () {
                       setState(() => _selectedThemeId = theme.id);
                     },
                     child: AnimatedContainer(
@@ -411,7 +565,8 @@ onTap: () {
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.3),
+                                  color:
+                                      AppColors.primary.withOpacity(0.3),
                                   blurRadius: 8,
                                 )
                               ]
@@ -497,8 +652,8 @@ onTap: () {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide:
-                    const BorderSide(color: AppColors.primary, width: 2),
+                borderSide: const BorderSide(
+                    color: AppColors.primary, width: 2),
               ),
             ),
           ),
@@ -531,8 +686,8 @@ onTap: () {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide:
-                    const BorderSide(color: AppColors.primary, width: 2),
+                borderSide: const BorderSide(
+                    color: AppColors.primary, width: 2),
               ),
             ),
           ),

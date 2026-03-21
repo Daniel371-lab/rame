@@ -196,8 +196,6 @@ class _StatsScreenState extends State<StatsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildThisWeek(entries, tasks, habits),
-                        const SizedBox(height: 24),
                         _buildMoodStats(entries),
                         const SizedBox(height: 24),
                         _buildMoodCalendar(entries),
@@ -215,70 +213,6 @@ class _StatsScreenState extends State<StatsScreen> {
           );
         },
       ),
-    );
-  }
-
-  Widget _buildThisWeek(List<DiaryEntry> entries, List<TaskModel> tasks,
-      HabitProvider habits) {
-    final now = DateTime.now();
-    final weekStart = now.subtract(Duration(days: now.weekday - 1));
-    final weekEntries = entries
-        .where((e) => e.createdAt
-            .isAfter(weekStart.subtract(const Duration(days: 1))))
-        .toList();
-    final completedTasks = tasks.where((t) => t.isCompleted).length;
-    final pendingTasks = tasks.where((t) => !t.isCompleted).length;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionTitle(title: 'ESTA SEMANA'),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                emoji: '🔥',
-                value:
-                    '${habits.habits.isNotEmpty ? habits.habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b) : 0}',
-                label: 'Racha máx.',
-                color: Colors.orange,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                emoji: '📖',
-                value: '${weekEntries.length}',
-                label: 'Entradas',
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                emoji: '✅',
-                value: '$completedTasks',
-                label: 'Completadas',
-                color: Colors.green,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                emoji: '⏳',
-                value: '$pendingTasks',
-                label: 'Pendientes',
-                color: AppColors.gold,
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 
