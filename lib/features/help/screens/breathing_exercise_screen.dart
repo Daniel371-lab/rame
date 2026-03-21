@@ -160,9 +160,9 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primary,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () {
             _stop();
             Navigator.pop(context);
@@ -171,7 +171,7 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
         title: Text(
           _title,
           style: const TextStyle(
-            color: AppColors.textPrimary,
+            color: Colors.white,
             fontWeight: FontWeight.bold,
             fontSize: 16,
           ),
@@ -436,7 +436,7 @@ class _SquarePainter extends CustomPainter {
     canvas.drawCircle(dotPos, 10, paintDot);
 
     final labels = ['Inhalá', 'Retené', 'Exhalá', 'Retené'];
-    final textStyle = TextStyle(color: AppColors.textMuted, fontSize: 11);
+    const textStyle = TextStyle(color: AppColors.textMuted, fontSize: 11);
     final positions = [
       Offset(center.dx, top - 20),
       Offset(right + 36, center.dy),
@@ -488,7 +488,9 @@ class _BarBreathing extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('exhalar', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              const Text('exhalar',
+                  style: TextStyle(
+                      fontSize: 11, color: AppColors.textMuted)),
               const SizedBox(height: 8),
               Container(
                 width: 80,
@@ -513,7 +515,9 @@ class _BarBreathing extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text('inhalar', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              const Text('inhalar',
+                  style: TextStyle(
+                      fontSize: 11, color: AppColors.textMuted)),
             ],
           ),
         );
@@ -581,8 +585,12 @@ class _Lung extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withOpacity(0.15),
         borderRadius: BorderRadius.only(
-          topLeft: isLeft ? const Radius.circular(50) : const Radius.circular(10),
-          topRight: isLeft ? const Radius.circular(10) : const Radius.circular(50),
+          topLeft: isLeft
+              ? const Radius.circular(50)
+              : const Radius.circular(10),
+          topRight: isLeft
+              ? const Radius.circular(10)
+              : const Radius.circular(50),
           bottomLeft: const Radius.circular(40),
           bottomRight: const Radius.circular(40),
         ),

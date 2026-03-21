@@ -217,6 +217,17 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                       ),
                                     ),
                                   ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'Mantené presionado para editar o eliminar',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textMuted,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
                               ],
                             ),
                           ),

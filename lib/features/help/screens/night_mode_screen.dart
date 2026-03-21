@@ -29,6 +29,7 @@ class _NightModeScreenState extends State<NightModeScreen>
     {'id': 'fuego', 'label': 'Fuego', 'emoji': '🔥', 'asset': 'assets/sounds/fuego.wav'},
     {'id': 'olas', 'label': 'Olas', 'emoji': '🌊', 'asset': 'assets/sounds/olas.wav'},
     {'id': 'tormenta', 'label': 'Tormenta', 'emoji': '⛈️', 'asset': 'assets/sounds/tormenta.wav'},
+    {'id': 'ronroneo', 'label': 'Ronroneo', 'emoji': '🐱', 'asset': 'assets/sounds/ronroneo.mp3'},
   ];
 
   final List<String> _affirmations = [

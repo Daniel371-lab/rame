@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import 'calm_screen.dart';
-import 'refuge_screen.dart';
 import 'express_screen.dart';
 import 'night_mode_screen.dart';
 
@@ -42,27 +41,24 @@ class HelpScreen extends StatelessWidget {
               ),
               const SizedBox(height: 48),
               _HelpOption(
+                _HelpOption(
                 title: 'CALMAR',
-                subtitle: 'Ansiedad · Agobio · Pánico · Estrés',
+                subtitle: 'Respiración · Refugio emocional · Estrés',
                 filled: true,
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const CalmScreen())),
-              ),
-              const SizedBox(height: 16),
-              _HelpOption(
-                title: 'REFUGIO',
-                subtitle: 'Tristeza · Vacío · Bloqueo emocional',
-                filled: false,
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const RefugeScreen())),
+                onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const CalmScreen())),
               ),
               const SizedBox(height: 16),
               _HelpOption(
                 title: 'EXPRESAR',
                 subtitle: 'Soltá lo que cargás',
                 filled: false,
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const ExpressScreen())),
+                onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const ExpressScreen())),
               ),
               const SizedBox(height: 16),
               GestureDetector(
@@ -143,12 +139,16 @@ class _HelpOption extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+        padding:
+            const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
         decoration: BoxDecoration(
-          color: filled ? AppColors.primaryDeep : Colors.transparent,
+          color:
+              filled ? AppColors.primaryDeep : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: filled ? AppColors.primaryDeep : AppColors.textPrimary,
+            color: filled
+                ? AppColors.primaryDeep
+                : AppColors.textPrimary,
             width: 2,
           ),
         ),
@@ -166,9 +166,12 @@ class _HelpOption extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               subtitle,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
-                color: filled ? Colors.white60 : AppColors.textSecondary,
+                color: filled
+                    ? Colors.white60
+                    : AppColors.textSecondary,
               ),
             ),
           ],

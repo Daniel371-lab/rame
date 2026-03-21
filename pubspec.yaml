@@ -45,3 +45,5 @@ flutter:
     - assets/sounds/fuego.wav
     - assets/sounds/olas.wav
     - assets/sounds/tormenta.wav
+    - assets/sounds/pajaros.wav
+    - assets/sounds/ronroneo.mp3

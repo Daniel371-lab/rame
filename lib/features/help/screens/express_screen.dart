@@ -94,10 +94,17 @@ class _ExpressScreenState extends State<ExpressScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primary,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Expresar',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: Padding(
@@ -162,15 +169,18 @@ class _ExpressScreenState extends State<ExpressScreen>
                       decoration: BoxDecoration(
                         color: paperColor,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: borderColor, width: 1.5),
+                        border:
+                            Border.all(color: borderColor, width: 1.5),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.deepOrange.withOpacity(glowOpacity),
+                            color: Colors.deepOrange
+                                .withOpacity(glowOpacity),
                             blurRadius: 40,
                             spreadRadius: 8,
                           ),
                           BoxShadow(
-                            color: Colors.orange.withOpacity(glowOpacity * 0.5),
+                            color: Colors.orange
+                                .withOpacity(glowOpacity * 0.5),
                             blurRadius: 20,
                             spreadRadius: 2,
                           ),
@@ -183,7 +193,8 @@ class _ExpressScreenState extends State<ExpressScreen>
                         enabled: !_isBurning,
                         decoration: const InputDecoration(
                           hintText: 'Escribí aquí todo lo que sentís...',
-                          hintStyle: TextStyle(color: AppColors.textMuted),
+                          hintStyle:
+                              TextStyle(color: AppColors.textMuted),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.all(20),
                         ),
@@ -345,7 +356,8 @@ class _BurnPainter extends CustomPainter {
 
       if (distFromEdge < 30) {
         final edgeProgress = distFromEdge / 30;
-        final flickerSeed = (i * 13 + (progress * 20).toInt()) % 5;
+        final flickerSeed =
+            (i * 13 + (progress * 20).toInt()) % 5;
         final flicker = flickerSeed / 5.0;
 
         final flamePaint = Paint()
@@ -354,7 +366,8 @@ class _BurnPainter extends CustomPainter {
             Colors.deepOrange.withOpacity(0.6),
             flicker,
           )!;
-        canvas.drawCircle(Offset(x, y), (1 - edgeProgress) * 4 + 1, flamePaint);
+        canvas.drawCircle(
+            Offset(x, y), (1 - edgeProgress) * 4 + 1, flamePaint);
       } else if (distFromEdge < 80) {
         final ashProgress = (distFromEdge - 30) / 50;
         final ashColor = Color.lerp(
@@ -363,7 +376,8 @@ class _BurnPainter extends CustomPainter {
           ashProgress,
         )!.withOpacity(0.7 * (1 - ashProgress * 0.5));
         final radius = _random.nextDouble() * 2.5 + 0.5;
-        canvas.drawCircle(Offset(x, y), radius, Paint()..color = ashColor);
+        canvas.drawCircle(
+            Offset(x, y), radius, Paint()..color = ashColor);
       }
     }
 
