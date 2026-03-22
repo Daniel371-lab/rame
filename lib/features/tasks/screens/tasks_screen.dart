@@ -3,7 +3,6 @@ import '../models/task_model.dart';
 import '../models/reminder_model.dart';
 import '../screens/new_task_screen.dart';
 import '../screens/new_reminder_screen.dart';
-import '../screens/task_detail_screen.dart';
 import '../widgets/task_card.dart';
 import '../widgets/reminder_card.dart';
 import '../../../core/theme/app_theme.dart';
@@ -100,15 +99,6 @@ class _TasksScreenState extends State<TasksScreen> {
     }
   }
 
-  void _openDetail(TaskModel task) async {
-    final result = await Navigator.push<TaskModel>(
-      context,
-      MaterialPageRoute(builder: (_) => TaskDetailScreen(task: task)),
-    );
-    if (result != null) {
-      await _firestoreService.saveTask(result);
-    }
-  }
 
   void _openEditTask(TaskModel task) async {
     final result = await Navigator.push<TaskModel>(
@@ -426,7 +416,6 @@ class _TasksScreenState extends State<TasksScreen> {
                               final task = displayed[index];
                               return TaskCard(
                                 task: task,
-                                onTap: () => _openDetail(task),
                                 onEdit: () => _openEditTask(task),
                                 onDelete: () => _deleteTask(task),
                                 onToggle: () => _toggleTask(task),
