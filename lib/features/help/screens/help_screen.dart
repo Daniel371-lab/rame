@@ -4,8 +4,20 @@ import 'calm_screen.dart';
 import 'express_screen.dart';
 import 'night_mode_screen.dart';
 
-class HelpScreen extends StatelessWidget {
+class HelpScreen extends StatefulWidget {
   const HelpScreen({super.key});
+
+  @override
+  State<HelpScreen> createState() => _HelpScreenState();
+}
+
+class _HelpScreenState extends State<HelpScreen> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(const AssetImage('assets/images/Dia.jpg'), context);
+    precacheImage(const AssetImage('assets/images/noche.jpg'), context);
+  }
 
   @override
   Widget build(BuildContext context) {
