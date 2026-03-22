@@ -132,8 +132,9 @@ class _ExpressScreenState extends State<ExpressScreen>
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 16),
-          Expanded(
+          const SizedBox(height: 12),
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.55,
             child: Stack(
               children: [
                 AnimatedBuilder(

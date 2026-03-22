@@ -597,7 +597,7 @@ class _BreathingWidgetState extends State<_BreathingWidget>
                 height: 1.6,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             GestureDetector(
               onTap: _start,
               child: Container(
