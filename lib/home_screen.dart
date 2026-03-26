@@ -7,6 +7,8 @@ import 'features/diary/screens/diary_lock_screen.dart';
 import 'features/tasks/screens/tasks_screen.dart';
 import 'features/goals/screens/goals_screen.dart';
 import 'features/help/screens/help_screen.dart';
+import 'features/settings/screens/profile_screen.dart';
+import 'features/settings/screens/stats_screen.dart';
 import 'features/habits/providers/habit_provider.dart';
 import 'features/goals/providers/goal_provider.dart';
 import 'core/theme/app_theme.dart';
@@ -23,7 +25,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
- @override
+  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -39,7 +41,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final prefs = await SharedPreferences.getInstance();
     final today = DateTime.now();
-    final todayKey = 'missed_habits_checked_${today.year}_${today.month}_${today.day}';
+    final todayKey =
+        'missed_habits_checked_${today.year}_${today.month}_${today.day}';
 
     final alreadyChecked = prefs.getBool(todayKey) ?? false;
     if (alreadyChecked) return;
@@ -74,19 +77,26 @@ class _HomeScreenState extends State<HomeScreen> {
     switch (_currentIndex) {
       case 0:
         return DashboardScreen(
-          onGoToTasks: () => setState(() => _currentIndex = 2),
+          onGoToDiary: () => _navigateTo(const _DiaryWithLock()),
+          onGoToTasks: () => _navigateTo(const TasksScreen()),
+          onGoToGoals: () => _navigateTo(const GoalsScreen()),
         );
       case 1:
-        return const _DiaryWithLock();
+        return const ProfileScreen();
       case 2:
-        return const TasksScreen();
+        return const StatsScreen();
       case 3:
-        return const GoalsScreen();
-      case 4:
         return const HelpScreen();
       default:
         return const DashboardScreen();
     }
+  }
+
+  void _navigateTo(Widget screen) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => screen),
+    );
   }
 
   @override
@@ -138,28 +148,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: () => setState(() => _currentIndex = 0),
                 ),
                 _NavItem(
-                  icon: Icons.book_outlined,
-                  label: 'Diario',
+                  icon: Icons.person_outline_rounded,
+                  label: 'Perfil',
                   isSelected: _currentIndex == 1,
                   onTap: () => setState(() => _currentIndex = 1),
                 ),
                 _NavItem(
-                  icon: Icons.check_circle_outline_rounded,
-                  label: 'Tareas',
+                  icon: Icons.bar_chart_rounded,
+                  label: 'Estadísticas',
                   isSelected: _currentIndex == 2,
                   onTap: () => setState(() => _currentIndex = 2),
                 ),
                 _NavItem(
-                  icon: Icons.flag_outlined,
-                  label: 'Metas',
-                  isSelected: _currentIndex == 3,
-                  onTap: () => setState(() => _currentIndex = 3),
-                ),
-                _NavItem(
                   icon: Icons.favorite_outline_rounded,
                   label: 'Ayuda',
-                  isSelected: _currentIndex == 4,
-                  onTap: () => setState(() => _currentIndex = 4),
+                  isSelected: _currentIndex == 3,
+                  onTap: () => setState(() => _currentIndex = 3),
                 ),
               ],
             ),
@@ -183,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       case 1:
         return const Text(
-          'Mi diario',
+          'Mi perfil',
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -192,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       case 2:
         return const Text(
-          'Mis tareas',
+          'Mis estadísticas',
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -200,15 +204,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       case 3:
-        return const Text(
-          'Mis metas',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        );
-      case 4:
         return const Text(
           'Mi espacio',
           style: TextStyle(
@@ -255,7 +250,8 @@ class _NavItem extends StatelessWidget {
             Icon(
               icon,
               size: 22,
-              color: isSelected ? AppColors.primary : AppColors.textMuted,
+              color:
+                  isSelected ? AppColors.primary : AppColors.textMuted,
             ),
             const SizedBox(height: 2),
             Text(
@@ -306,4 +302,4 @@ class _DiaryWithLockState extends State<_DiaryWithLock> {
       },
     );
   }
-}
+})
