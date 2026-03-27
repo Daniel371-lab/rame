@@ -132,7 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 140,
+                    height: 180,
                     child: PageView(
                       controller: _carouselController,
                       children: [
@@ -515,18 +515,10 @@ class _CarouselCard extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontSize: 22,
+                          fontSize: 28,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.white.withOpacity(0.7),
+                          letterSpacing: 3,
                         ),
                       ),
                     ],
