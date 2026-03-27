@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/settings/screens/about_screen.dart';
-import '../../features/settings/screens/profile_screen.dart';
 import '../../features/settings/screens/privacy_screen.dart';
-import '../../features/settings/screens/stats_screen.dart';
 import '../../features/settings/screens/notifications_screen.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -98,30 +96,7 @@ class AppDrawer extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
-                  _DrawerItem(
-                    icon: Icons.person_outline,
-                    title: 'Mi perfil y ajustes',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const ProfileScreen()),
-                      );
-                    },
-                  ),
-                  _DrawerItem(
-                    icon: Icons.bar_chart_rounded,
-                    title: 'Mis estadísticas',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const StatsScreen()),
-                      );
-                    },
-                  ),
+                  
                   _DrawerItem(
                     icon: Icons.notifications_outlined,
                     title: 'Notificaciones',
