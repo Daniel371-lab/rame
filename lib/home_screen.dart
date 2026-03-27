@@ -302,4 +302,4 @@ class _DiaryWithLockState extends State<_DiaryWithLock> {
       },
     );
   }
-})
+}
