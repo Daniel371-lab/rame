@@ -490,14 +490,12 @@ class _CarouselCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(right: 12),
         decoration: BoxDecoration(
-          color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: AppColors.primary.withOpacity(0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -507,7 +505,8 @@ class _CarouselCard extends StatelessWidget {
             children: [
               Expanded(
                 flex: 5,
-                child: Padding(
+                child: Container(
+                  color: AppColors.primaryDeep,
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,35 +515,18 @@ class _CarouselCard extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontSize: 20,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryDeep,
+                          color: Colors.white,
                           letterSpacing: 2,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          'Abrir →',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                          ),
+                          color: Colors.white.withOpacity(0.7),
                         ),
                       ),
                     ],
@@ -554,28 +536,14 @@ class _CarouselCard extends StatelessWidget {
               Expanded(
                 flex: 4,
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    CustomPaint(
-                      painter: _CurvedDividerPainter(),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: double.infinity,
-                      ),
+                    Image.asset(
+                      image,
+                      fit: BoxFit.cover,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16),
-                      child: ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          topRight: Radius.circular(20),
-                          bottomRight: Radius.circular(20),
-                        ),
-                        child: Image.asset(
-                          image,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: double.infinity,
-                        ),
-                      ),
+                    CustomPaint(
+                      painter: _DiagonalDividerPainter(),
                     ),
                   ],
                 ),
@@ -588,25 +556,24 @@ class _CarouselCard extends StatelessWidget {
   }
 }
 
-class _CurvedDividerPainter extends CustomPainter {
+class _DiagonalDividerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.surface
+      ..color = AppColors.primaryDeep
       ..style = PaintingStyle.fill;
 
     final path = Path();
     path.moveTo(0, 0);
-    path.quadraticBezierTo(30, size.height / 2, 0, size.height);
+    path.lineTo(size.width * 0.35, 0);
     path.lineTo(0, size.height);
-    path.lineTo(0, 0);
     path.close();
 
     canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(_CurvedDividerPainter old) => false;
+  bool shouldRepaint(_DiagonalDividerPainter old) => false;
 }
 
 class _DashboardTaskCard extends StatelessWidget {
