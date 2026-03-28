@@ -46,10 +46,7 @@ flutter:
     - assets/sounds/olas.wav
     - assets/sounds/tormenta.wav
     - assets/sounds/pajaros.wav
-    - assets/sounds/ronroneo.mp3
-    - assets/images/Dia.jpg
-    - assets/images/noche.jpg
-    - assets/images/gatos.jpg
+    - assets/sounds/ronroneo.mp3  
     - assets/images/diary.jpg
     - assets/images/task.jpg
     - assets/images/notes.jpg

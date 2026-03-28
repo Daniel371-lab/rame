@@ -301,30 +301,31 @@ class _AppDrawerState extends State<AppDrawer> {
                       );
                     },
                   ),
+                  const Divider(indent: 16, endIndent: 16),
+                  const _SectionLabel(title: 'CUENTA'),
+                  _DrawerItem(
+                    icon: Icons.lock_reset_outlined,
+                    title: 'Cambiar contraseña',
+                    onTap: () => _changePassword(context),
+                  ),
+                  _DrawerItem(
+                    icon: Icons.delete_outline,
+                    title: 'Eliminar cuenta',
+                    color: Colors.red.shade400,
+                    onTap: () => _deleteAccount(context),
+                  ),
+                  _DrawerItem(
+                    icon: Icons.logout_rounded,
+                    title: 'Cerrar sesión',
+                    color: Colors.red.shade400,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await FirebaseAuth.instance.signOut();
+                    },
+                  ),
+                  const SizedBox(height: 8),
                 ],
               ),
-            ),
-            const Divider(),
-            const _SectionLabel(title: 'CUENTA'),
-            _DrawerItem(
-              icon: Icons.lock_reset_outlined,
-              title: 'Cambiar contraseña',
-              onTap: () => _changePassword(context),
-            ),
-            _DrawerItem(
-              icon: Icons.delete_outline,
-              title: 'Eliminar cuenta',
-              color: Colors.red.shade400,
-              onTap: () => _deleteAccount(context),
-            ),
-            _DrawerItem(
-              icon: Icons.logout_rounded,
-              title: 'Cerrar sesión',
-              color: Colors.red.shade400,
-              onTap: () async {
-                Navigator.pop(context);
-                await FirebaseAuth.instance.signOut();
-              },
             ),
             const SizedBox(height: 8),
           ],
