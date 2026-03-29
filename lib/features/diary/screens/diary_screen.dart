@@ -6,6 +6,7 @@ import '../screens/diary_detail_screen.dart';
 import '../widgets/diary_card.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/firestore_service.dart';
+import '../../../shared/widgets/pet_empty_widget.dart';
 
 class DiaryScreen extends StatefulWidget {
   const DiaryScreen({super.key});
@@ -240,38 +241,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
   }
 
   Widget _buildEmpty() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Center(
-              child: Text('📖', style: TextStyle(fontSize: 40)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Tu diario está vacío',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryDeep,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Tocá el botón + para escribir\ntu primera entrada',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-          ),
-        ],
-      ),
+    return PetEmptyWidget(
+      emoji: '📖',
+      title: 'Tu diario está vacío',
+      subtitle: 'Tocá el botón + para escribir\ntu primera entrada',
     );
   }
 

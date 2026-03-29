@@ -8,6 +8,7 @@ import '../widgets/reminder_card.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/firestore_service.dart';
 import '../../../core/services/notification_service.dart';
+import '../../../shared/widgets/pet_empty_widget.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -554,75 +555,20 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   Widget _buildEmptyTasks() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Center(
-              child: Text('✓',
-                  style: TextStyle(
-                      fontSize: 40, color: AppColors.primary)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'No tenés tareas pendientes',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryDeep,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Tocá el botón + para agregar\ntu primera tarea',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-          ),
-        ],
-      ),
+    return PetEmptyWidget(
+      emoji: '✅',
+      title: 'No tenés tareas pendientes',
+      subtitle: 'Tocá el botón + para agregar\ntu primera tarea',
     );
   }
 
   Widget _buildEmptyReminders() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Center(
-              child: Text('⏰', style: TextStyle(fontSize: 40)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Sin recordatorios',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryDeep,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Tocá el botón + para crear\ntu primer recordatorio',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-          ),
-        ],
+    return PetEmptyWidget(
+      emoji: '⏰',
+      title: 'Sin recordatorios',
+      subtitle: 'Tocá el botón + para crear\ntu primer recordatorio',
+    );
+  }
       ),
     );
   }

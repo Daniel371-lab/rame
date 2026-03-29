@@ -4,6 +4,7 @@ import '../models/goal_model.dart';
 import '../providers/goal_provider.dart';
 import '../screens/new_goal_screen.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/pet_empty_widget.dart';
 
 class GoalsScreen extends StatelessWidget {
   const GoalsScreen({super.key});
@@ -99,38 +100,10 @@ class GoalsScreen extends StatelessWidget {
   }
 
   Widget _buildEmpty(BuildContext context, GoalProvider provider) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Center(
-              child: Text('🎯', style: TextStyle(fontSize: 40)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Sin metas todavía',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryDeep,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Tocá el botón + para crear\ntu primera meta',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-          ),
-        ],
-      ),
+    return PetEmptyWidget(
+      emoji: '🎯',
+      title: 'Sin metas todavía',
+      subtitle: 'Tocá el botón + para crear\ntu primera meta',
     );
   }
 }
