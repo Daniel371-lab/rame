@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:lottie/lottie.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 import '../../../core/theme/app_theme.dart';
 
@@ -19,6 +21,7 @@ class _NightModeScreenState extends State<NightModeScreen>
   int? _timerMinutes;
   int _timerSecondsLeft = 0;
   bool _timerRunning = false;
+  String? _selectedPet;
 
   late AnimationController _starsController;
   late AnimationController _moonController;
@@ -69,6 +72,13 @@ class _NightModeScreenState extends State<NightModeScreen>
         statusBarIconBrightness: Brightness.light,
       ),
     );
+
+    _loadPet();
+  }
+
+  Future<void> _loadPet() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() => _selectedPet = prefs.getString('selected_pet'));
   }
 
   @override
@@ -164,14 +174,31 @@ class _NightModeScreenState extends State<NightModeScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: AnimatedBuilder(
-                animation: _moonAnimation,
-                builder: (context, child) {
-                  return Transform.translate(
-                    offset: Offset(0, _moonAnimation.value),
-                    child: const Text('🌙', style: TextStyle(fontSize: 72)),
-                  );
-                },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_selectedPet != null) ...[
+                    SizedBox(
+                      width: 80,
+                      height: 80,
+                      child: Lottie.asset(
+                        'assets/pets/$_selectedPet.json',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                  ],
+                  AnimatedBuilder(
+                    animation: _moonAnimation,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(0, _moonAnimation.value),
+                        child: const Text('🌙',
+                            style: TextStyle(fontSize: 72)),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -200,7 +227,8 @@ class _NightModeScreenState extends State<NightModeScreen>
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.06),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
+                border:
+                    Border.all(color: Colors.white.withOpacity(0.1)),
               ),
               child: Column(
                 children: [
@@ -363,13 +391,14 @@ class _NightModeScreenState extends State<NightModeScreen>
                           child: Container(
                             margin: EdgeInsets.only(
                                 right: minutes == 60 ? 0 : 8),
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.06),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                  color: Colors.white.withOpacity(0.1)),
+                                  color:
+                                      Colors.white.withOpacity(0.1)),
                             ),
                             child: Column(
                               children: [
@@ -490,7 +519,7 @@ class _BreathingWidgetState extends State<_BreathingWidget>
     _runPhase((phase + 1) % 3);
   }
 
- @override
+  @override
   Widget build(BuildContext context) {
     final currentPhase = _phases[_phase];
 
@@ -558,7 +587,7 @@ class _BreathingWidgetState extends State<_BreathingWidget>
                 letterSpacing: 4,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             GestureDetector(
               onTap: _stop,
               child: Container(

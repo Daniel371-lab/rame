@@ -1,5 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 
 class ExpressScreen extends StatefulWidget {
@@ -15,6 +17,32 @@ class _ExpressScreenState extends State<ExpressScreen>
   late AnimationController _burnController;
   bool _isBurning = false;
   bool _burned = false;
+  String? _selectedPet;
+
+  final List<String> _guidanceMessages = [
+    'Escribí todo lo que sentís.\nNo te guardés nada.',
+    'Este es tu espacio seguro.\nNadie más lo verá.',
+    'Soltá lo que cargás.\nPalabra por palabra.',
+    'No hay juicio aquí.\nSolo vos y tus pensamientos.',
+    'Dejá que todo fluya.\nSin filtros.',
+  ];
+
+  final List<String> _finishedMessages = [
+    'Lo soltaste.\nEse peso ya no es tuyo.',
+    'Muy bien.\nEse espacio interior ahora está más libre.',
+    'Lo expresaste.\nY eso requiere valentía.',
+    'Respirá.\nYa no necesitás cargarlo.',
+  ];
+
+  String get _randomGuidance {
+    final r = Random();
+    return _guidanceMessages[r.nextInt(_guidanceMessages.length)];
+  }
+
+  String get _randomFinished {
+    final r = Random();
+    return _finishedMessages[r.nextInt(_finishedMessages.length)];
+  }
 
   @override
   void initState() {
@@ -28,6 +56,12 @@ class _ExpressScreenState extends State<ExpressScreen>
         setState(() => _burned = true);
       }
     });
+    _loadPet();
+  }
+
+  Future<void> _loadPet() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() => _selectedPet = prefs.getString('selected_pet'));
   }
 
   @override
@@ -118,21 +152,57 @@ class _ExpressScreenState extends State<ExpressScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Text(
-            'Escribí todo lo que cargás.',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
+          if (_selectedPet != null) ...[
+            Row(
+              children: [
+                SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Lottie.asset(
+                    'assets/pets/$_selectedPet.json',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Text(
+                      _randomGuidance,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.primaryDeep,
+                        height: 1.5,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const Text(
-            'Nadie lo verá.',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
+            const SizedBox(height: 16),
+          ] else ...[
+            const Text(
+              'Escribí todo lo que cargás.',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
+            const Text(
+              'Nadie lo verá.',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           SizedBox(
             height: MediaQuery.of(context).size.height * 0.55,
             child: Stack(
@@ -258,77 +328,107 @@ class _ExpressScreenState extends State<ExpressScreen>
   Widget _buildBurned() {
     return Center(
       child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Text('🌫️', style: TextStyle(fontSize: 72)),
-          const SizedBox(height: 24),
-          const Text(
-            'Lo soltaste',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryDeep,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Lo que escribiste ya no existe.\nEse peso ya no es tuyo.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              color: AppColors.textSecondary,
-              height: 1.7,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-          const SizedBox(height: 48),
-          GestureDetector(
-            onTap: _reset,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 32, vertical: 14),
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (_selectedPet != null) ...[
+              SizedBox(
+                width: 120,
+                height: 120,
+                child: Lottie.asset(
+                  'assets/pets/$_selectedPet.json',
+                  fit: BoxFit.contain,
+                ),
               ),
-              child: const Text(
-                'Escribir de nuevo',
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Text(
+                  _randomFinished,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.primaryDeep,
+                    height: 1.6,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ] else ...[
+              const Text('🌫️', style: TextStyle(fontSize: 72)),
+              const SizedBox(height: 24),
+              const Text(
+                'Lo soltaste',
                 style: TextStyle(
-                  color: AppColors.primary,
+                  fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  color: AppColors.primaryDeep,
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 32, vertical: 14),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryDark],
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Text(
-                'Volver',
+              const SizedBox(height: 12),
+              const Text(
+                'Lo que escribiste ya no existe.\nEse peso ya no es tuyo.',
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
                   fontSize: 15,
+                  color: AppColors.textSecondary,
+                  height: 1.7,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
+            const SizedBox(height: 48),
+            GestureDetector(
+              onTap: _reset,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 32, vertical: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Text(
+                  'Escribir de nuevo',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(height: 16),
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 32, vertical: 14),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.primaryDark],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Text(
+                  'Volver',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

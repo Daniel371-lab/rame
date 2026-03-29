@@ -39,11 +39,21 @@ class _PetScreenState extends State<PetScreen> {
 
   Future<void> _selectPet(String petId, bool isPremium) async {
     final prefs = await SharedPreferences.getInstance();
+    if (_selectedPet == petId) {
+      await prefs.remove('selected_pet');
+      setState(() => _selectedPet = null);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Mascota deseleccionada')),
+        );
+      }
+      return;
+    }
     await prefs.setString('selected_pet', petId);
     setState(() => _selectedPet = petId);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('¡Mascota seleccionada! 🎉')),
+        const SnackBar(content: Text('¡Mascota seleccionada! ')),
       );
     }
   }
