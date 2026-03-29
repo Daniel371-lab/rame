@@ -21,6 +21,7 @@ dependencies:
   flutter_image_compress: ^2.3.0
   path_provider: ^2.1.4
   just_audio: ^0.9.40
+  lottie: ^3.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -47,6 +48,16 @@ flutter:
     - assets/sounds/tormenta.wav
     - assets/sounds/pajaros.wav
     - assets/sounds/ronroneo.mp3  
+    - assets/pets/buho.json
+    - assets/pets/cuervo.json
+    - assets/pets/gato.json
+    - assets/pets/mono.json
+    - assets/pets/oso.json
+    - assets/pets/panda.json
+    - assets/pets/perro.json
+    - assets/pets/pinguino.json
+    - assets/pets/robot.json
+    - assets/pets/tortuga.json
     - assets/images/diary.jpg
     - assets/images/task.jpg
     - assets/images/notes.jpg
