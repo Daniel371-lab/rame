@@ -569,10 +569,7 @@ class _TasksScreenState extends State<TasksScreen> {
       subtitle: 'Tocá el botón + para crear\ntu primer recordatorio',
     );
   }
-      ),
-    );
-  }
-
+}
 class _FilterChip extends StatelessWidget {
   final String label;
   final bool isSelected;
