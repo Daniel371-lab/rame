@@ -572,7 +572,6 @@ class _TasksScreenState extends State<TasksScreen> {
       ),
     );
   }
-}
 
 class _FilterChip extends StatelessWidget {
   final String label;
