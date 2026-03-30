@@ -29,7 +29,8 @@ class WelcomeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    final hasAvatar = user?.photoURL != null;
+    final hasAvatar = user?.photoURL != null &&
+        user!.photoURL!.contains('dicebear.com');
 
     return Container(
       decoration: BoxDecoration(
@@ -108,7 +109,8 @@ class WelcomeCard extends StatelessWidget {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.2),
+                                  color:
+                                      AppColors.primary.withOpacity(0.2),
                                   blurRadius: 8,
                                 ),
                               ],
@@ -122,35 +124,27 @@ class WelcomeCard extends StatelessWidget {
                               ),
                             ),
                           )
-                        : GestureDetector(
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/profile'),
-                            child: Container(
-                              width: 64,
-                              height: 64,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryLight,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.border,
-                                  width: 2,
-                                ),
+                        : Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.primaryDark,
+                                width: 2,
                               ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Text('👑',
-                                      style: TextStyle(fontSize: 20)),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Avatar',
-                                    style: TextStyle(
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                userName.isNotEmpty
+                                    ? userName[0].toUpperCase()
+                                    : '?',
+                                style: const TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -163,7 +157,8 @@ class WelcomeCard extends StatelessWidget {
                       left: BorderSide(color: AppColors.gold, width: 3),
                     ),
                   ),
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  padding:
+                      const EdgeInsets.fromLTRB(14, 12, 14, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

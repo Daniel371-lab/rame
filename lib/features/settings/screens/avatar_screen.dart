@@ -26,21 +26,25 @@ class _AvatarScreenState extends State<AvatarScreen> {
   }
 
   Future<void> _save() async {
-    if (_selectedAvatarUrl == null) return;
     setState(() => _saving = true);
     try {
       await FirebaseAuth.instance.currentUser
           ?.updatePhotoURL(_selectedAvatarUrl);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Avatar actualizado ✓')),
+          SnackBar(
+            content: Text(_selectedAvatarUrl != null
+                ? 'Avatar actualizado ✓'
+                : 'Avatar eliminado'),
+          ),
         );
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error al guardar el avatar.')),
+          const SnackBar(
+              content: Text('Error al guardar el avatar.')),
         );
       }
     } finally {
@@ -127,6 +131,40 @@ class _AvatarScreenState extends State<AvatarScreen> {
                 color: AppColors.textMuted,
               ),
             ),
+          ] else ...[
+            const SizedBox(height: 20),
+            Container(
+              width: 100,
+              height: 100,
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  FirebaseAuth.instance.currentUser?.displayName
+                              ?.isNotEmpty ==
+                          true
+                      ? FirebaseAuth.instance.currentUser!
+                          .displayName![0]
+                          .toUpperCase()
+                      : '?',
+                  style: const TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Sin avatar',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textMuted,
+              ),
+            ),
           ],
           const SizedBox(height: 16),
           Container(
@@ -137,7 +175,8 @@ class _AvatarScreenState extends State<AvatarScreen> {
             ),
             padding: const EdgeInsets.all(4),
             child: Row(
-              children: List.generate(AvatarPacks.all.length, (index) {
+              children:
+                  List.generate(AvatarPacks.all.length, (index) {
                 final isSelected = _selectedPackIndex == index;
                 return Expanded(
                   child: GestureDetector(
@@ -145,7 +184,8 @@ class _AvatarScreenState extends State<AvatarScreen> {
                         setState(() => _selectedPackIndex = index),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      padding:
+                          const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? AppColors.primary
@@ -183,9 +223,9 @@ class _AvatarScreenState extends State<AvatarScreen> {
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
+              const Text(
                 '· Disponible para todos durante la fase de prueba',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: AppColors.textMuted,
                 ),
@@ -208,8 +248,13 @@ class _AvatarScreenState extends State<AvatarScreen> {
                 final url = pack.getUrl(pack.seeds[index]);
                 final isSelected = _selectedAvatarUrl == url;
                 return GestureDetector(
-                  onTap: () =>
-                      setState(() => _selectedAvatarUrl = url),
+                  onTap: () => setState(() {
+                    if (_selectedAvatarUrl == url) {
+                      _selectedAvatarUrl = null;
+                    } else {
+                      _selectedAvatarUrl = url;
+                    }
+                  }),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     decoration: BoxDecoration(
@@ -223,7 +268,8 @@ class _AvatarScreenState extends State<AvatarScreen> {
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: AppColors.primary.withOpacity(0.3),
+                                color:
+                                    AppColors.primary.withOpacity(0.3),
                                 blurRadius: 8,
                               )
                             ]

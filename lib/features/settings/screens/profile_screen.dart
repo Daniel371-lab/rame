@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/theme_provider.dart';
-import '../../../core/services/storage_service.dart';
 import '../../../core/services/firestore_service.dart';
 import '../../../features/diary/models/diary_entry.dart';
 import '../../../features/tasks/models/task_model.dart';
@@ -22,7 +21,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
   bool _loading = false;
   bool _saved = false;
-  bool _uploadingPhoto = false;
 
   @override
   void initState() {
@@ -35,85 +33,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void dispose() {
     _nameController.dispose();
     super.dispose();
-  }
-
-  void _showPhotoOptions(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.face_retouching_natural,
-                  color: AppColors.primary),
-              title: const Row(
-                children: [
-                  Text('Elegir avatar'),
-                  SizedBox(width: 8),
-                  Text('👑', style: TextStyle(fontSize: 14)),
-                ],
-              ),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const AvatarScreen()),
-                ).then((_) => setState(() {}));
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined,
-                  color: AppColors.primary),
-              title: const Text('Subir foto'),
-              onTap: () {
-                Navigator.pop(context);
-                _pickPhoto();
-              },
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pickPhoto() async {
-    setState(() => _uploadingPhoto = true);
-    try {
-      final url = await StorageService().pickAndUploadProfilePhoto();
-      if (url != null) {
-        await FirebaseAuth.instance.currentUser?.updatePhotoURL(url);
-        setState(() {});
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Foto actualizada ✓')),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
-      }
-    } finally {
-      setState(() => _uploadingPhoto = false);
-    }
   }
 
   Future<void> _saveName() async {
@@ -163,9 +82,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(
                         children: [
                           GestureDetector(
-                            onTap: _uploadingPhoto
-                                ? null
-                                : () => _showPhotoOptions(context),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) =>
+                                      const AvatarScreen()),
+                            ).then((_) => setState(() {})),
                             child: Stack(
                               children: [
                                 Container(
@@ -175,74 +97,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: AppColors.primary,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: _uploadingPhoto
-                                      ? const Center(
-                                          child: CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2,
+                                  child: user?.photoURL != null &&
+                                          user!.photoURL!
+                                              .contains('dicebear.com')
+                                      ? ClipOval(
+                                          child: Image.network(
+                                            user.photoURL!,
+                                            width: 90,
+                                            height: 90,
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (_, __, ___) =>
+                                                    _buildInitial(
+                                                        user),
                                           ),
                                         )
-                                      : user?.photoURL != null
-                                          ? ClipOval(
-                                              child: Image.network(
-                                                user!.photoURL!,
-                                                width: 90,
-                                                height: 90,
-                                                fit: BoxFit.cover,
-                                                errorBuilder:
-                                                    (_, __, ___) => Center(
-                                                  child: Text(
-                                                    user.displayName
-                                                                ?.isNotEmpty ==
-                                                            true
-                                                        ? user.displayName![0]
-                                                            .toUpperCase()
-                                                        : '?',
-                                                    style: const TextStyle(
-                                                      fontSize: 40,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: Colors.white,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            )
-                                          : Center(
-                                              child: Text(
-                                                user?.displayName
-                                                            ?.isNotEmpty ==
-                                                        true
-                                                    ? user!.displayName![0]
-                                                        .toUpperCase()
-                                                    : '?',
-                                                style: const TextStyle(
-                                                  fontSize: 40,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
+                                      : _buildInitial(user),
                                 ),
                                 Positioned(
                                   bottom: 0,
                                   right: 0,
-                                  child: GestureDetector(
-                                    onTap: () =>
-                                        _showPhotoOptions(context),
-                                    child: Container(
-                                      width: 28,
-                                      height: 28,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.gold,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                            color: Colors.white,
-                                            width: 2),
-                                      ),
-                                      child: const Icon(Icons.edit,
-                                          color: Colors.white, size: 14),
+                                  child: Container(
+                                    width: 28,
+                                    height: 28,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.gold,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                          color: Colors.white,
+                                          width: 2),
                                     ),
+                                    child: const Icon(Icons.edit,
+                                        color: Colors.white,
+                                        size: 14),
                                   ),
                                 ),
                               ],
@@ -275,21 +162,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       textCapitalization: TextCapitalization.words,
                       decoration: InputDecoration(
                         hintText: 'Tu nombre',
-                        hintStyle:
-                            const TextStyle(color: AppColors.textMuted),
+                        hintStyle: const TextStyle(
+                            color: AppColors.textMuted),
                         prefixIcon: const Icon(Icons.person_outline,
                             color: AppColors.primary),
                         filled: true,
                         fillColor: AppColors.surface,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide:
-                              const BorderSide(color: AppColors.border),
+                          borderSide: const BorderSide(
+                              color: AppColors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide:
-                              const BorderSide(color: AppColors.border),
+                          borderSide: const BorderSide(
+                              color: AppColors.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -344,64 +231,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
-            const Text(
-              'MASCOTA',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textMuted,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 12),
-            GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PetScreen()),
-              ),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: const Row(
-                  children: [
-                    Text('🐾', style: TextStyle(fontSize: 24)),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Elegí tu mascota',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'Tu compañero en Ramé',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
+                    const Text(
+                      'MASCOTA',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textMuted,
+                        letterSpacing: 1,
                       ),
                     ),
-                    Icon(Icons.arrow_forward_ios_rounded,
-                        size: 14, color: AppColors.textMuted),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 32),
-            const Text(
-              'MURO DE LOGROS',
+                    const SizedBox(height: 12),
+                    GestureDetector(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const PetScreen()),
+                      ),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: const Row(
+                          children: [
+                            Text('🐾',
+                                style: TextStyle(fontSize: 24)),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Elegí tu mascota',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Tu compañero en Ramé',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.arrow_forward_ios_rounded,
+                                size: 14,
+                                color: AppColors.textMuted),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    const Text(
+                      'MURO DE LOGROS',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -433,6 +324,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+
+  Widget _buildInitial(User? user) {
+    final name = user?.displayName ?? '';
+    return Center(
+      child: Text(
+        name.isNotEmpty ? name[0].toUpperCase() : '?',
+        style: const TextStyle(
+          fontSize: 40,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
 }
 
 class _AchievementsWall extends StatelessWidget {
@@ -446,19 +351,15 @@ class _AchievementsWall extends StatelessWidget {
     required this.habits,
   });
 
-  bool _hasEarlyEntry() {
-    return entries.any((e) => e.createdAt.hour < 7);
-  }
-
-  bool _hasLateEntry() {
-    return entries.any((e) => e.createdAt.hour >= 23);
-  }
+  bool _hasEarlyEntry() => entries.any((e) => e.createdAt.hour < 7);
+  bool _hasLateEntry() =>
+      entries.any((e) => e.createdAt.hour >= 23);
 
   bool _hasConsecutiveDiary() {
     if (entries.length < 7) return false;
     final sorted = entries
-        .map((e) =>
-            DateTime(e.createdAt.year, e.createdAt.month, e.createdAt.day))
+        .map((e) => DateTime(
+            e.createdAt.year, e.createdAt.month, e.createdAt.day))
         .toSet()
         .toList()
       ..sort((a, b) => b.compareTo(a));
@@ -474,19 +375,14 @@ class _AchievementsWall extends StatelessWidget {
     return false;
   }
 
-  bool _hasCompletedTasks(int count) {
-    return tasks.where((t) => t.isCompleted).length >= count;
-  }
+  bool _hasCompletedTasks(int count) =>
+      tasks.where((t) => t.isCompleted).length >= count;
 
-  bool _hasHabitStreak(int days) {
-    if (habits.isEmpty) return false;
-    return habits.any((h) => h.streak >= days);
-  }
+  bool _hasHabitStreak(int days) =>
+      habits.isNotEmpty && habits.any((h) => h.streak >= days);
 
   bool _hasFirstHabit() => habits.isNotEmpty;
   bool _hasFirstEntry() => entries.isNotEmpty;
-  bool _hasFirstTask() => tasks.isNotEmpty;
-
   bool _has30Entries() => entries.length >= 30;
   bool _hasFirstGoal() => false;
 
@@ -573,7 +469,8 @@ class _AchievementsWall extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: AppColors.primaryLight,
             borderRadius: BorderRadius.circular(20),
@@ -591,7 +488,8 @@ class _AchievementsWall extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate:
+              const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
@@ -682,13 +580,13 @@ class _AchievementsWall extends StatelessWidget {
                       child: Text(
                         a.emoji,
                         style: TextStyle(
-                          fontSize: a.unlocked ? 32 : 28,
-                        ),
+                            fontSize: a.unlocked ? 32 : 28),
                       ),
                     ),
                     const SizedBox(height: 8),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
                         a.title,
                         textAlign: TextAlign.center,

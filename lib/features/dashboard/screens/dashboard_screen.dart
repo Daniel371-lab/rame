@@ -121,16 +121,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _buildUpcomingReminder(upcomingReminders),
                   ],
                   const SizedBox(height: 24),
-                  const Text(
-                    'MI ESPACIO',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textMuted,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
                   SizedBox(
                     height: 180,
                     child: PageView(
@@ -407,30 +397,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onTap: () => _openNewHabit(context),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(
+            horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: AppColors.primaryLight,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Column(
+        child: Row(
           children: [
-            Text('✨', style: TextStyle(fontSize: 28)),
-            SizedBox(height: 8),
-            Text(
-              'No tenés hábitos para hoy',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryDeep,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.add_rounded,
+                  color: AppColors.primary, size: 22),
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sin hábitos para hoy',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Tocá para crear tu primer hábito',
+                    style: TextStyle(
+                        fontSize: 12, color: AppColors.textMuted),
+                  ),
+                ],
               ),
             ),
-            SizedBox(height: 4),
-            Text(
-              'Tocá para crear tu primer hábito',
-              style:
-                  TextStyle(fontSize: 12, color: AppColors.textMuted),
-            ),
+            const Icon(Icons.arrow_forward_ios_rounded,
+                size: 14, color: AppColors.textMuted),
           ],
         ),
       ),
@@ -440,36 +449,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildEmptyTasks() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.symmetric(
+          horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.primaryLight,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Column(
+      child: Row(
         children: [
-          Text('✨', style: TextStyle(fontSize: 28)),
-          SizedBox(height: 8),
-          Text(
-            '¡Todo al día!',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryDeep,
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(12),
             ),
+            child: const Icon(Icons.check_circle_outline_rounded,
+                color: AppColors.primary, size: 22),
           ),
-          SizedBox(height: 4),
-          Text(
-            'No tenés tareas pendientes.',
-            style:
-                TextStyle(fontSize: 12, color: AppColors.textMuted),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '¡Todo al día!',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'No tenés tareas pendientes.',
+                  style: TextStyle(
+                      fontSize: 12, color: AppColors.textMuted),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
-}
-
+  
 class _CarouselCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -490,52 +515,71 @@ class _CarouselCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(right: 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: AppColors.primaryDeep.withOpacity(0.3),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Row(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Expanded(
-                flex: 5,
-                child: Container(
-                  color: AppColors.primaryDeep,
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 3,
-                        ),
-                      ),
+              Image.asset(
+                image,
+                fit: BoxFit.cover,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      AppColors.primaryDeep.withOpacity(0.95),
+                      AppColors.primary.withOpacity(0.85),
+                      AppColors.primary.withOpacity(0.3),
+                      Colors.transparent,
                     ],
+                    stops: const [0.0, 0.45, 0.7, 1.0],
                   ),
                 ),
               ),
-              Expanded(
-                flex: 4,
-                child: Stack(
-                  fit: StackFit.expand,
+              Positioned(
+                left: 20,
+                top: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Image.asset(
-                      image,
-                      fit: BoxFit.cover,
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 4,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
                     ),
-                    CustomPaint(
-                      painter: _DiagonalDividerPainter(),
+                    const SizedBox(height: 6),
+                    Container(
+                      width: 32,
+                      height: 2,
+                      decoration: BoxDecoration(
+                        color: AppColors.gold,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ],
                 ),
@@ -546,26 +590,6 @@ class _CarouselCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DiagonalDividerPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.primaryDeep
-      ..style = PaintingStyle.fill;
-
-    final path = Path();
-    path.moveTo(0, 0);
-    path.lineTo(size.width * 0.35, 0);
-    path.lineTo(0, size.height);
-    path.close();
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(_DiagonalDividerPainter old) => false;
 }
 
 class _DashboardTaskCard extends StatelessWidget {
