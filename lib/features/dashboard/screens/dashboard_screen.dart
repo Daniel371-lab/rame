@@ -495,6 +495,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
   
+}
 class _CarouselCard extends StatelessWidget {
   final String title;
   final String subtitle;
