@@ -27,12 +27,24 @@ class _NightModeScreenState extends State<NightModeScreen>
   late AnimationController _moonController;
   late Animation<double> _moonAnimation;
 
-  final List<Map<String, dynamic>> _sounds = [
+  final List<Map<String, dynamic>> _freeSounds = [
     {'id': 'blanco', 'label': 'Ruido blanco', 'emoji': '🤍', 'asset': 'assets/sounds/blanco.wav'},
-    {'id': 'fuego', 'label': 'Fuego', 'emoji': '🔥', 'asset': 'assets/sounds/fuego.wav'},
     {'id': 'olas', 'label': 'Olas', 'emoji': '🌊', 'asset': 'assets/sounds/olas.wav'},
+    {'id': 'fuego', 'label': 'Fuego', 'emoji': '🔥', 'asset': 'assets/sounds/fuego.wav'},
+    {'id': 'pajaros', 'label': 'Pájaros', 'emoji': '🐦', 'asset': 'assets/sounds/pajaros.mp3'},
+  ];
+
+  final List<Map<String, dynamic>> _premiumSounds = [
     {'id': 'tormenta', 'label': 'Tormenta', 'emoji': '⛈️', 'asset': 'assets/sounds/tormenta.wav'},
     {'id': 'ronroneo', 'label': 'Ronroneo', 'emoji': '🐱', 'asset': 'assets/sounds/ronroneo.mp3'},
+    {'id': 'aireacond', 'label': 'Aire acond.', 'emoji': '❄️', 'asset': 'assets/sounds/aireacond.mp3'},
+    {'id': 'binaurales', 'label': 'Binaurales', 'emoji': '🎧', 'asset': 'assets/sounds/binaurales.mp3'},
+    {'id': 'cueva', 'label': 'Cueva', 'emoji': '🦇', 'asset': 'assets/sounds/cueva.mp3'},
+    {'id': 'flauta', 'label': 'Flauta', 'emoji': '🎵', 'asset': 'assets/sounds/flauta.mp3'},
+    {'id': 'hirviendo', 'label': 'Hirviendo', 'emoji': '♨️', 'asset': 'assets/sounds/hirviendo.mp3'},
+    {'id': 'ruisenor', 'label': 'Ruiseñor', 'emoji': '🎶', 'asset': 'assets/sounds/ruisenor.mp3'},
+    {'id': 'te', 'label': 'Té', 'emoji': '🍵', 'asset': 'assets/sounds/te.mp3'},
+    {'id': 'ventilador', 'label': 'Ventilador', 'emoji': '🌀', 'asset': 'assets/sounds/ventilador.mp3'},
   ];
 
   final List<String> _affirmations = [
@@ -51,28 +63,23 @@ class _NightModeScreenState extends State<NightModeScreen>
   void initState() {
     super.initState();
     _affirmation = _affirmations[Random().nextInt(_affirmations.length)];
-
     _starsController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
-
     _moonController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 4),
     )..repeat(reverse: true);
-
     _moonAnimation = Tween<double>(begin: -8, end: 8).animate(
       CurvedAnimation(parent: _moonController, curve: Curves.easeInOut),
     );
-
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
       ),
     );
-
     _loadPet();
   }
 
@@ -144,6 +151,77 @@ class _NightModeScreenState extends State<NightModeScreen>
     final m = (seconds ~/ 60).toString().padLeft(2, '0');
     final s = (seconds % 60).toString().padLeft(2, '0');
     return '$m:$s';
+  }
+
+  Widget _buildSoundGrid(List<Map<String, dynamic>> sounds,
+      {bool premium = false}) {
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 4,
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      children: sounds.map((sound) {
+        final isSelected = _selectedSound == sound['id'];
+        return GestureDetector(
+          onTap: () => _selectSound(sound),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? Colors.white.withOpacity(0.2)
+                  : Colors.white.withOpacity(0.06),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isSelected
+                    ? Colors.white54
+                    : Colors.white.withOpacity(0.1),
+                width: isSelected ? 1.5 : 1,
+              ),
+            ),
+            child: Stack(
+              children: [
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(sound['emoji'],
+                        style: const TextStyle(fontSize: 24)),
+                    const SizedBox(height: 4),
+                    Text(
+                      sound['label'],
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: isSelected
+                            ? Colors.white
+                            : Colors.white54,
+                      ),
+                    ),
+                    if (isSelected) ...[
+                      const SizedBox(height: 2),
+                      const Icon(Icons.volume_up_rounded,
+                          color: Colors.white54, size: 10),
+                    ],
+                  ],
+                ),
+                if (premium)
+                  const Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Text('👑',
+                        style: TextStyle(fontSize: 8)),
+                  ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
   }
 
   @override
@@ -227,8 +305,8 @@ class _NightModeScreenState extends State<NightModeScreen>
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.06),
                 borderRadius: BorderRadius.circular(20),
-                border:
-                    Border.all(color: Colors.white.withOpacity(0.1)),
+                border: Border.all(
+                    color: Colors.white.withOpacity(0.1)),
               ),
               child: Column(
                 children: [
@@ -265,60 +343,26 @@ class _NightModeScreenState extends State<NightModeScreen>
               ),
             ),
             const SizedBox(height: 12),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 2.5,
-              children: _sounds.map((sound) {
-                final isSelected = _selectedSound == sound['id'];
-                return GestureDetector(
-                  onTap: () => _selectSound(sound),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Colors.white.withOpacity(0.15)
-                          : Colors.white.withOpacity(0.06),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isSelected
-                            ? Colors.white38
-                            : Colors.white.withOpacity(0.1),
-                        width: isSelected ? 1.5 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(sound['emoji'],
-                            style: const TextStyle(fontSize: 20)),
-                        const SizedBox(width: 8),
-                        Text(
-                          sound['label'],
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: isSelected
-                                ? Colors.white
-                                : Colors.white54,
-                          ),
-                        ),
-                        if (isSelected) ...[
-                          const SizedBox(width: 6),
-                          const Icon(Icons.volume_up_rounded,
-                              color: Colors.white54, size: 14),
-                        ],
-                      ],
-                    ),
+            _buildSoundGrid(_freeSounds),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Text(
+                  'PREMIUM',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white38,
+                    letterSpacing: 1.5,
                   ),
-                );
-              }).toList(),
+                ),
+                const SizedBox(width: 6),
+                const Text('👑',
+                    style: TextStyle(fontSize: 11)),
+              ],
             ),
+            const SizedBox(height: 12),
+            _buildSoundGrid(_premiumSounds, premium: true),
             const SizedBox(height: 24),
             const Text(
               'TEMPORIZADOR',
@@ -369,7 +413,8 @@ class _NightModeScreenState extends State<NightModeScreen>
                                 horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius:
+                                  BorderRadius.circular(10),
                             ),
                             child: const Text(
                               'Cancelar',
@@ -394,11 +439,13 @@ class _NightModeScreenState extends State<NightModeScreen>
                             padding: const EdgeInsets.symmetric(
                                 vertical: 12),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.06),
-                              borderRadius: BorderRadius.circular(14),
+                              color:
+                                  Colors.white.withOpacity(0.06),
+                              borderRadius:
+                                  BorderRadius.circular(14),
                               border: Border.all(
-                                  color:
-                                      Colors.white.withOpacity(0.1)),
+                                  color: Colors.white
+                                      .withOpacity(0.1)),
                             ),
                             child: Column(
                               children: [
@@ -501,20 +548,17 @@ class _BreathingWidgetState extends State<_BreathingWidget>
       _phase = phase;
       _countdown = seconds;
     });
-
     _controller.duration = Duration(seconds: seconds);
     if (phase == 0) {
       _controller.forward(from: 0);
     } else if (phase == 2) {
       _controller.reverse(from: 1);
     }
-
     for (int i = seconds; i > 0; i--) {
       if (!mounted || !_isRunning) return;
       setState(() => _countdown = i);
       await Future.delayed(const Duration(seconds: 1));
     }
-
     if (!mounted || !_isRunning) return;
     _runPhase((phase + 1) % 3);
   }
@@ -522,7 +566,6 @@ class _BreathingWidgetState extends State<_BreathingWidget>
   @override
   Widget build(BuildContext context) {
     final currentPhase = _phases[_phase];
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
