@@ -56,6 +56,20 @@ flutter:
     - assets/sounds/ruisenor.mp3
     - assets/sounds/te.mp3
     - assets/sounds/ventilador.mp3
+    - assets/icons/aire.png
+    - assets/icons/binaural.png
+    - assets/icons/blanco.png
+    - assets/icons/cueva.png
+    - assets/icons/flauta.png
+    - assets/icons/fuego.png
+    - assets/icons/hierve.png
+    - assets/icons/ola.png
+    - assets/icons/pajaro.png
+    - assets/icons/ronroneo.png
+    - assets/icons/ruisenor.png
+    - assets/icons/te.png
+    - assets/icons/tormenta.png
+    - assets/icons/ventilador.png
     - assets/pets/buho.json
     - assets/pets/cuervo.json
     - assets/pets/gato.json

@@ -27,24 +27,21 @@ class _NightModeScreenState extends State<NightModeScreen>
   late AnimationController _moonController;
   late Animation<double> _moonAnimation;
 
-  final List<Map<String, dynamic>> _freeSounds = [
-    {'id': 'blanco', 'label': 'Ruido blanco', 'emoji': '🤍', 'asset': 'assets/sounds/blanco.wav'},
-    {'id': 'olas', 'label': 'Olas', 'emoji': '🌊', 'asset': 'assets/sounds/olas.wav'},
-    {'id': 'fuego', 'label': 'Fuego', 'emoji': '🔥', 'asset': 'assets/sounds/fuego.wav'},
-    {'id': 'pajaros', 'label': 'Pájaros', 'emoji': '🐦', 'asset': 'assets/sounds/pajaros.mp3'},
-  ];
-
-  final List<Map<String, dynamic>> _premiumSounds = [
-    {'id': 'tormenta', 'label': 'Tormenta', 'emoji': '⛈️', 'asset': 'assets/sounds/tormenta.wav'},
-    {'id': 'ronroneo', 'label': 'Ronroneo', 'emoji': '🐱', 'asset': 'assets/sounds/ronroneo.mp3'},
-    {'id': 'aireacond', 'label': 'Aire acond.', 'emoji': '❄️', 'asset': 'assets/sounds/aireacond.mp3'},
-    {'id': 'binaurales', 'label': 'Binaurales', 'emoji': '🎧', 'asset': 'assets/sounds/binaurales.mp3'},
-    {'id': 'cueva', 'label': 'Cueva', 'emoji': '🦇', 'asset': 'assets/sounds/cueva.mp3'},
-    {'id': 'flauta', 'label': 'Flauta', 'emoji': '🎵', 'asset': 'assets/sounds/flauta.mp3'},
-    {'id': 'hirviendo', 'label': 'Hirviendo', 'emoji': '♨️', 'asset': 'assets/sounds/hirviendo.mp3'},
-    {'id': 'ruisenor', 'label': 'Ruiseñor', 'emoji': '🎶', 'asset': 'assets/sounds/ruisenor.mp3'},
-    {'id': 'te', 'label': 'Té', 'emoji': '🍵', 'asset': 'assets/sounds/te.mp3'},
-    {'id': 'ventilador', 'label': 'Ventilador', 'emoji': '🌀', 'asset': 'assets/sounds/ventilador.mp3'},
+  final List<Map<String, dynamic>> _sounds = [
+    {'id': 'aireacond', 'label': 'Aire acond.', 'icon': 'assets/icons/aire.png', 'asset': 'assets/sounds/aireacond.mp3', 'premium': true},
+    {'id': 'aves', 'label': 'Aves', 'icon': 'assets/icons/pajaro.png', 'asset': 'assets/sounds/pajaros.mp3', 'premium': false},
+    {'id': 'binaurales', 'label': 'Binaurales', 'icon': 'assets/icons/binaural.png', 'asset': 'assets/sounds/binaurales.mp3', 'premium': true},
+    {'id': 'blanco', 'label': 'Ruido blanco', 'icon': 'assets/icons/blanco.png', 'asset': 'assets/sounds/blanco.wav', 'premium': false},
+    {'id': 'cueva', 'label': 'Cueva', 'icon': 'assets/icons/cueva.png', 'asset': 'assets/sounds/cueva.mp3', 'premium': true},
+    {'id': 'flauta', 'label': 'Flauta', 'icon': 'assets/icons/flauta.png', 'asset': 'assets/sounds/flauta.mp3', 'premium': true},
+    {'id': 'fuego', 'label': 'Fuego', 'icon': 'assets/icons/fuego.png', 'asset': 'assets/sounds/fuego.wav', 'premium': false},
+    {'id': 'hirviendo', 'label': 'Agua hirv.', 'icon': 'assets/icons/hierve.png', 'asset': 'assets/sounds/hirviendo.mp3', 'premium': true},
+    {'id': 'olas', 'label': 'Olas', 'icon': 'assets/icons/ola.png', 'asset': 'assets/sounds/olas.wav', 'premium': false},
+    {'id': 'ronroneo', 'label': 'Ronroneo', 'icon': 'assets/icons/ronroneo.png', 'asset': 'assets/sounds/ronroneo.mp3', 'premium': true},
+    {'id': 'ruisenor', 'label': 'Ruiseñor', 'icon': 'assets/icons/ruisenor.png', 'asset': 'assets/sounds/ruisenor.mp3', 'premium': true},
+    {'id': 'te', 'label': 'Té', 'icon': 'assets/icons/te.png', 'asset': 'assets/sounds/te.mp3', 'premium': true},
+    {'id': 'tormenta', 'label': 'Tormenta', 'icon': 'assets/icons/tormenta.png', 'asset': 'assets/sounds/tormenta.wav', 'premium': true},
+    {'id': 'ventilador', 'label': 'Ventilador', 'icon': 'assets/icons/ventilador.png', 'asset': 'assets/sounds/ventilador.mp3', 'premium': true},
   ];
 
   final List<String> _affirmations = [
@@ -153,16 +150,17 @@ class _NightModeScreenState extends State<NightModeScreen>
     return '$m:$s';
   }
 
-  Widget _buildSoundGrid(List<Map<String, dynamic>> sounds,
-      {bool premium = false}) {
+  Widget _buildSoundGrid() {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 4,
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
-      children: sounds.map((sound) {
+      childAspectRatio: 0.85,
+      children: _sounds.map((sound) {
         final isSelected = _selectedSound == sound['id'];
+        final isPremium = sound['premium'] as bool;
         return GestureDetector(
           onTap: () => _selectSound(sound),
           child: AnimatedContainer(
@@ -184,37 +182,48 @@ class _NightModeScreenState extends State<NightModeScreen>
                 Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(sound['emoji'],
-                        style: const TextStyle(fontSize: 24)),
-                    const SizedBox(height: 4),
-                    Text(
-                      sound['label'],
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: isSelected
-                            ? Colors.white
-                            : Colors.white54,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Image.asset(
+                        sound['icon'],
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.contain,
                       ),
                     ),
-                    if (isSelected) ...[
-                      const SizedBox(height: 2),
-                      const Icon(Icons.volume_up_rounded,
-                          color: Colors.white54, size: 10),
-                    ],
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        sound['label'],
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isSelected
+                              ? Colors.white
+                              : Colors.white54,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                if (premium)
+                if (isPremium)
                   const Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Text('👑',
-                        style: TextStyle(fontSize: 8)),
+                    top: 3,
+                    right: 3,
+                    child: Text('👑', style: TextStyle(fontSize: 8)),
+                  ),
+                if (isSelected)
+                  const Positioned(
+                    bottom: 3,
+                    right: 3,
+                    child: Icon(Icons.volume_up_rounded,
+                        color: Colors.white54, size: 10),
                   ),
               ],
             ),
@@ -343,26 +352,7 @@ class _NightModeScreenState extends State<NightModeScreen>
               ),
             ),
             const SizedBox(height: 12),
-            _buildSoundGrid(_freeSounds),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Text(
-                  'PREMIUM',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white38,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Text('👑',
-                    style: TextStyle(fontSize: 11)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildSoundGrid(_premiumSounds, premium: true),
+            _buildSoundGrid(),
             const SizedBox(height: 24),
             const Text(
               'TEMPORIZADOR',
