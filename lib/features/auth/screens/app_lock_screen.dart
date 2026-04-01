@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../home_screen.dart';
 
 class AppLockScreen extends StatefulWidget {
-  final VoidCallback onUnlocked;
+  final VoidCallback? onUnlocked;
 
-  const AppLockScreen({super.key, required this.onUnlocked});
+  const AppLockScreen({super.key, this.onUnlocked});
 
   @override
   State<AppLockScreen> createState() => _AppLockScreenState();
@@ -25,7 +26,12 @@ class _AppLockScreenState extends State<AppLockScreen> {
     final savedPin = prefs.getString('app_pin') ?? '';
     if (_pinController.text == savedPin) {
       setState(() => _loading = false);
-      widget.onUnlocked();
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
+      }
     } else {
       setState(() {
         _error = 'PIN incorrecto. Intentá de nuevo.';
@@ -136,10 +142,11 @@ class _AppLockScreenState extends State<AppLockScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 32),
-                if (_loading)
+                if (_loading) ...[
+                  const SizedBox(height: 32),
                   const CircularProgressIndicator(
                       color: AppColors.primary),
+                ],
               ],
             ),
           ),
