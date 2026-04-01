@@ -5,6 +5,7 @@ version: 1.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
+
 dependencies:
   flutter:
     sdk: flutter
@@ -22,14 +23,16 @@ dependencies:
   path_provider: ^2.1.4
   just_audio: ^0.9.40
   lottie: ^3.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+
 flutter:
   uses-material-design: true
 
-    assets:
+  assets:
     - assets/diary_themes/acuarela.jpg
     - assets/diary_themes/atardecer.jpg
     - assets/diary_themes/auroraboreal.jpg
@@ -47,7 +50,7 @@ flutter:
     - assets/sounds/olas.wav
     - assets/sounds/tormenta.wav
     - assets/sounds/pajaros.mp3
-    - assets/sounds/ronroneo.mp3  
+    - assets/sounds/ronroneo.mp3
     - assets/sounds/aireacond.mp3
     - assets/sounds/binaurales.mp3
     - assets/sounds/cueva.mp3
@@ -89,4 +92,3 @@ flutter:
     - assets/images/diary.jpg
     - assets/images/task.jpg
     - assets/images/notes.jpg
-
