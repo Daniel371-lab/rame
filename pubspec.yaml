@@ -29,7 +29,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  assets:
+    assets:
     - assets/diary_themes/acuarela.jpg
     - assets/diary_themes/atardecer.jpg
     - assets/diary_themes/auroraboreal.jpg
@@ -56,9 +56,9 @@ flutter:
     - assets/sounds/ruisenor.mp3
     - assets/sounds/te.mp3
     - assets/sounds/ventilador.mp3
-	- assets/sounds/buceo.mp3
-	- assets/sounds/marron.mp3
-	- assets/sounds/grillo.mp3
+    - assets/sounds/buceo.mp3
+    - assets/sounds/marron.mp3
+    - assets/sounds/grillo.mp3
     - assets/icons/aire.png
     - assets/icons/binaural.png
     - assets/icons/blanco.png
@@ -73,9 +73,9 @@ flutter:
     - assets/icons/te.png
     - assets/icons/tormenta.png
     - assets/icons/ventilador.png
-	- assets/icons/buceo.png
-	- assets/icons/marron.png
-	- assets/icons/grillo.png
+    - assets/icons/buceo.png
+    - assets/icons/marron.png
+    - assets/icons/grillo.png
     - assets/pets/buho.json
     - assets/pets/cuervo.json
     - assets/pets/gato.json
@@ -89,3 +89,4 @@ flutter:
     - assets/images/diary.jpg
     - assets/images/task.jpg
     - assets/images/notes.jpg
+
