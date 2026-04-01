@@ -44,6 +44,24 @@ class NotificationService {
         ?.requestNotificationsPermission();
   }
 
+  Future<void> showTestNotification() async {
+    await _plugin.show(
+      999,
+      '🔔 Notificación de prueba',
+      'Si ves esto, las notificaciones funcionan.',
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'test_channel',
+          'Prueba',
+          channelDescription: 'Canal de prueba',
+          importance: Importance.max,
+          priority: Priority.max,
+          icon: '@mipmap/ic_launcher',
+        ),
+      ),
+    );
+  }
+
   Future<void> scheduleHabitReminder({
     required int id,
     required String name,

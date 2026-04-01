@@ -8,6 +8,7 @@ import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/notifications_screen.dart';
 import '../../features/settings/screens/profile_screen.dart';
+import '../../core/services/notification_service.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -249,6 +250,14 @@ class _AppDrawerState extends State<AppDrawer> {
                     },
                   ),
                   const Divider(indent: 16, endIndent: 16),
+                  _DrawerItem(
+                    icon: Icons.notifications_active_outlined,
+                    title: 'Probar notificación',
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await NotificationService().showTestNotification();
+                    },
+                  ),
                   const _SectionLabel(title: 'COMUNIDAD'),
                   _DrawerItem(
                     icon: Icons.card_giftcard_outlined,
