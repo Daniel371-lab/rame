@@ -41,6 +41,9 @@ class _NightModeScreenState extends State<NightModeScreen>
     {'id': 'ruisenor', 'label': 'Ruiseñor', 'icon': 'assets/icons/ruisenor.png', 'asset': 'assets/sounds/ruisenor.mp3', 'premium': true},
     {'id': 'te', 'label': 'Té', 'icon': 'assets/icons/te.png', 'asset': 'assets/sounds/te.mp3', 'premium': true},
     {'id': 'tormenta', 'label': 'Tormenta', 'icon': 'assets/icons/tormenta.png', 'asset': 'assets/sounds/tormenta.wav', 'premium': true},
+	{'id': 'grillo', 'label': 'Grillo', 'icon': 'assets/icons/grillo.png', 'asset': 'assets/sounds/grillo.mp3', 'premium': true},
+	{'id': 'buceo', 'label': 'Buceo', 'icon': 'assets/icons/buceo.png', 'asset': 'assets/sounds/buceo.mp3', 'premium': true},
+	{'id': 'marron', 'label': 'Ruido Marron', 'icon': 'assets/icons/marron.png', 'asset': 'assets/sounds/marron.mp3', 'premium': true},
     {'id': 'ventilador', 'label': 'Ventilador', 'icon': 'assets/icons/ventilador.png', 'asset': 'assets/sounds/ventilador.mp3', 'premium': true},
   ];
 

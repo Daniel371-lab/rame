@@ -4,7 +4,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../home_screen.dart';
 import 'login_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../home_screen.dart';
 import 'app_lock_screen.dart';
 
 class SplashScreen extends StatefulWidget {

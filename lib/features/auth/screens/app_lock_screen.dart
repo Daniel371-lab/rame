@@ -24,6 +24,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
     final prefs = await SharedPreferences.getInstance();
     final savedPin = prefs.getString('app_pin') ?? '';
     if (_pinController.text == savedPin) {
+      setState(() => _loading = false);
       widget.onUnlocked();
     } else {
       setState(() {
