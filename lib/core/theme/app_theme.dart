@@ -43,6 +43,55 @@ class AppDarkColors {
   static const Color priorityLowBg = Color(0xFF002D1F);
 }
 
+class RameColors {
+  final bool isDark;
+  const RameColors(this.isDark);
+
+  Color get primary =>
+      isDark ? AppDarkColors.primary : AppColors.primary;
+  Color get primaryDark =>
+      isDark ? AppDarkColors.primaryDark : AppColors.primaryDark;
+  Color get primaryDeep =>
+      isDark ? AppDarkColors.primaryDeep : AppColors.primaryDeep;
+  Color get primaryLight =>
+      isDark ? AppDarkColors.primaryLight : AppColors.primaryLight;
+  Color get gold => AppColors.gold;
+  Color get goldLight => AppColors.goldLight;
+  Color get background =>
+      isDark ? AppDarkColors.background : AppColors.background;
+  Color get surface =>
+      isDark ? AppDarkColors.surface : AppColors.surface;
+  Color get border =>
+      isDark ? AppDarkColors.border : AppColors.border;
+  Color get textPrimary =>
+      isDark ? AppDarkColors.textPrimary : AppColors.textPrimary;
+  Color get textSecondary =>
+      isDark ? AppDarkColors.textSecondary : AppColors.textSecondary;
+  Color get textMuted =>
+      isDark ? AppDarkColors.textMuted : AppColors.textMuted;
+  Color get priorityHigh =>
+      isDark ? AppDarkColors.priorityHigh : AppColors.priorityHigh;
+  Color get priorityHighBg =>
+      isDark ? AppDarkColors.priorityHighBg : AppColors.priorityHighBg;
+  Color get priorityMedium =>
+      isDark ? AppDarkColors.priorityMedium : AppColors.priorityMedium;
+  Color get priorityMediumBg =>
+      isDark
+          ? AppDarkColors.priorityMediumBg
+          : AppColors.priorityMediumBg;
+  Color get priorityLow =>
+      isDark ? AppDarkColors.priorityLow : AppColors.priorityLow;
+  Color get priorityLowBg =>
+      isDark ? AppDarkColors.priorityLowBg : AppColors.priorityLowBg;
+}
+
+extension RameColorsExtension on BuildContext {
+  RameColors get colors {
+    final isDark = Theme.of(this).brightness == Brightness.dark;
+    return RameColors(isDark);
+  }
+}
+
 class AppTheme {
   static ThemeData get theme {
     return ThemeData(
