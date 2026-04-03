@@ -127,11 +127,11 @@ class _AppDrawerState extends State<AppDrawer> {
 
     if (!context.mounted) return;
 
+    String selected = current;
     showDialog(
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (context, setDialogState) {
-          String selected = current;
           return AlertDialog(
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20)),
