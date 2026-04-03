@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/providers/theme_provider.dart';
+import '../../core/services/firestore_service.dart';
+import '../../core/services/notification_service.dart';
 import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/notifications_screen.dart';
-import '../../features/settings/screens/profile_screen.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -113,10 +114,103 @@ class _AppDrawerState extends State<AppDrawer> {
     );
   }
 
+  void _showDiaryAutoDeleteDialog(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final current = prefs.getString('diary_auto_delete') ?? 'nunca';
+
+    final options = [
+      {'value': 'nunca', 'label': 'Nunca'},
+      {'value': '15', 'label': 'Cada 15 días'},
+      {'value': '30', 'label': 'Cada 30 días'},
+      {'value': '60', 'label': 'Cada 60 días'},
+    ];
+
+    if (!context.mounted) return;
+
+    showDialog(
+      context: context,
+      builder: (_) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          String selected = current;
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20)),
+            title: const Text('Borrado automático del diario'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Las entradas más antiguas que el período seleccionado se eliminarán automáticamente.',
+                  style: TextStyle(
+                      fontSize: 13, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 16),
+                ...options.map((opt) => RadioListTile<String>(
+                      value: opt['value']!,
+                      groupValue: selected,
+                      onChanged: (val) =>
+                          setDialogState(() => selected = val!),
+                      title: Text(opt['label']!),
+                      activeColor: AppColors.primary,
+                      contentPadding: EdgeInsets.zero,
+                    )),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancelar',
+                    style: TextStyle(color: AppColors.textMuted)),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final prefs =
+                      await SharedPreferences.getInstance();
+                  await prefs.setString(
+                      'diary_auto_delete', selected);
+                  if (selected != 'nunca') {
+                    await _applyAutoDelete(selected);
+                  }
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text(
+                              'Preferencia de borrado guardada ✓')),
+                    );
+                  }
+                },
+                child: const Text('Guardar',
+                    style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold)),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _applyAutoDelete(String days) async {
+    try {
+      final firestoreService = FirestoreService();
+      final entries = await firestoreService.getDiaryEntries().first;
+      final cutoff = DateTime.now()
+          .subtract(Duration(days: int.parse(days)));
+      for (final entry in entries) {
+        if (entry.createdAt.isBefore(cutoff)) {
+          await firestoreService.deleteDiaryEntry(entry.id);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error auto delete: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    final themeProvider = context.watch<ThemeProvider>();
 
     return Drawer(
       backgroundColor: AppColors.background,
@@ -143,17 +237,19 @@ class _AppDrawerState extends State<AppDrawer> {
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: user?.photoURL != null
+                    child: user?.photoURL != null &&
+                            user!.photoURL!.contains('dicebear.com')
                         ? ClipOval(
                             child: Image.network(
-                              user!.photoURL!,
+                              user.photoURL!,
                               width: 60,
                               height: 60,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Center(
                                 child: Text(
                                   user.displayName?.isNotEmpty == true
-                                      ? user.displayName![0].toUpperCase()
+                                      ? user.displayName![0]
+                                          .toUpperCase()
                                       : '?',
                                   style: const TextStyle(
                                     fontSize: 28,
@@ -202,12 +298,6 @@ class _AppDrawerState extends State<AppDrawer> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
                   const _SectionLabel(title: 'AJUSTES'),
-                  _DrawerSwitchItem(
-                    icon: Icons.dark_mode_outlined,
-                    title: 'Modo oscuro',
-                    value: themeProvider.isDarkMode,
-                    onChanged: (val) => themeProvider.toggleDarkMode(val),
-                  ),
                   _DrawerDropdownItem(
                     icon: Icons.language_outlined,
                     title: 'Idioma',
@@ -248,8 +338,22 @@ class _AppDrawerState extends State<AppDrawer> {
                       );
                     },
                   ),
+                  _DrawerItem(
+                    icon: Icons.auto_delete_outlined,
+                    title: 'Borrado automático del diario',
+                    onTap: () => _showDiaryAutoDeleteDialog(context),
+                  ),
                   const Divider(indent: 16, endIndent: 16),
                   const _SectionLabel(title: 'COMUNIDAD'),
+                  _DrawerItem(
+                    icon: Icons.notifications_active_outlined,
+                    title: 'Probar notificación',
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await NotificationService()
+                          .showTestNotification();
+                    },
+                  ),
                   _DrawerItem(
                     icon: Icons.card_giftcard_outlined,
                     title: '6 horas sin anuncios',
@@ -267,7 +371,8 @@ class _AppDrawerState extends State<AppDrawer> {
                     title: 'Donar',
                     onTap: () {
                       Navigator.pop(context);
-                      _launchUrl(context, 'https://jplabs.com/donar');
+                      _launchUrl(
+                          context, 'https://jplabs.com/donar');
                     },
                   ),
                   _DrawerItem(
@@ -327,7 +432,6 @@ class _AppDrawerState extends State<AppDrawer> {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
           ],
         ),
       ),
