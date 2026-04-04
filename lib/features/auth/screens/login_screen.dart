@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 import '../../../home_screen.dart';
 import 'register_screen.dart';
 
@@ -25,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _login() async {
+  Future<void> _login(Map<String, String> t) async {
     setState(() {
       _loading = true;
       _error = null;
@@ -45,19 +48,19 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() {
         switch (e.code) {
           case 'user-not-found':
-            _error = 'No existe una cuenta con ese correo.';
+            _error = t['error_user_not_found'];
             break;
           case 'wrong-password':
-            _error = 'Contraseña incorrecta.';
+            _error = t['error_wrong_password'];
             break;
           case 'invalid-email':
-            _error = 'El correo no es válido.';
+            _error = t['error_invalid_email'];
             break;
           case 'too-many-requests':
-            _error = 'Demasiados intentos. Intentá más tarde.';
+            _error = t['error_too_many_requests'];
             break;
           default:
-            _error = 'Error al iniciar sesión. Intentá de nuevo.';
+            _error = t['error_login'];
         }
       });
     } finally {
@@ -65,10 +68,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _resetPassword() async {
+  Future<void> _resetPassword(Map<String, String> t) async {
     if (_emailController.text.trim().isEmpty) {
-      setState(
-          () => _error = 'Ingresá tu correo para recuperar la contraseña.');
+      setState(() => _error = t['error_enter_email']);
       return;
     }
     try {
@@ -77,20 +79,18 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Te enviamos un correo para recuperar tu contraseña.'),
-          ),
+          SnackBar(content: Text(t['reset_email_sent']!)),
         );
       }
     } catch (e) {
-      setState(
-          () => _error = 'No pudimos enviar el correo. Verificá tu email.');
+      setState(() => _error = t['reset_email_error']);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -118,8 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(16),
@@ -136,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Organizador de vida',
+                  t['app_subtitle']!,
                   style: TextStyle(
                     fontSize: 13,
                     color: Colors.white.withOpacity(0.7),
@@ -162,18 +161,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 16),
-                  const Text(
-                    'Bienvenido de vuelta',
-                    style: TextStyle(
+                  Text(
+                    t['welcome_back']!,
+                    style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primaryDeep,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Iniciá sesión para continuar',
-                    style: TextStyle(
+                  Text(
+                    t['login_subtitle']!,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textMuted,
                     ),
@@ -183,27 +182,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
-                      hintText: 'Correo electrónico',
-                      hintStyle:
-                          const TextStyle(color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.email_outlined,
-                          color: AppColors.primary),
+                      hintText: t['email'],
+                      hintStyle: const TextStyle(color: AppColors.textMuted),
+                      prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: AppColors.primary, width: 2),
+                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
                       ),
                     ),
                   ),
@@ -212,18 +206,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      hintText: 'Contraseña',
-                      hintStyle:
-                          const TextStyle(color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.lock_outline,
-                          color: AppColors.primary),
+                      hintText: t['password'],
+                      hintStyle: const TextStyle(color: AppColors.textMuted),
+                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
                       suffixIcon: GestureDetector(
-                        onTap: () => setState(
-                            () => _obscurePassword = !_obscurePassword),
+                        onTap: () => setState(() => _obscurePassword = !_obscurePassword),
                         child: Icon(
-                          _obscurePassword
-                              ? Icons.visibility
-                              : Icons.visibility_off,
+                          _obscurePassword ? Icons.visibility : Icons.visibility_off,
                           color: AppColors.textMuted,
                         ),
                       ),
@@ -231,18 +220,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: AppColors.primary, width: 2),
+                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
                       ),
                     ),
                   ),
@@ -250,10 +236,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
-                      onTap: _resetPassword,
-                      child: const Text(
-                        '¿Olvidaste tu contraseña?',
-                        style: TextStyle(
+                      onTap: () => _resetPassword(t),
+                      child: Text(
+                        t['forgot_password']!,
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
@@ -273,25 +259,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: Text(
                         _error!,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.red.shade700,
-                        ),
+                        style: TextStyle(fontSize: 13, color: Colors.red.shade700),
                       ),
                     ),
                   ],
                   const SizedBox(height: 24),
                   GestureDetector(
-                    onTap: _loading ? null : _login,
+                    onTap: _loading ? null : () => _login(t),
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [
-                            AppColors.primary,
-                            AppColors.primaryDark
-                          ],
+                          colors: [AppColors.primary, AppColors.primaryDark],
                         ),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
@@ -312,9 +292,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   strokeWidth: 2.5,
                                 ),
                               )
-                            : const Text(
-                                'Iniciar sesión',
-                                style: TextStyle(
+                            : Text(
+                                t['login']!,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -327,22 +307,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
-                        '¿No tenés cuenta? ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textMuted,
-                        ),
+                      Text(
+                        t['no_account']!,
+                        style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
                       ),
                       GestureDetector(
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(
-                              builder: (_) => const RegisterScreen()),
+                          MaterialPageRoute(builder: (_) => const RegisterScreen()),
                         ),
-                        child: const Text(
-                          'Registrate',
-                          style: TextStyle(
+                        child: Text(
+                          t['register']!,
+                          style: const TextStyle(
                             fontSize: 14,
                             color: AppColors.primary,
                             fontWeight: FontWeight.bold,

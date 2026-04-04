@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 import '../../../home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -29,34 +32,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> _register() async {
+  Future<void> _register(Map<String, String> t) async {
     if (_nameController.text.trim().isEmpty) {
-      setState(() => _error = 'Ingresá tu nombre.');
+      setState(() => _error = t['error_enter_name']);
       return;
     }
     if (_passwordController.text != _confirmPasswordController.text) {
-      setState(() => _error = 'Las contraseñas no coinciden.');
+      setState(() => _error = t['error_passwords_no_match']);
       return;
     }
     if (_passwordController.text.length < 6) {
-      setState(
-          () => _error = 'La contraseña debe tener al menos 6 caracteres.');
+      setState(() => _error = t['error_password_short']);
       return;
     }
-
     setState(() {
       _loading = true;
       _error = null;
     });
-
     try {
-      final credential = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
+      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      await credential.user
-          ?.updateDisplayName(_nameController.text.trim());
+      await credential.user?.updateDisplayName(_nameController.text.trim());
       if (mounted) {
         Navigator.pushAndRemoveUntil(
           context,
@@ -68,16 +66,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() {
         switch (e.code) {
           case 'email-already-in-use':
-            _error = 'Ya existe una cuenta con ese correo.';
+            _error = t['error_email_in_use'];
             break;
           case 'invalid-email':
-            _error = 'El correo no es válido.';
+            _error = t['error_invalid_email'];
             break;
           case 'weak-password':
-            _error = 'La contraseña es muy débil.';
+            _error = t['error_weak_password'];
             break;
           default:
-            _error = 'Error al registrarse. Intentá de nuevo.';
+            _error = t['error_register'];
         }
       });
     } finally {
@@ -87,6 +85,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -120,14 +120,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       color: Colors.white.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.arrow_back,
-                        color: Colors.white, size: 20),
+                    child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Crear cuenta',
-                  style: TextStyle(
+                Text(
+                  t['create_account']!,
+                  style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -135,11 +134,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Empezá a organizar tu vida con Ramé',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.7),
-                  ),
+                  t['register_subtitle']!,
+                  style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.7)),
                 ),
               ],
             ),
@@ -155,27 +151,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
-                      hintText: 'Tu nombre',
-                      hintStyle:
-                          const TextStyle(color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.person_outline,
-                          color: AppColors.primary),
+                      hintText: t['your_name'],
+                      hintStyle: const TextStyle(color: AppColors.textMuted),
+                      prefixIcon: const Icon(Icons.person_outline, color: AppColors.primary),
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: AppColors.primary, width: 2),
+                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
                       ),
                     ),
                   ),
@@ -184,27 +175,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
-                      hintText: 'Correo electrónico',
-                      hintStyle:
-                          const TextStyle(color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.email_outlined,
-                          color: AppColors.primary),
+                      hintText: t['email'],
+                      hintStyle: const TextStyle(color: AppColors.textMuted),
+                      prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: AppColors.primary, width: 2),
+                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
                       ),
                     ),
                   ),
@@ -213,18 +199,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      hintText: 'Contraseña',
-                      hintStyle:
-                          const TextStyle(color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.lock_outline,
-                          color: AppColors.primary),
+                      hintText: t['password'],
+                      hintStyle: const TextStyle(color: AppColors.textMuted),
+                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
                       suffixIcon: GestureDetector(
-                        onTap: () => setState(
-                            () => _obscurePassword = !_obscurePassword),
+                        onTap: () => setState(() => _obscurePassword = !_obscurePassword),
                         child: Icon(
-                          _obscurePassword
-                              ? Icons.visibility
-                              : Icons.visibility_off,
+                          _obscurePassword ? Icons.visibility : Icons.visibility_off,
                           color: AppColors.textMuted,
                         ),
                       ),
@@ -232,18 +213,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: AppColors.primary, width: 2),
+                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
                       ),
                     ),
                   ),
@@ -252,18 +230,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _confirmPasswordController,
                     obscureText: _obscureConfirm,
                     decoration: InputDecoration(
-                      hintText: 'Confirmar contraseña',
-                      hintStyle:
-                          const TextStyle(color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.lock_outline,
-                          color: AppColors.primary),
+                      hintText: t['confirm_password'],
+                      hintStyle: const TextStyle(color: AppColors.textMuted),
+                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
                       suffixIcon: GestureDetector(
-                        onTap: () => setState(
-                            () => _obscureConfirm = !_obscureConfirm),
+                        onTap: () => setState(() => _obscureConfirm = !_obscureConfirm),
                         child: Icon(
-                          _obscureConfirm
-                              ? Icons.visibility
-                              : Icons.visibility_off,
+                          _obscureConfirm ? Icons.visibility : Icons.visibility_off,
                           color: AppColors.textMuted,
                         ),
                       ),
@@ -271,18 +244,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            const BorderSide(color: AppColors.border),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: AppColors.primary, width: 2),
+                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
                       ),
                     ),
                   ),
@@ -298,25 +268,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       child: Text(
                         _error!,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.red.shade700,
-                        ),
+                        style: TextStyle(fontSize: 13, color: Colors.red.shade700),
                       ),
                     ),
                   ],
                   const SizedBox(height: 24),
                   GestureDetector(
-                    onTap: _loading ? null : _register,
+                    onTap: _loading ? null : () => _register(t),
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [
-                            AppColors.primary,
-                            AppColors.primaryDark
-                          ],
+                          colors: [AppColors.primary, AppColors.primaryDark],
                         ),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
@@ -337,9 +301,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   strokeWidth: 2.5,
                                 ),
                               )
-                            : const Text(
-                                'Crear cuenta',
-                                style: TextStyle(
+                            : Text(
+                                t['create_account']!,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,

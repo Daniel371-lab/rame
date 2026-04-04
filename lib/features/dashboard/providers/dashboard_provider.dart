@@ -17,8 +17,8 @@ class DashboardProvider extends ChangeNotifier {
     return pending.take(5).toList();
   }
 
-  void init() {
-    _pickRandomQuote();
+  void init(String langCode) {
+    _pickRandomQuote(langCode);
     _listenToTasks();
   }
 
@@ -29,13 +29,14 @@ class DashboardProvider extends ChangeNotifier {
     });
   }
 
-  void _pickRandomQuote() {
+  void _pickRandomQuote(String langCode) {
     final rand = Random();
-    _quote = AppQuotes.motivational[rand.nextInt(AppQuotes.motivational.length)];
+    final quotes = AppQuotes.motivational[langCode] ?? AppQuotes.motivational['es']!;
+    _quote = quotes[rand.nextInt(quotes.length)];
     notifyListeners();
   }
 
-  void refreshQuote() {
-    _pickRandomQuote();
+  void refreshQuote(String langCode) {
+    _pickRandomQuote(langCode);
   }
 }

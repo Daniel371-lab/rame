@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/diary_entry.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 class DiaryCard extends StatelessWidget {
   final DiaryEntry entry;
@@ -16,16 +19,15 @@ class DiaryCard extends StatelessWidget {
     required this.onDelete,
   });
 
-  String _formatDate(DateTime date) {
-    final months = [
-      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
-    ];
+  String _formatDate(DateTime date, Map<String, String> t) {
+    final months = t['months']!.split(',');
     return '${date.day} ${months[date.month - 1]} ${date.year} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+
     return GestureDetector(
       onTap: onTap,
       onLongPress: () {
@@ -40,7 +42,8 @@ class DiaryCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 40, height: 4,
+                  width: 40,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: AppColors.border,
                     borderRadius: BorderRadius.circular(2),
@@ -54,11 +57,9 @@ class DiaryCard extends StatelessWidget {
                       color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.edit_outlined,
-                        color: AppColors.primary),
+                    child: const Icon(Icons.edit_outlined, color: AppColors.primary),
                   ),
-                  title: const Text('Editar',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text(t['edit']!, style: const TextStyle(fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(context);
                     onEdit();
@@ -71,13 +72,12 @@ class DiaryCard extends StatelessWidget {
                       color: Colors.red.shade50,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(Icons.delete_outline,
-                        color: Colors.red.shade400),
+                    child: Icon(Icons.delete_outline, color: Colors.red.shade400),
                   ),
-                  title: Text('Eliminar',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Colors.red.shade400)),
+                  title: Text(
+                    t['delete']!,
+                    style: TextStyle(fontWeight: FontWeight.w600, color: Colors.red.shade400),
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     onDelete();
@@ -114,8 +114,7 @@ class DiaryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Center(
-                child: Text(entry.emoji,
-                    style: const TextStyle(fontSize: 24)),
+                child: Text(entry.emoji, style: const TextStyle(fontSize: 24)),
               ),
             ),
             const SizedBox(width: 14),
@@ -146,11 +145,8 @@ class DiaryCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _formatDate(entry.createdAt),
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.textMuted,
-                    ),
+                    _formatDate(entry.createdAt, t),
+                    style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
                   ),
                 ],
               ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 class WelcomeCard extends StatelessWidget {
   final String userName;
@@ -12,25 +15,25 @@ class WelcomeCard extends StatelessWidget {
     required this.quote,
   });
 
-  String _getGreeting() {
+  String _getGreeting(Map<String, String> t) {
     final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 16) return 'Buenos días';
-    if (hour >= 16 && hour < 19) return 'Buenas tardes';
-    return 'Buenas noches';
+    if (hour >= 5 && hour < 16) return t['greeting_morning']!;
+    if (hour >= 16 && hour < 19) return t['greeting_afternoon']!;
+    return t['greeting_night']!;
   }
 
-  String _getDayMessage() {
+  String _getDayMessage(Map<String, String> t) {
     final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 16) return 'Que tengas un día increíble.';
-    if (hour >= 16 && hour < 19) return 'Que tengas una tarde productiva.';
-    return 'Que descanses bien esta noche.';
+    if (hour >= 5 && hour < 16) return t['day_message_morning']!;
+    if (hour >= 16 && hour < 19) return t['day_message_afternoon']!;
+    return t['day_message_night']!;
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
     final user = FirebaseAuth.instance.currentUser;
-    final hasAvatar = user?.photoURL != null &&
-        user!.photoURL!.contains('dicebear.com');
+    final hasAvatar = user?.photoURL != null && user!.photoURL!.contains('dicebear.com');
 
     return Container(
       decoration: BoxDecoration(
@@ -68,7 +71,7 @@ class WelcomeCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '✦  ${_getGreeting().toUpperCase()}',
+                            '✦  ${_getGreeting(t).toUpperCase()}',
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -78,7 +81,7 @@ class WelcomeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '¡Hola, $userName!',
+                            '${t['hello']!}, $userName!',
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -87,7 +90,7 @@ class WelcomeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _getDayMessage(),
+                            _getDayMessage(t),
                             style: const TextStyle(
                               fontSize: 13,
                               color: AppColors.primaryDark,
@@ -103,14 +106,10 @@ class WelcomeCard extends StatelessWidget {
                             height: 64,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.primary,
-                                width: 2,
-                              ),
+                              border: Border.all(color: AppColors.primary, width: 2),
                               boxShadow: [
                                 BoxShadow(
-                                  color:
-                                      AppColors.primary.withOpacity(0.2),
+                                  color: AppColors.primary.withOpacity(0.2),
                                   blurRadius: 8,
                                 ),
                               ],
@@ -119,8 +118,7 @@ class WelcomeCard extends StatelessWidget {
                               child: Image.network(
                                 user!.photoURL!,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                    _buildInitialAvatar(userName),
+                                errorBuilder: (_, __, ___) => _buildInitialAvatar(userName),
                               ),
                             ),
                           )
@@ -130,16 +128,11 @@ class WelcomeCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: AppColors.primary,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.primaryDark,
-                                width: 2,
-                              ),
+                              border: Border.all(color: AppColors.primaryDark, width: 2),
                             ),
                             child: Center(
                               child: Text(
-                                userName.isNotEmpty
-                                    ? userName[0].toUpperCase()
-                                    : '?',
+                                userName.isNotEmpty ? userName[0].toUpperCase() : '?',
                                 style: const TextStyle(
                                   fontSize: 26,
                                   fontWeight: FontWeight.bold,
@@ -157,14 +150,13 @@ class WelcomeCard extends StatelessWidget {
                       left: BorderSide(color: AppColors.gold, width: 3),
                     ),
                   ),
-                  padding:
-                      const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        '✦  Frase del día',
-                        style: TextStyle(
+                      Text(
+                        t['quote_of_day']!,
+                        style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: AppColors.gold,

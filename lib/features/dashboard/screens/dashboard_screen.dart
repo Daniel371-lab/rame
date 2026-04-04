@@ -13,6 +13,8 @@ import '../../tasks/models/reminder_model.dart';
 import '../widgets/welcome_card.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/firestore_service.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 class DashboardScreen extends StatefulWidget {
   final VoidCallback? onGoToDiary;
@@ -39,7 +41,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<DashboardProvider>().init();
+      final langCode = context.read<LanguageProvider>().locale.languageCode;
+      context.read<DashboardProvider>().init(langCode);
     });
   }
 
@@ -69,28 +72,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  void _deleteHabit(BuildContext context, String habitId) {
+  void _deleteHabit(BuildContext context, String habitId, Map<String, String> t) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20)),
-        title: const Text('Eliminar hábito'),
-        content: const Text(
-            '¿Estás seguro que querés eliminar este hábito?'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(t['delete_habit_title']!),
+        content: Text(t['delete_habit_body']!),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar',
-                style: TextStyle(color: AppColors.textMuted)),
+            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
           ),
           TextButton(
             onPressed: () {
               context.read<HabitProvider>().deleteHabit(habitId);
               Navigator.pop(context);
             },
-            child: Text('Eliminar',
-                style: TextStyle(color: Colors.red.shade400)),
+            child: Text(t['delete']!, style: TextStyle(color: Colors.red.shade400)),
           ),
         ],
       ),
@@ -99,6 +98,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+
     return Consumer2<DashboardProvider, HabitProvider>(
       builder: (context, dashboard, habits, _) {
         return StreamBuilder<List<ReminderModel>>(
@@ -118,7 +119,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   if (upcomingReminders.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    _buildUpcomingReminder(upcomingReminders),
+                    _buildUpcomingReminder(upcomingReminders, t),
                   ],
                   const SizedBox(height: 24),
                   SizedBox(
@@ -127,20 +128,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       controller: _carouselController,
                       children: [
                         _CarouselCard(
-                          title: 'DIARIO',
-                          subtitle: 'Escribí cómo te sentís',
+                          title: t['diary']!,
+                          subtitle: t['diary_subtitle']!,
                           image: 'assets/images/diary.jpg',
                           onTap: () => widget.onGoToDiary?.call(),
                         ),
                         _CarouselCard(
-                          title: 'TAREAS',
-                          subtitle: 'Organizá tu día',
+                          title: t['tasks']!,
+                          subtitle: t['tasks_subtitle']!,
                           image: 'assets/images/task.jpg',
                           onTap: () => widget.onGoToTasks?.call(),
                         ),
                         _CarouselCard(
-                          title: 'METAS',
-                          subtitle: 'Avanzá hacia tus sueños',
+                          title: t['goals']!,
+                          subtitle: t['goals_subtitle']!,
                           image: 'assets/images/notes.jpg',
                           onTap: () => widget.onGoToGoals?.call(),
                         ),
@@ -154,9 +155,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Mis hábitos de hoy',
-                            style: TextStyle(
+                          Text(
+                            t['my_habits_today']!,
+                            style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: AppColors.textPrimary,
@@ -164,11 +165,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                           if (habits.todayTotal > 0)
                             Text(
-                              '${habits.todayCompleted} de ${habits.todayTotal} completados',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textMuted,
-                              ),
+                              '${habits.todayCompleted} de ${habits.todayTotal} ${t['completed_of']!}',
+                              style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
                             ),
                         ],
                       ),
@@ -181,45 +179,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.add,
-                              color: Colors.white, size: 20),
+                          child: const Icon(Icons.add, color: Colors.white, size: 20),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   habits.todayHabits.isEmpty
-                      ? _buildEmptyHabits(context)
+                      ? _buildEmptyHabits(context, t)
                       : Column(
                           children: [
                             ListView.separated(
                               shrinkWrap: true,
-                              physics:
-                                  const NeverScrollableScrollPhysics(),
-                              itemCount:
-                                  habits.todayHabits.length > 3
-                                      ? 3
-                                      : habits.todayHabits.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 8),
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: habits.todayHabits.length > 3 ? 3 : habits.todayHabits.length,
+                              separatorBuilder: (_, __) => const SizedBox(height: 8),
                               itemBuilder: (context, index) {
                                 final sorted = habits.todayHabits
-                                  ..sort((a, b) =>
-                                      b.streak.compareTo(a.streak));
+                                  ..sort((a, b) => b.streak.compareTo(a.streak));
                                 final habit = sorted[index];
                                 return HabitTile(
                                   habit: habit,
                                   onTap: () => Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (_) => HabitDetailScreen(
-                                          habit: habit),
-                                    ),
+                                    MaterialPageRoute(builder: (_) => HabitDetailScreen(habit: habit)),
                                   ),
-                                  onEdit: () =>
-                                      _openEditHabit(context, habit),
-                                  onDelete: () =>
-                                      _deleteHabit(context, habit.id),
+                                  onEdit: () => _openEditHabit(context, habit),
+                                  onDelete: () => _deleteHabit(context, habit.id, t),
                                 );
                               },
                             ),
@@ -227,24 +213,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             GestureDetector(
                               onTap: () => Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                    builder: (_) =>
-                                        const HabitsScreen()),
+                                MaterialPageRoute(builder: (_) => const HabitsScreen()),
                               ),
                               child: Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: AppColors.primaryLight,
-                                  borderRadius:
-                                      BorderRadius.circular(14),
-                                  border: Border.all(
-                                      color: AppColors.border),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: AppColors.border),
                                 ),
                                 child: Text(
                                   habits.todayHabits.length > 3
-                                      ? 'Ver todos (${habits.todayHabits.length}) →'
-                                      : 'Ver mis hábitos →',
+                                      ? '${t['see_all_habits_count']!} (${habits.todayHabits.length}) →'
+                                      : t['see_all_habits']!,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontSize: 13,
@@ -255,9 +237,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Mantené presionado para editar o eliminar',
-                              style: TextStyle(
+                            Text(
+                              t['hold_to_edit']!,
+                              style: const TextStyle(
                                 fontSize: 11,
                                 color: AppColors.textMuted,
                                 fontStyle: FontStyle.italic,
@@ -269,9 +251,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Tareas prioritarias',
-                        style: TextStyle(
+                      Text(
+                        t['priority_tasks']!,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
@@ -280,15 +262,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       GestureDetector(
                         onTap: () => widget.onGoToTasks?.call(),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                           decoration: BoxDecoration(
                             color: AppColors.primaryLight,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
-                            'Ver todas →',
-                            style: TextStyle(
+                          child: Text(
+                            t['see_all']!,
+                            style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,
@@ -300,14 +281,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 12),
                   dashboard.topTasks.isEmpty
-                      ? _buildEmptyTasks()
+                      ? _buildEmptyTasks(t)
                       : ListView.separated(
                           shrinkWrap: true,
-                          physics:
-                              const NeverScrollableScrollPhysics(),
+                          physics: const NeverScrollableScrollPhysics(),
                           itemCount: dashboard.topTasks.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
+                          separatorBuilder: (_, __) => const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             final task = dashboard.topTasks[index];
                             return _DashboardTaskCard(task: task);
@@ -322,7 +301,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildUpcomingReminder(List<ReminderModel> reminders) {
+  Widget _buildUpcomingReminder(List<ReminderModel> reminders, Map<String, String> t) {
     final first = reminders.first;
     final extra = reminders.length - 1;
     return Container(
@@ -341,9 +320,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Próximo recordatorio',
-                  style: TextStyle(
+                Text(
+                  t['upcoming_reminder']!,
+                  style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.gold,
                     fontWeight: FontWeight.bold,
@@ -372,14 +351,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           if (extra > 0)
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: AppColors.gold.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                '+$extra más',
+                '+$extra ${t['more']!}',
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
@@ -392,13 +370,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildEmptyHabits(BuildContext context) {
+  Widget _buildEmptyHabits(BuildContext context, Map<String, String> t) {
     return GestureDetector(
       onTap: () => _openNewHabit(context),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-            horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -413,44 +390,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.add_rounded,
-                  color: AppColors.primary, size: 22),
+              child: const Icon(Icons.add_rounded, color: AppColors.primary, size: 22),
             ),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sin hábitos para hoy',
-                    style: TextStyle(
+                    t['no_habits_today']!,
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
-                    'Tocá para crear tu primer hábito',
-                    style: TextStyle(
-                        fontSize: 12, color: AppColors.textMuted),
+                    t['tap_to_create_habit']!,
+                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded,
-                size: 14, color: AppColors.textMuted),
+            const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textMuted),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildEmptyTasks() {
+  Widget _buildEmptyTasks(Map<String, String> t) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-          horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -465,27 +438,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
               color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.check_circle_outline_rounded,
-                color: AppColors.primary, size: 22),
+            child: const Icon(Icons.check_circle_outline_rounded, color: AppColors.primary, size: 22),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '¡Todo al día!',
-                  style: TextStyle(
+                  t['all_up_to_date']!,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  'No tenés tareas pendientes.',
-                  style: TextStyle(
-                      fontSize: 12, color: AppColors.textMuted),
+                  t['no_pending_tasks']!,
+                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -494,8 +465,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
-  
 }
+
 class _CarouselCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -530,10 +501,7 @@ class _CarouselCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                image,
-                fit: BoxFit.cover,
-              ),
+              Image.asset(image, fit: BoxFit.cover),
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -565,11 +533,7 @@ class _CarouselCard extends StatelessWidget {
                         color: Colors.white,
                         letterSpacing: 4,
                         shadows: [
-                          Shadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
+                          Shadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2)),
                         ],
                       ),
                     ),
@@ -623,8 +587,7 @@ class _DashboardTaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -642,10 +605,7 @@ class _DashboardTaskCard extends StatelessWidget {
           Container(
             width: 10,
             height: 10,
-            decoration: BoxDecoration(
-              color: _priorityColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: _priorityColor, shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -662,8 +622,7 @@ class _DashboardTaskCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: _priorityBgColor,
               borderRadius: BorderRadius.circular(20),
