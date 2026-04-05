@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -14,13 +19,7 @@ class AboutScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Acerca de',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: Text(t['about']!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       body: Padding(
         padding: const EdgeInsets.all(24),
@@ -43,49 +42,28 @@ class AboutScreen extends StatelessWidget {
                 children: [
                   const Text(
                     'RAMÉ',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.gold,
-                      letterSpacing: 10,
-                    ),
+                    style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: AppColors.gold, letterSpacing: 10),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Organizador de vida',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 2,
-                    ),
+                  Text(
+                    t['app_subtitle']!,
+                    style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, letterSpacing: 2),
                   ),
                   const SizedBox(height: 24),
-                  Container(
-                    height: 1,
-                    color: AppColors.border,
-                  ),
+                  Container(height: 1, color: AppColors.border),
                   const SizedBox(height: 24),
-                  _InfoRow(label: 'Versión', value: '1.0.0'),
+                  _InfoRow(label: t['version']!, value: '1.0.0'),
                   const SizedBox(height: 12),
-                  _InfoRow(label: 'Desarrollado por', value: 'JPLABS'),
+                  _InfoRow(label: t['developed_by']!, value: 'JPLABS'),
                   const SizedBox(height: 12),
-                  _InfoRow(
-                    label: 'Contacto',
-                    value: 'jplabscreator@gmail.com',
-                  ),
+                  _InfoRow(label: t['contact']!, value: 'jplabscreator@gmail.com'),
                 ],
               ),
             ),
             const Spacer(),
             const Text('🦋', style: TextStyle(fontSize: 40)),
             const SizedBox(height: 12),
-            const Text(
-              'Hecho con ❤️ para organizar tu vida',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textMuted,
-              ),
-            ),
+            Text(t['made_with_love']!, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 24),
           ],
         ),
@@ -105,21 +83,8 @@ class _InfoRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.textMuted,
-          ),
-        ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: AppColors.primaryDeep,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryDeep)),
       ],
     );
   }
