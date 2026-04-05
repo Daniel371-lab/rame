@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/habit_model.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 class NewHabitScreen extends StatefulWidget {
   final HabitModel? habit;
@@ -24,8 +27,6 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
     '🐾', '🙏', '💬', '🚴',
   ];
 
-  final List<String> _dayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
   @override
   void initState() {
     super.initState();
@@ -47,17 +48,11 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
   Future<void> _pickTime() async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(
-        hour: _reminderHour ?? 8,
-        minute: _reminderMinute ?? 0,
-      ),
+      initialTime: TimeOfDay(hour: _reminderHour ?? 8, minute: _reminderMinute ?? 0),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-            ),
+            colorScheme: const ColorScheme.light(primary: AppColors.primary, onPrimary: Colors.white),
           ),
           child: child!,
         );
@@ -78,23 +73,23 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
     });
   }
 
-  String get _reminderLabel {
-    if (_reminderHour == null || _reminderMinute == null) return 'Elegí una hora';
+  String _reminderLabel(Map<String, String> t) {
+    if (_reminderHour == null || _reminderMinute == null) return t['pick_time']!;
     final h = _reminderHour.toString().padLeft(2, '0');
     final m = _reminderMinute.toString().padLeft(2, '0');
     return '$h:$m';
   }
 
-  void _save() {
+  void _save(Map<String, String> t) {
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Poné un nombre al hábito')),
+        SnackBar(content: Text(t['habit_enter_name']!)),
       );
       return;
     }
     if (_selectedDays.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Elegí al menos un día')),
+        SnackBar(content: Text(t['habit_pick_day']!)),
       );
       return;
     }
@@ -115,8 +110,10 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
     final isEditing = widget.habit != null;
     final hasReminder = _reminderHour != null && _reminderMinute != null;
+    final dayLabels = t['week_days_short']!.split(',');
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -127,22 +124,15 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          isEditing ? 'Editar hábito' : 'Nuevo hábito',
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          isEditing ? t['edit_habit']! : t['new_habit']!,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         actions: [
           TextButton(
-            onPressed: _save,
-            child: const Text(
-              'Guardar',
-              style: TextStyle(
-                color: AppColors.gold,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+            onPressed: () => _save(t),
+            child: Text(
+              t['save']!,
+              style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
         ],
@@ -152,46 +142,22 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Nombre del hábito',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
+            Text(t['habit_name']!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 8),
             TextField(
               controller: _nameController,
               decoration: InputDecoration(
-                hintText: 'Ej: Tomar agua, Meditar, Leer...',
+                hintText: t['habit_name_hint']!,
                 hintStyle: const TextStyle(color: AppColors.textMuted),
                 filled: true,
                 fillColor: AppColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide:
-                      const BorderSide(color: AppColors.primary, width: 2),
-                ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Ícono',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
+            Text(t['icon']!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 12),
             GridView.builder(
               shrinkWrap: true,
@@ -211,34 +177,17 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primary
-                          : AppColors.primaryLight,
+                      color: isSelected ? AppColors.primary : AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.border,
-                        width: 2,
-                      ),
+                      border: Border.all(color: isSelected ? AppColors.primary : AppColors.border, width: 2),
                     ),
-                    child: Center(
-                      child: Text(emoji,
-                          style: const TextStyle(fontSize: 24)),
-                    ),
+                    child: Center(child: Text(emoji, style: const TextStyle(fontSize: 24))),
                   ),
                 );
               },
             ),
             const SizedBox(height: 24),
-            const Text(
-              '¿Qué días?',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
+            Text(t['which_days']!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -260,27 +209,14 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primary
-                          : AppColors.primaryLight,
+                      color: isSelected ? AppColors.primary : AppColors.primaryLight,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.border,
-                        width: 2,
-                      ),
+                      border: Border.all(color: isSelected ? AppColors.primary : AppColors.border, width: 2),
                     ),
                     child: Center(
                       child: Text(
-                        _dayLabels[index],
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: isSelected
-                              ? Colors.white
-                              : AppColors.textMuted,
-                        ),
+                        dayLabels[index],
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: isSelected ? Colors.white : AppColors.textMuted),
                       ),
                     ),
                   ),
@@ -291,59 +227,34 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
             Row(
               children: [
                 GestureDetector(
-                  onTap: () =>
-                      setState(() => _selectedDays = [1, 2, 3, 4, 5, 6, 7]),
+                  onTap: () => setState(() => _selectedDays = [1, 2, 3, 4, 5, 6, 7]),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Text(
-                      'Todos los días',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: Text(t['every_day']!, style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const SizedBox(width: 10),
                 GestureDetector(
-                  onTap: () =>
-                      setState(() => _selectedDays = [1, 2, 3, 4, 5]),
+                  onTap: () => setState(() => _selectedDays = [1, 2, 3, 4, 5]),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Text(
-                      'Lunes a viernes',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: Text(t['weekdays']!, style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Recordatorio (opcional)',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
+            Text(t['reminder_optional']!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: _pickTime,
@@ -351,55 +262,36 @@ class _NewHabitScreenState extends State<NewHabitScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: hasReminder
-                      ? AppColors.primary.withOpacity(0.08)
-                      : AppColors.surface,
+                  color: hasReminder ? AppColors.primary.withOpacity(0.08) : AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: hasReminder ? AppColors.primary : AppColors.border,
-                  ),
+                  border: Border.all(color: hasReminder ? AppColors.primary : AppColors.border),
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.alarm_outlined,
-                      color: hasReminder
-                          ? AppColors.primary
-                          : AppColors.textMuted,
-                      size: 20,
-                    ),
+                    Icon(Icons.alarm_outlined, color: hasReminder ? AppColors.primary : AppColors.textMuted, size: 20),
                     const SizedBox(width: 10),
                     Text(
-                      _reminderLabel,
+                      _reminderLabel(t),
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: hasReminder
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: hasReminder
-                            ? AppColors.primary
-                            : AppColors.textMuted,
+                        fontWeight: hasReminder ? FontWeight.bold : FontWeight.normal,
+                        color: hasReminder ? AppColors.primary : AppColors.textMuted,
                       ),
                     ),
                     const Spacer(),
                     if (hasReminder)
                       GestureDetector(
                         onTap: _clearTime,
-                        child: const Icon(Icons.close,
-                            color: AppColors.textMuted, size: 18),
+                        child: const Icon(Icons.close, color: AppColors.textMuted, size: 18),
                       ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Las notificaciones se activarán cuando conectemos Firebase.',
-              style: TextStyle(
-                fontSize: 11,
-                color: AppColors.textMuted,
-                fontStyle: FontStyle.italic,
-              ),
+            Text(
+              t['notifications_note']!,
+              style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontStyle: FontStyle.italic),
             ),
           ],
         ),

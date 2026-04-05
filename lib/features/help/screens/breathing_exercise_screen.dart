@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 enum BreathingExercise { square, circle, simple }
 
@@ -10,8 +13,7 @@ class BreathingExerciseScreen extends StatefulWidget {
   const BreathingExerciseScreen({super.key, required this.exercise});
 
   @override
-  State<BreathingExerciseScreen> createState() =>
-      _BreathingExerciseScreenState();
+  State<BreathingExerciseScreen> createState() => _BreathingExerciseScreenState();
 }
 
 class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
@@ -24,42 +26,43 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
   bool _finished = false;
   int _cycles = 0;
 
-  List<Map<String, dynamic>> get _steps {
+  List<Map<String, dynamic>> _buildSteps(Map<String, String> t) {
     switch (widget.exercise) {
       case BreathingExercise.square:
         return [
-          {'label': 'Inhalá', 'seconds': 4, 'color': AppColors.primary},
-          {'label': 'Retené', 'seconds': 4, 'color': AppColors.gold},
-          {'label': 'Exhalá', 'seconds': 4, 'color': AppColors.primaryDark},
-          {'label': 'Retené', 'seconds': 4, 'color': AppColors.gold},
+          {'label': t['breathe_in']!, 'seconds': 4, 'color': AppColors.primary},
+          {'label': t['hold']!, 'seconds': 4, 'color': AppColors.gold},
+          {'label': t['breathe_out']!, 'seconds': 4, 'color': AppColors.primaryDark},
+          {'label': t['hold']!, 'seconds': 4, 'color': AppColors.gold},
         ];
       case BreathingExercise.circle:
         return [
-          {'label': 'Inhalá', 'seconds': 4, 'color': AppColors.primary},
-          {'label': 'Retené', 'seconds': 7, 'color': AppColors.gold},
-          {'label': 'Exhalá', 'seconds': 8, 'color': AppColors.primaryDark},
+          {'label': t['breathe_in']!, 'seconds': 4, 'color': AppColors.primary},
+          {'label': t['hold']!, 'seconds': 7, 'color': AppColors.gold},
+          {'label': t['breathe_out']!, 'seconds': 8, 'color': AppColors.primaryDark},
         ];
       case BreathingExercise.simple:
         return [
-          {'label': 'Inhalá', 'seconds': 5, 'color': AppColors.primary},
-          {'label': 'Exhalá', 'seconds': 5, 'color': AppColors.primaryDark},
+          {'label': t['breathe_in']!, 'seconds': 5, 'color': AppColors.primary},
+          {'label': t['breathe_out']!, 'seconds': 5, 'color': AppColors.primaryDark},
         ];
     }
   }
 
-  String get _title {
+  String _getTitle(Map<String, String> t) {
     switch (widget.exercise) {
-      case BreathingExercise.square: return 'Respiración cuadrada';
-      case BreathingExercise.circle: return 'Respiración 4-7-8';
-      case BreathingExercise.simple: return 'Respiración simple';
+      case BreathingExercise.square: return t['breathing_square']!;
+      case BreathingExercise.circle: return t['breathing_478']!;
+      case BreathingExercise.simple: return t['breathing_simple']!;
     }
   }
+
+  List<Map<String, dynamic>> _steps = [];
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this);
-    _secondsLeft = _steps[0]['seconds'];
   }
 
   @override
@@ -69,7 +72,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
     super.dispose();
   }
 
-  void _start() {
+  void _start(Map<String, String> t) {
+    _steps = _buildSteps(t);
     setState(() {
       _isRunning = true;
       _finished = false;
@@ -121,41 +125,29 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
       _isRunning = false;
       _finished = false;
       _currentStep = 0;
-      _secondsLeft = _steps[0]['seconds'];
+      if (_steps.isNotEmpty) _secondsLeft = _steps[0]['seconds'];
     });
   }
 
-  Widget _buildVisual() {
+  Widget _buildVisual(Map<String, String> t) {
+    if (_steps.isEmpty) return const SizedBox();
     switch (widget.exercise) {
       case BreathingExercise.square:
-        return _SquareBreathing(
-          controller: _controller,
-          currentStep: _currentStep,
-          steps: _steps,
-        );
+        return _SquareBreathing(controller: _controller, currentStep: _currentStep, steps: _steps, t: t);
       case BreathingExercise.circle:
-        return _BarBreathing(
-          controller: _controller,
-          currentStep: _currentStep,
-          steps: _steps,
-        );
+        return _BarBreathing(controller: _controller, currentStep: _currentStep, steps: _steps, t: t);
       case BreathingExercise.simple:
-        return _LungsBreathing(
-          controller: _controller,
-          currentStep: _currentStep,
-          steps: _steps,
-        );
+        return _LungsBreathing(controller: _controller, currentStep: _currentStep, steps: _steps);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentColor = _isRunning
-        ? _steps[_currentStep]['color'] as Color
-        : AppColors.primary;
-    final currentLabel = _isRunning
-        ? _steps[_currentStep]['label'] as String
-        : 'Listo para empezar';
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+    if (_steps.isEmpty) _steps = _buildSteps(t);
+
+    final currentColor = _isRunning ? _steps[_currentStep]['color'] as Color : AppColors.primary;
+    final currentLabel = _isRunning ? _steps[_currentStep]['label'] as String : t['ready_to_start']!;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -169,12 +161,8 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
           },
         ),
         title: Text(
-          _title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          _getTitle(t),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
       body: Padding(
@@ -184,14 +172,11 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
             const SizedBox(height: 8),
             if (_isRunning)
               Text(
-                'Ciclo ${_cycles + 1} de 3',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textMuted,
-                ),
+                '${t['cycle']!} ${_cycles + 1} ${t['of']!} 3',
+                style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
               ),
             const SizedBox(height: 24),
-            Expanded(child: _buildVisual()),
+            Expanded(child: _buildVisual(t)),
             const SizedBox(height: 24),
             if (_isRunning) ...[
               AnimatedSwitcher(
@@ -199,152 +184,73 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
                 child: Text(
                   currentLabel,
                   key: ValueKey(currentLabel),
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: currentColor,
-                  ),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: currentColor),
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                '$_secondsLeft',
-                style: TextStyle(
-                  fontSize: 48,
-                  fontWeight: FontWeight.bold,
-                  color: currentColor,
-                ),
-              ),
+              Text('$_secondsLeft', style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: currentColor)),
               const SizedBox(height: 24),
               GestureDetector(
                 onTap: _stop,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 40, vertical: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   decoration: BoxDecoration(
                     color: Colors.red.shade50,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.red.shade200),
                   ),
-                  child: Text(
-                    'Detener',
-                    style: TextStyle(
-                      color: Colors.red.shade400,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
+                  child: Text(t['stop']!, style: TextStyle(color: Colors.red.shade400, fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ),
             ] else if (_finished) ...[
-              const Text(
-                '¡Bien hecho! 🌟',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryDeep,
-                ),
-              ),
+              Text(t['well_done']!, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primaryDeep)),
               const SizedBox(height: 8),
-              const Text(
-                '¿Cómo te sentís ahora?',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
-              ),
+              Text(t['how_do_you_feel_now']!, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   GestureDetector(
-                    onTap: _start,
+                    onTap: () => _start(t),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 28, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                       decoration: BoxDecoration(
                         color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: const Text(
-                        'Repetir',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
+                      child: Text(t['repeat']!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 15)),
                     ),
                   ),
                   const SizedBox(width: 16),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 28, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primaryDark],
-                        ),
+                        gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: const Text(
-                        'Ya estoy bien',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
+                      child: Text(t['feeling_better']!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                     ),
                   ),
                 ],
               ),
             ] else ...[
-              const Text(
-                'Respirá profundo',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryDeep,
-                ),
-              ),
+              Text(t['breathe_deep']!, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primaryDeep)),
               const SizedBox(height: 8),
-              const Text(
-                'El ejercicio dura 3 ciclos completos',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
+              Text(t['exercise_duration']!, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               const SizedBox(height: 24),
               GestureDetector(
-                onTap: _start,
+                onTap: () => _start(t),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 48, vertical: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primaryDark],
-                    ),
+                    gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 4))],
                   ),
-                  child: const Text(
-                    'Comenzar',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
+                  child: Text(t['start']!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ),
             ],
@@ -360,12 +266,9 @@ class _SquareBreathing extends StatelessWidget {
   final AnimationController controller;
   final int currentStep;
   final List<Map<String, dynamic>> steps;
+  final Map<String, String> t;
 
-  const _SquareBreathing({
-    required this.controller,
-    required this.currentStep,
-    required this.steps,
-  });
+  const _SquareBreathing({required this.controller, required this.currentStep, required this.steps, required this.t});
 
   @override
   Widget build(BuildContext context) {
@@ -377,6 +280,7 @@ class _SquareBreathing extends StatelessWidget {
             progress: controller.value,
             currentStep: currentStep,
             activeColor: steps[currentStep]['color'] as Color,
+            labels: [t['breathe_in']!, t['hold']!, t['breathe_out']!, t['hold']!],
           ),
           child: const SizedBox(width: 280, height: 280),
         );
@@ -389,12 +293,9 @@ class _SquarePainter extends CustomPainter {
   final double progress;
   final int currentStep;
   final Color activeColor;
+  final List<String> labels;
 
-  _SquarePainter({
-    required this.progress,
-    required this.currentStep,
-    required this.activeColor,
-  });
+  _SquarePainter({required this.progress, required this.currentStep, required this.activeColor, required this.labels});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -411,10 +312,7 @@ class _SquarePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTRB(left, top, right, bottom),
-      const Radius.circular(12),
-    );
+    final rect = RRect.fromRectAndRadius(Rect.fromLTRB(left, top, right, bottom), const Radius.circular(12));
     canvas.drawRRect(rect, paintLine);
 
     final perimeter = squareSize * 4;
@@ -435,7 +333,6 @@ class _SquarePainter extends CustomPainter {
     final paintDot = Paint()..color = activeColor;
     canvas.drawCircle(dotPos, 10, paintDot);
 
-    final labels = ['Inhalá', 'Retené', 'Exhalá', 'Retené'];
     const textStyle = TextStyle(color: AppColors.textMuted, fontSize: 11);
     final positions = [
       Offset(center.dx, top - 20),
@@ -445,10 +342,7 @@ class _SquarePainter extends CustomPainter {
     ];
 
     for (int i = 0; i < labels.length; i++) {
-      final tp = TextPainter(
-        text: TextSpan(text: labels[i], style: textStyle),
-        textDirection: TextDirection.ltr,
-      )..layout();
+      final tp = TextPainter(text: TextSpan(text: labels[i], style: textStyle), textDirection: TextDirection.ltr)..layout();
       tp.paint(canvas, positions[i] - Offset(tp.width / 2, tp.height / 2));
     }
   }
@@ -461,12 +355,9 @@ class _BarBreathing extends StatelessWidget {
   final AnimationController controller;
   final int currentStep;
   final List<Map<String, dynamic>> steps;
+  final Map<String, String> t;
 
-  const _BarBreathing({
-    required this.controller,
-    required this.currentStep,
-    required this.steps,
-  });
+  const _BarBreathing({required this.controller, required this.currentStep, required this.steps, required this.t});
 
   @override
   Widget build(BuildContext context) {
@@ -476,9 +367,9 @@ class _BarBreathing extends StatelessWidget {
         final label = steps[currentStep]['label'] as String;
         final color = steps[currentStep]['color'] as Color;
         double barHeight;
-        if (label == 'Inhalá') {
+        if (label == t['breathe_in']) {
           barHeight = controller.value;
-        } else if (label == 'Exhalá') {
+        } else if (label == t['breathe_out']) {
           barHeight = 1.0 - controller.value;
         } else {
           barHeight = 1.0;
@@ -488,9 +379,7 @@ class _BarBreathing extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('exhalar',
-                  style: TextStyle(
-                      fontSize: 11, color: AppColors.textMuted)),
+              Text(t['breathe_out']!, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
               const SizedBox(height: 8),
               Container(
                 width: 80,
@@ -506,18 +395,13 @@ class _BarBreathing extends StatelessWidget {
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 100),
                       height: 220 * barHeight,
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.7),
-                        borderRadius: BorderRadius.circular(40),
-                      ),
+                      decoration: BoxDecoration(color: color.withOpacity(0.7), borderRadius: BorderRadius.circular(40)),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 8),
-              const Text('inhalar',
-                  style: TextStyle(
-                      fontSize: 11, color: AppColors.textMuted)),
+              Text(t['breathe_in']!, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
             ],
           ),
         );
@@ -531,11 +415,7 @@ class _LungsBreathing extends StatelessWidget {
   final int currentStep;
   final List<Map<String, dynamic>> steps;
 
-  const _LungsBreathing({
-    required this.controller,
-    required this.currentStep,
-    required this.steps,
-  });
+  const _LungsBreathing({required this.controller, required this.currentStep, required this.steps});
 
   @override
   Widget build(BuildContext context) {
@@ -544,9 +424,8 @@ class _LungsBreathing extends StatelessWidget {
       builder: (context, _) {
         final label = steps[currentStep]['label'] as String;
         final color = steps[currentStep]['color'] as Color;
-        final scale = label == 'Inhalá'
-            ? 0.7 + controller.value * 0.3
-            : 1.0 - controller.value * 0.3;
+        final t = appTranslations[context.read<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+        final scale = label == t['breathe_in'] ? 0.7 + controller.value * 0.3 : 1.0 - controller.value * 0.3;
 
         return Center(
           child: Column(
@@ -585,24 +464,14 @@ class _Lung extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withOpacity(0.15),
         borderRadius: BorderRadius.only(
-          topLeft: isLeft
-              ? const Radius.circular(50)
-              : const Radius.circular(10),
-          topRight: isLeft
-              ? const Radius.circular(10)
-              : const Radius.circular(50),
+          topLeft: isLeft ? const Radius.circular(50) : const Radius.circular(10),
+          topRight: isLeft ? const Radius.circular(10) : const Radius.circular(50),
           bottomLeft: const Radius.circular(40),
           bottomRight: const Radius.circular(40),
         ),
         border: Border.all(color: color, width: 2.5),
       ),
-      child: Center(
-        child: Icon(
-          Icons.air,
-          color: color.withOpacity(0.6),
-          size: 32,
-        ),
-      ),
+      child: Center(child: Icon(Icons.air, color: color.withOpacity(0.6), size: 32)),
     );
   }
 }

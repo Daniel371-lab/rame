@@ -17,27 +17,61 @@ class HabitProvider extends ChangeNotifier {
 
   int get todayTotal => todayHabits.length;
 
-  static const List<String> _motivationalPhrases = [
-    '¡Bien hecho! Cada día cuenta. 🌱',
-    '¡Excelente! Seguís construyendo. 💪',
-    '¡Un día más! La constancia es clave. 🔥',
-    '¡Lo lograste! Así se forman los hábitos. ⭐',
-    '¡Genial! Tu yo del futuro te lo agradece. 🚀',
-  ];
-
-  static const Map<int, String> _streakPhrases = {
-    7: '¡Una semana completa! Sos increíble. 🏅',
-    14: '¡Dos semanas seguidas! Ya es un hábito real. 💎',
-    21: '¡21 días! La ciencia dice que ya lo tenés. 🧠',
-    30: '¡Un mes entero! Nivel maestro desbloqueado. 🏆',
-    66: '¡66 días! Sos oficialmente imparable. 👑',
+  static const Map<String, List<String>> _motivationalPhrases = {
+    'es': [
+      '¡Bien hecho! Cada día cuenta. 🌱',
+      '¡Excelente! Seguís construyendo. 💪',
+      '¡Un día más! La constancia es clave. 🔥',
+      '¡Lo lograste! Así se forman los hábitos. ⭐',
+      '¡Genial! Tu yo del futuro te lo agradece. 🚀',
+    ],
+    'en': [
+      'Well done! Every day counts. 🌱',
+      'Excellent! Keep building. 💪',
+      'One more day! Consistency is key. 🔥',
+      'You did it! That\'s how habits are formed. ⭐',
+      'Great! Your future self thanks you. 🚀',
+    ],
+    'pt': [
+      'Muito bem! Cada dia conta. 🌱',
+      'Excelente! Continue construindo. 💪',
+      'Mais um dia! A constância é a chave. 🔥',
+      'Você conseguiu! É assim que os hábitos se formam. ⭐',
+      'Ótimo! Seu eu do futuro agradece. 🚀',
+    ],
   };
 
-  String getMotivationalPhrase(int streak) {
-    if (_streakPhrases.containsKey(streak)) {
-      return _streakPhrases[streak]!;
+  static const Map<String, Map<int, String>> _streakPhrases = {
+    'es': {
+      7: '¡Una semana completa! Sos increíble. 🏅',
+      14: '¡Dos semanas seguidas! Ya es un hábito real. 💎',
+      21: '¡21 días! La ciencia dice que ya lo tenés. 🧠',
+      30: '¡Un mes entero! Nivel maestro desbloqueado. 🏆',
+      66: '¡66 días! Sos oficialmente imparable. 👑',
+    },
+    'en': {
+      7: 'One full week! You\'re amazing. 🏅',
+      14: 'Two weeks straight! It\'s a real habit now. 💎',
+      21: '21 days! Science says you\'ve got it. 🧠',
+      30: 'A whole month! Master level unlocked. 🏆',
+      66: '66 days! You\'re officially unstoppable. 👑',
+    },
+    'pt': {
+      7: 'Uma semana completa! Você é incrível. 🏅',
+      14: 'Duas semanas seguidas! Já é um hábito real. 💎',
+      21: '21 dias! A ciência diz que você já tem. 🧠',
+      30: 'Um mês inteiro! Nível mestre desbloqueado. 🏆',
+      66: '66 dias! Você é oficialmente imparável. 👑',
+    },
+  };
+
+  String getMotivationalPhrase(int streak, String langCode) {
+    final streakMap = _streakPhrases[langCode] ?? _streakPhrases['es']!;
+    final phrases = _motivationalPhrases[langCode] ?? _motivationalPhrases['es']!;
+    if (streakMap.containsKey(streak)) {
+      return streakMap[streak]!;
     }
-    return _motivationalPhrases[streak % _motivationalPhrases.length];
+    return phrases[streak % phrases.length];
   }
 
   void listenToHabits() {
@@ -47,7 +81,7 @@ class HabitProvider extends ChangeNotifier {
     });
   }
 
-  Future<String?> toggleToday(String habitId) async {
+  Future<String?> toggleToday(String habitId, String langCode) async {
     final index = _habits.indexWhere((h) => h.id == habitId);
     if (index == -1) return null;
 
@@ -75,7 +109,7 @@ class HabitProvider extends ChangeNotifier {
     HapticFeedback.lightImpact();
 
     if (!alreadyDone) {
-      return getMotivationalPhrase(updated.streak);
+      return getMotivationalPhrase(updated.streak, langCode);
     }
     return null;
   }
@@ -98,8 +132,7 @@ class HabitProvider extends ChangeNotifier {
 
     final habit = _habits[index];
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final yesterdayClean =
-        DateTime(yesterday.year, yesterday.month, yesterday.day);
+    final yesterdayClean = DateTime(yesterday.year, yesterday.month, yesterday.day);
 
     final alreadyDone = habit.completedDates.any((d) =>
         d.year == yesterdayClean.year &&

@@ -4,17 +4,16 @@ import '../models/goal_model.dart';
 import '../providers/goal_provider.dart';
 import '../screens/new_goal_screen.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 class GoalDetailScreen extends StatelessWidget {
   final GoalModel goal;
 
   const GoalDetailScreen({super.key, required this.goal});
 
-  String _formatDate(DateTime date) {
-    final months = [
-      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
-    ];
+  String _formatDate(DateTime date, Map<String, String> t) {
+    final months = t['months']!.split(',');
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
@@ -23,7 +22,7 @@ class GoalDetailScreen extends StatelessWidget {
     return deadline.difference(DateTime(now.year, now.month, now.day)).inDays;
   }
 
-  void _showOptions(BuildContext context, GoalModel current, GoalProvider provider) {
+  void _showOptions(BuildContext context, GoalModel current, GoalProvider provider, Map<String, String> t) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -37,22 +36,17 @@ class GoalDetailScreen extends StatelessWidget {
             Container(
               width: 40,
               height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
+              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
-              title: const Text('Editar meta'),
+              title: Text(t['edit_goal']!),
               onTap: () async {
                 Navigator.pop(context);
                 final result = await Navigator.push<GoalModel>(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => NewGoalScreen(goal: current),
-                  ),
+                  MaterialPageRoute(builder: (_) => NewGoalScreen(goal: current)),
                 );
                 if (result != null && context.mounted) {
                   provider.editGoal(result);
@@ -61,23 +55,19 @@ class GoalDetailScreen extends StatelessWidget {
             ),
             ListTile(
               leading: Icon(Icons.delete_outline, color: Colors.red.shade400),
-              title: Text('Eliminar meta',
-                  style: TextStyle(color: Colors.red.shade400)),
+              title: Text(t['delete_goal']!, style: TextStyle(color: Colors.red.shade400)),
               onTap: () {
                 Navigator.pop(context);
                 showDialog(
                   context: context,
                   builder: (_) => AlertDialog(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
-                    title: const Text('Eliminar meta'),
-                    content: const Text(
-                        '¿Estás seguro que querés eliminar esta meta?'),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    title: Text(t['delete_goal']!),
+                    content: Text(t['delete_goal_body']!),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancelar',
-                            style: TextStyle(color: AppColors.textMuted)),
+                        child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
                       ),
                       TextButton(
                         onPressed: () {
@@ -85,8 +75,7 @@ class GoalDetailScreen extends StatelessWidget {
                           Navigator.pop(context);
                           Navigator.pop(context);
                         },
-                        child: Text('Eliminar',
-                            style: TextStyle(color: Colors.red.shade400)),
+                        child: Text(t['delete']!, style: TextStyle(color: Colors.red.shade400)),
                       ),
                     ],
                   ),
@@ -102,17 +91,13 @@ class GoalDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+
     return Consumer<GoalProvider>(
       builder: (context, provider, _) {
-        final current = provider.goals.firstWhere(
-          (g) => g.id == goal.id,
-          orElse: () => goal,
-        );
-
+        final current = provider.goals.firstWhere((g) => g.id == goal.id, orElse: () => goal);
         final progress = current.progress;
-        final daysLeft = current.deadline != null
-            ? _daysLeft(current.deadline!)
-            : null;
+        final daysLeft = current.deadline != null ? _daysLeft(current.deadline!) : null;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -122,16 +107,13 @@ class GoalDetailScreen extends StatelessWidget {
               icon: const Icon(Icons.arrow_back, color: Colors.white),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text(
-              'Mi meta',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
+            title: Text(
+              t['my_goal']!,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
           body: GestureDetector(
-            onLongPress: () => _showOptions(context, current, provider),
+            onLongPress: () => _showOptions(context, current, provider, t),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -161,10 +143,7 @@ class GoalDetailScreen extends StatelessWidget {
                                 color: AppColors.primary.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: Center(
-                                child: Text(current.emoji,
-                                    style: const TextStyle(fontSize: 28)),
-                              ),
+                              child: Center(child: Text(current.emoji, style: const TextStyle(fontSize: 28))),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -173,25 +152,19 @@ class GoalDetailScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     current.title,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.primaryDeep,
-                                    ),
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDeep),
                                   ),
                                   if (current.deadline != null) ...[
                                     const SizedBox(height: 4),
                                     Text(
                                       daysLeft! > 0
-                                          ? '${_formatDate(current.deadline!)} · $daysLeft días'
+                                          ? '${_formatDate(current.deadline!, t)} · $daysLeft ${t['days']!}'
                                           : daysLeft == 0
-                                              ? '¡Hoy es el día!'
-                                              : 'Venció hace ${daysLeft.abs()} días',
+                                              ? t['today_is_the_day']!
+                                              : '${t['expired_ago']!} ${daysLeft.abs()} ${t['days']!}',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: daysLeft < 0
-                                            ? Colors.red.shade400
-                                            : AppColors.textMuted,
+                                        color: daysLeft < 0 ? Colors.red.shade400 : AppColors.textMuted,
                                       ),
                                     ),
                                   ],
@@ -204,11 +177,7 @@ class GoalDetailScreen extends StatelessWidget {
                           const SizedBox(height: 16),
                           Text(
                             current.description!,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                              height: 1.6,
-                            ),
+                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.6),
                           ),
                         ],
                         const SizedBox(height: 20),
@@ -216,19 +185,12 @@ class GoalDetailScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '${(progress * 100).toInt()}% completado',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
-                              ),
+                              '${(progress * 100).toInt()}% ${t['completed']!}',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primary),
                             ),
                             Text(
-                              '${current.steps.where((s) => s.isCompleted).length}/${current.steps.length} pasos',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textMuted,
-                              ),
+                              '${current.steps.where((s) => s.isCompleted).length}/${current.steps.length} ${t['steps']!}',
+                              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                             ),
                           ],
                         ),
@@ -240,9 +202,7 @@ class GoalDetailScreen extends StatelessWidget {
                             minHeight: 10,
                             backgroundColor: AppColors.border,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              current.isCompleted
-                                  ? AppColors.gold
-                                  : AppColors.primary,
+                              current.isCompleted ? AppColors.gold : AppColors.primary,
                             ),
                           ),
                         ),
@@ -251,13 +211,9 @@ class GoalDetailScreen extends StatelessWidget {
                   ),
                   if (current.steps.isNotEmpty) ...[
                     const SizedBox(height: 24),
-                    const Text(
-                      'Pasos',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+                    Text(
+                      t['steps']!,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 12),
                     ListView.separated(
@@ -268,21 +224,15 @@ class GoalDetailScreen extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final step = current.steps[index];
                         return GestureDetector(
-                          onTap: () =>
-                              provider.toggleStep(current.id, step.id),
+                          onTap: () => provider.toggleStep(current.id, step.id),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
-                              color: step.isCompleted
-                                  ? AppColors.primary.withOpacity(0.06)
-                                  : AppColors.surface,
+                              color: step.isCompleted ? AppColors.primary.withOpacity(0.06) : AppColors.surface,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: step.isCompleted
-                                    ? AppColors.primary.withOpacity(0.3)
-                                    : AppColors.border,
+                                color: step.isCompleted ? AppColors.primary.withOpacity(0.3) : AppColors.border,
                               ),
                             ),
                             child: Row(
@@ -292,21 +242,14 @@ class GoalDetailScreen extends StatelessWidget {
                                   width: 24,
                                   height: 24,
                                   decoration: BoxDecoration(
-                                    color: step.isCompleted
-                                        ? AppColors.gold
-                                        : Colors.transparent,
+                                    color: step.isCompleted ? AppColors.gold : Colors.transparent,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: step.isCompleted
-                                          ? AppColors.gold
-                                          : AppColors.border,
+                                      color: step.isCompleted ? AppColors.gold : AppColors.border,
                                       width: 2,
                                     ),
                                   ),
-                                  child: step.isCompleted
-                                      ? const Icon(Icons.check,
-                                          color: Colors.white, size: 14)
-                                      : null,
+                                  child: step.isCompleted ? const Icon(Icons.check, color: Colors.white, size: 14) : null,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -314,12 +257,8 @@ class GoalDetailScreen extends StatelessWidget {
                                     step.title,
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: step.isCompleted
-                                          ? AppColors.textMuted
-                                          : AppColors.textPrimary,
-                                      decoration: step.isCompleted
-                                          ? TextDecoration.lineThrough
-                                          : TextDecoration.none,
+                                      color: step.isCompleted ? AppColors.textMuted : AppColors.textPrimary,
+                                      decoration: step.isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
                                     ),
                                   ),
                                 ),
@@ -336,46 +275,32 @@ class GoalDetailScreen extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFFF8E1), Color(0xFFFFFDE7)],
-                        ),
+                        gradient: const LinearGradient(colors: [Color(0xFFFFF8E1), Color(0xFFFFFDE7)]),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                            color: AppColors.gold.withOpacity(0.3)),
+                        border: Border.all(color: AppColors.gold.withOpacity(0.3)),
                       ),
-                      child: const Column(
+                      child: Column(
                         children: [
-                          Text('🏆', style: TextStyle(fontSize: 40)),
-                          SizedBox(height: 8),
+                          const Text('🏆', style: TextStyle(fontSize: 40)),
+                          const SizedBox(height: 8),
                           Text(
-                            '¡Meta cumplida!',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.gold,
-                            ),
+                            t['goal_achieved']!,
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.gold),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
-                            'Lo lograste. Eso dice mucho de vos.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
+                            t['goal_achieved_subtitle']!,
+                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
                     ),
                   ],
                   const SizedBox(height: 24),
-                  const Center(
+                  Center(
                     child: Text(
-                      'Mantené presionado para editar o eliminar',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                        fontStyle: FontStyle.italic,
-                      ),
+                      t['hold_to_edit']!,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontStyle: FontStyle.italic),
                     ),
                   ),
                 ],
