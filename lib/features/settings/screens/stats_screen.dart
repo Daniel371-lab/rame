@@ -19,10 +19,8 @@ class MoodAnalysis {
   static const Map<String, MoodCategory> moodMap = {
     'Feliz': MoodCategory.positive,
     'Happy': MoodCategory.positive,
-    'Feliz': MoodCategory.positive,
     'Amoroso': MoodCategory.positive,
     'Loving': MoodCategory.positive,
-    'Amoroso': MoodCategory.positive,
     'Emocionado': MoodCategory.positive,
     'Excited': MoodCategory.positive,
     'Animado': MoodCategory.positive,
