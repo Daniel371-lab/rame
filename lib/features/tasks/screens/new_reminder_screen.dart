@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/reminder_model.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/constants/app_translations.dart';
 
 class NewReminderScreen extends StatefulWidget {
   final ReminderModel? reminder;
@@ -20,14 +21,14 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
   int _intervalMinutes = 60;
   bool _repeatDaily = false;
 
-  final List<Map<String, dynamic>> _intervalOptions = [
-    {'label': '30 minutos', 'value': 30},
-    {'label': '45 minutos', 'value': 45},
-    {'label': '1 hora', 'value': 60},
-    {'label': '90 minutos', 'value': 90},
-    {'label': '2 horas', 'value': 120},
-    {'label': '3 horas', 'value': 180},
-    {'label': '4 horas', 'value': 240},
+  List<Map<String, dynamic>> get _intervalOptions => [
+    {'label': t('interval_30', context), 'value': 30},
+    {'label': t('interval_45', context), 'value': 45},
+    {'label': t('interval_60', context), 'value': 60},
+    {'label': t('interval_90', context), 'value': 90},
+    {'label': t('interval_120', context), 'value': 120},
+    {'label': t('interval_180', context), 'value': 180},
+    {'label': t('interval_240', context), 'value': 240},
   ];
 
   @override
@@ -99,10 +100,7 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
   }
 
   String _formatDate(DateTime date) {
-    final months = [
-      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
-    ];
+    final months = t('months_short', context).split('|');
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
@@ -113,29 +111,28 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
   void _save() {
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Poné un título al recordatorio')),
+        SnackBar(content: Text(t('reminder_title_required', context))),
       );
       return;
     }
 
     if (_type != ReminderType.daily && _selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Elegí una fecha')),
+        SnackBar(content: Text(t('reminder_date_required', context))),
       );
       return;
     }
 
     if (_selectedTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Elegí una hora')),
+        SnackBar(content: Text(t('reminder_time_required', context))),
       );
       return;
     }
 
     final now = DateTime.now();
-    final baseDate = _type == ReminderType.daily
-        ? now
-        : _selectedDate!;
+    final baseDate =
+        _type == ReminderType.daily ? now : _selectedDate!;
 
     final dateTime = DateTime(
       baseDate.year,
@@ -186,7 +183,9 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          isEditing ? 'Editar recordatorio' : 'Nuevo recordatorio',
+          isEditing
+              ? t('edit_reminder', context)
+              : t('new_reminder', context),
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -195,9 +194,9 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
         actions: [
           TextButton(
             onPressed: _save,
-            child: const Text(
-              'Guardar',
-              style: TextStyle(
+            child: Text(
+              t('save', context),
+              style: const TextStyle(
                 color: AppColors.gold,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
@@ -211,9 +210,9 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Título',
-              style: TextStyle(
+            Text(
+              t('title', context),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
@@ -223,17 +222,20 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
             TextField(
               controller: _titleController,
               decoration: InputDecoration(
-                hintText: 'Ej: Tomar agua, Llamar al médico...',
-                hintStyle: const TextStyle(color: AppColors.textMuted),
+                hintText: t('reminder_hint', context),
+                hintStyle:
+                    const TextStyle(color: AppColors.textMuted),
                 filled: true,
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide:
+                      const BorderSide(color: AppColors.border),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide:
+                      const BorderSide(color: AppColors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -243,9 +245,9 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Tipo de recordatorio',
-              style: TextStyle(
+            Text(
+              t('reminder_type', context),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
@@ -255,20 +257,21 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
             Row(
               children: [
                 _TypeButton(
-                  label: '⏰ Una vez',
+                  label: t('reminder_once', context),
                   isSelected: _type == ReminderType.once,
-                  onTap: () => setState(() => _type = ReminderType.once),
+                  onTap: () =>
+                      setState(() => _type = ReminderType.once),
                 ),
                 const SizedBox(width: 8),
                 _TypeButton(
-                  label: '🔁 Repetitivo',
+                  label: t('reminder_interval', context),
                   isSelected: _type == ReminderType.interval,
                   onTap: () =>
                       setState(() => _type = ReminderType.interval),
                 ),
                 const SizedBox(width: 8),
                 _TypeButton(
-                  label: '📅 Diario',
+                  label: t('reminder_daily', context),
                   isSelected: _type == ReminderType.daily,
                   onTap: () =>
                       setState(() => _type = ReminderType.daily),
@@ -277,9 +280,9 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
             ),
             const SizedBox(height: 24),
             if (_type != ReminderType.daily) ...[
-              const Text(
-                'Fecha',
-                style: TextStyle(
+              Text(
+                t('date', context),
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -292,17 +295,18 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
                   icon: Icons.calendar_today_outlined,
                   label: _selectedDate != null
                       ? _formatDate(_selectedDate!)
-                      : 'Elegí una fecha',
+                      : t('pick_date', context),
                   hasValue: _selectedDate != null,
-                  onClear: () => setState(() => _selectedDate = null),
+                  onClear: () =>
+                      setState(() => _selectedDate = null),
                 ),
               ),
               const SizedBox(height: 16),
             ],
             Text(
               _type == ReminderType.interval
-                  ? 'Hora de inicio'
-                  : 'Hora',
+                  ? t('start_time', context)
+                  : t('time', context),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -316,16 +320,17 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
                 icon: Icons.access_time_outlined,
                 label: _selectedTime != null
                     ? _formatTime(_selectedTime!)
-                    : 'Elegí una hora',
+                    : t('pick_time', context),
                 hasValue: _selectedTime != null,
-                onClear: () => setState(() => _selectedTime = null),
+                onClear: () =>
+                    setState(() => _selectedTime = null),
               ),
             ),
             if (_type == ReminderType.interval) ...[
               const SizedBox(height: 16),
-              const Text(
-                'Intervalo',
-                style: TextStyle(
+              Text(
+                t('interval', context),
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -362,9 +367,9 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Hora de fin (opcional)',
-                style: TextStyle(
+              Text(
+                t('end_time_optional', context),
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -377,7 +382,7 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
                   icon: Icons.access_time_outlined,
                   label: _endTime != null
                       ? _formatTime(_endTime!)
-                      : 'Elegí hora de fin',
+                      : t('pick_end_time', context),
                   hasValue: _endTime != null,
                   onClear: () => setState(() => _endTime = null),
                 ),
@@ -402,10 +407,10 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
                     const Icon(Icons.repeat_rounded,
                         color: AppColors.primary, size: 20),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Repetir todos los días',
-                        style: TextStyle(
+                        t('repeat_daily', context),
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textPrimary,
@@ -431,15 +436,15 @@ class _NewReminderScreenState extends State<NewReminderScreen> {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.info_outline,
+                    const Icon(Icons.info_outline,
                         color: AppColors.primary, size: 18),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Se te recordará todos los días a la hora elegida.',
-                        style: TextStyle(
+                        t('daily_reminder_info', context),
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.primaryDeep,
                         ),
@@ -476,10 +481,13 @@ class _TypeButton extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : AppColors.primaryLight,
+            color: isSelected
+                ? AppColors.primary
+                : AppColors.primaryLight,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.border,
+              color:
+                  isSelected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Text(
@@ -516,7 +524,9 @@ class _PickerTile extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: hasValue ? AppColors.primary.withOpacity(0.08) : AppColors.surface,
+        color: hasValue
+            ? AppColors.primary.withOpacity(0.08)
+            : AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: hasValue ? AppColors.primary : AppColors.border,
@@ -526,7 +536,8 @@ class _PickerTile extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: hasValue ? AppColors.primary : AppColors.textMuted,
+            color:
+                hasValue ? AppColors.primary : AppColors.textMuted,
             size: 18,
           ),
           const SizedBox(width: 10),
@@ -535,7 +546,9 @@ class _PickerTile extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 14,
-                color: hasValue ? AppColors.textPrimary : AppColors.textMuted,
+                color: hasValue
+                    ? AppColors.textPrimary
+                    : AppColors.textMuted,
               ),
             ),
           ),

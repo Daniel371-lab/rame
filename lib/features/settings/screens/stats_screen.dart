@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 import '../../../core/services/firestore_service.dart';
 import '../../habits/providers/habit_provider.dart';
 import '../../goals/providers/goal_provider.dart';
@@ -12,27 +14,59 @@ import '../../tasks/models/task_model.dart';
 enum MoodCategory { positive, calm, melancholic, tense, exhausted }
 
 class MoodAnalysis {
+  // Las claves del moodMap deben coincidir con los emojiLabel guardados en Firestore
+  // Mantenemos las claves en español porque así están guardadas las entradas existentes
   static const Map<String, MoodCategory> moodMap = {
     'Feliz': MoodCategory.positive,
+    'Happy': MoodCategory.positive,
+    'Feliz': MoodCategory.positive,
+    'Amoroso': MoodCategory.positive,
+    'Loving': MoodCategory.positive,
     'Amoroso': MoodCategory.positive,
     'Emocionado': MoodCategory.positive,
+    'Excited': MoodCategory.positive,
+    'Animado': MoodCategory.positive,
     'Celebrando': MoodCategory.positive,
+    'Celebrating': MoodCategory.positive,
     'Agradecido': MoodCategory.positive,
+    'Grateful': MoodCategory.positive,
+    'Grato': MoodCategory.positive,
     'Seguro': MoodCategory.positive,
+    'Confident': MoodCategory.positive,
+    'Confiante': MoodCategory.positive,
     'Motivado': MoodCategory.positive,
+    'Motivated': MoodCategory.positive,
     'En calma': MoodCategory.calm,
+    'Calm': MoodCategory.calm,
+    'Calmo': MoodCategory.calm,
     'Pensativo': MoodCategory.calm,
+    'Thoughtful': MoodCategory.calm,
     'Neutral': MoodCategory.calm,
+    'Neutro': MoodCategory.calm,
     'Triste': MoodCategory.melancholic,
+    'Sad': MoodCategory.melancholic,
     'Melancólico': MoodCategory.melancholic,
+    'Melancholic': MoodCategory.melancholic,
     'Vulnerable': MoodCategory.melancholic,
     'Ansioso': MoodCategory.tense,
+    'Anxious': MoodCategory.tense,
     'Frustrado': MoodCategory.tense,
+    'Frustrated': MoodCategory.tense,
     'Enojado': MoodCategory.tense,
+    'Angry': MoodCategory.tense,
+    'Com raiva': MoodCategory.tense,
     'Abrumado': MoodCategory.tense,
+    'Overwhelmed': MoodCategory.tense,
+    'Sobrecarregado': MoodCategory.tense,
     'Agotado': MoodCategory.exhausted,
+    'Exhausted': MoodCategory.exhausted,
+    'Exausto': MoodCategory.exhausted,
     'Enfermo': MoodCategory.exhausted,
+    'Sick': MoodCategory.exhausted,
+    'Doente': MoodCategory.exhausted,
     'Sorprendido': MoodCategory.exhausted,
+    'Surprised': MoodCategory.exhausted,
+    'Surpreso': MoodCategory.exhausted,
   };
 
   static const Map<MoodCategory, String> categoryEmoji = {
@@ -43,68 +77,28 @@ class MoodAnalysis {
     MoodCategory.exhausted: '😴',
   };
 
-  static const Map<MoodCategory, String> categoryLabel = {
-    MoodCategory.positive: 'Positivo',
-    MoodCategory.calm: 'Tranquilo',
-    MoodCategory.melancholic: 'Melancólico',
-    MoodCategory.tense: 'Tenso',
-    MoodCategory.exhausted: 'Agotado',
+  static Map<MoodCategory, String> categoryLabel(Map<String, String> t) => {
+    MoodCategory.positive: t['mood_positive']!,
+    MoodCategory.calm: t['mood_calm']!,
+    MoodCategory.melancholic: t['mood_melancholic']!,
+    MoodCategory.tense: t['mood_tense']!,
+    MoodCategory.exhausted: t['mood_exhausted']!,
   };
 
-  static const Map<MoodCategory, List<String>> singleAdvice = {
-    MoodCategory.positive: [
-      'Estás brillando esta semana. Tu energía positiva es un motor poderoso — aprovechala para avanzar en lo que más importa.',
-      'Qué buena racha. Cuando estás así de bien, todo fluye mejor. Seguí construyendo desde este lugar.',
-      'Tu estado de ánimo esta semana habla de alguien que está bien consigo mismo. Eso no es casualidad, es trabajo tuyo.',
-    ],
-    MoodCategory.calm: [
-      'Tu mente está en paz. Ese equilibrio es valioso, cuidalo. Es el mejor estado para tomar decisiones importantes.',
-      'La calma que mostrás esta semana es una fortaleza. No todos logran estar así — valoralo.',
-      'Estás en un buen punto de equilibrio. Desde la calma se construyen las mejores versiones de uno mismo.',
-    ],
-    MoodCategory.melancholic: [
-      'Parece que estás cargando algo pesado últimamente. No tenés que resolverlo todo hoy. Date permiso de sentir y buscá tu refugio.',
-      'La melancolía también dice cosas importantes. Escuchala sin quedarte atrapado en ella. Esto también pasa.',
-      'Hay días así. No significan que algo esté mal en vos — significan que sos humano. Tratate con gentileza.',
-    ],
-    MoodCategory.tense: [
-      'Tu semana estuvo cargada de tensión. El cuerpo y la mente piden una pausa. Intentá un ejercicio de respiración en Mi Espacio.',
-      'Mucha presión acumulada esta semana. Recordá que no todo tiene que resolverse ya. Respirá y priorizá.',
-      'La tensión sostenida agota. Si algo te está pesando demasiado, quizás es momento de soltarlo o pedirle ayuda a alguien de confianza.',
-    ],
-    MoodCategory.exhausted: [
-      'Tu cuerpo está hablando. El descanso no es perder el tiempo — es recargarte para seguir. Priorizate.',
-      'El cansancio que mostrás esta semana es una señal. Antes de seguir dando, asegurate de tener algo para dar.',
-      'Estás al límite. Un paso a la vez. No necesitás hacer todo hoy — solo lo necesario y descansar.',
-    ],
+  static Map<MoodCategory, List<String>> singleAdvice(Map<String, String> t) => {
+    MoodCategory.positive: t['advice_positive']!.split('|'),
+    MoodCategory.calm: t['advice_calm']!.split('|'),
+    MoodCategory.melancholic: t['advice_melancholic']!.split('|'),
+    MoodCategory.tense: t['advice_tense']!.split('|'),
+    MoodCategory.exhausted: t['advice_exhausted']!.split('|'),
   };
 
-  static const Map<String, List<String>> dualAdvice = {
-    'positive_tense': [
-      'Tu semana tuvo luces y sombras. Algo te está generando tensión en medio de momentos buenos. Vale la pena identificar qué es.',
-      'Entre la alegría y la tensión hay una historia. ¿Qué momentos te dieron energía y cuáles te la quitaron esta semana?',
-      'Días buenos y días difíciles conviviendo. Eso es la vida real. Lo importante es que notás la diferencia.',
-    ],
-    'positive_melancholic': [
-      'Hay una mezcla de alegría y tristeza en vos últimamente. A veces las emociones coexisten — eso también es humano.',
-      'Tu semana tuvo momentos hermosos y momentos difíciles. Ninguno cancela al otro — los dos son válidos.',
-      'Entre la alegría y la tristeza hay matices. Quizás algo bueno te está costando más de lo que parece.',
-    ],
-    'calm_exhausted': [
-      'Entre la calma y el cansancio hay una línea fina. Asegurate de que tu paz no sea agotamiento disfrazado.',
-      'Calma y cansancio juntos. A veces el cuerpo se rinde antes que la mente. Escuchá a los dos.',
-      'Tu semana fue tranquila pero pesada. Quizás necesitás un descanso real, no solo ausencia de conflicto.',
-    ],
-    'melancholic_tense': [
-      'Estás entre la tristeza y la tensión. Este es un momento para cuidarte mucho. Tu bienestar es lo primero.',
-      'Tristeza y tensión al mismo tiempo es agotador. No tenés que cargar eso solo — buscá tu espacio de refugio.',
-      'Cuando la tristeza y la tensión se mezclan, el cuerpo lo siente. Date permiso de parar y respirar hondo.',
-    ],
-    'calm_positive': [
-      'Tu semana fue mayormente positiva con momentos de mucha calma. Estás en un buen lugar.',
-      'Alegría y tranquilidad juntas — esa combinación es oro. Disfrutala conscientemente.',
-      'Una semana equilibrada y positiva. Eso no siempre pasa. Notalo y agradecelo.',
-    ],
+  static Map<String, List<String>> dualAdvice(Map<String, String> t) => {
+    'positive_tense': t['advice_positive_tense']!.split('|'),
+    'positive_melancholic': t['advice_positive_melancholic']!.split('|'),
+    'calm_exhausted': t['advice_calm_exhausted']!.split('|'),
+    'melancholic_tense': t['advice_melancholic_tense']!.split('|'),
+    'calm_positive': t['advice_calm_positive']!.split('|'),
   };
 
   static String getDualKey(MoodCategory a, MoodCategory b) {
@@ -148,16 +142,9 @@ class _StatsScreenState extends State<StatsScreen> {
     switch (_moodFilter) {
       case 'semana':
         final weekStart = now.subtract(Duration(days: now.weekday - 1));
-        return entries
-            .where((e) => e.createdAt
-                .isAfter(weekStart.subtract(const Duration(days: 1))))
-            .toList();
+        return entries.where((e) => e.createdAt.isAfter(weekStart.subtract(const Duration(days: 1)))).toList();
       case 'mes':
-        return entries
-            .where((e) =>
-                e.createdAt.year == now.year &&
-                e.createdAt.month == now.month)
-            .toList();
+        return entries.where((e) => e.createdAt.year == now.year && e.createdAt.month == now.month).toList();
       default:
         return entries;
     }
@@ -165,6 +152,7 @@ class _StatsScreenState extends State<StatsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
     final firestoreService = FirestoreService();
 
     return Scaffold(
@@ -185,13 +173,13 @@ class _StatsScreenState extends State<StatsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildMoodStats(entries),
+                        _buildMoodStats(entries, t),
                         const SizedBox(height: 24),
-                        _buildMoodCalendar(entries),
+                        _buildMoodCalendar(entries, t),
                         const SizedBox(height: 24),
-                        _buildHabitStats(habits),
+                        _buildHabitStats(habits, t),
                         const SizedBox(height: 24),
-                        _buildHistory(entries, tasks, habits),
+                        _buildHistory(entries, tasks, habits, t),
                         const SizedBox(height: 24),
                       ],
                     ),
@@ -205,7 +193,7 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildMoodStats(List<DiaryEntry> allEntries) {
+  Widget _buildMoodStats(List<DiaryEntry> allEntries, Map<String, String> t) {
     final filtered = _filterEntries(allEntries);
     final showAdvice = _moodFilter == 'semana';
 
@@ -217,12 +205,11 @@ class _StatsScreenState extends State<StatsScreen> {
       }
     }
 
-    final total = categoryCount.values.isEmpty
-        ? 0
-        : categoryCount.values.reduce((a, b) => a + b);
-
-    final sortedCategories = categoryCount.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final total = categoryCount.values.isEmpty ? 0 : categoryCount.values.reduce((a, b) => a + b);
+    final sortedCategories = categoryCount.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final labels = MoodAnalysis.categoryLabel(t);
+    final singleAdviceMap = MoodAnalysis.singleAdvice(t);
+    final dualAdviceMap = MoodAnalysis.dualAdvice(t);
 
     String advice = '';
     Color adviceColor = AppColors.primary;
@@ -238,9 +225,8 @@ class _StatsScreenState extends State<StatsScreen> {
 
         if (diff < 0.15) {
           final key = MoodAnalysis.getDualKey(top.key, second.key);
-          if (key.isNotEmpty &&
-              MoodAnalysis.dualAdvice.containsKey(key)) {
-            final phrases = MoodAnalysis.dualAdvice[key]!;
+          if (key.isNotEmpty && dualAdviceMap.containsKey(key)) {
+            final phrases = dualAdviceMap[key]!;
             final idx = _getAdviceIndex(key, phrases.length);
             advice = phrases[idx];
           }
@@ -248,16 +234,14 @@ class _StatsScreenState extends State<StatsScreen> {
       }
 
       if (advice.isEmpty && topPercent >= 0.4) {
-        final phrases = MoodAnalysis.singleAdvice[top.key];
+        final phrases = singleAdviceMap[top.key];
         if (phrases != null) {
           final key = top.key.toString();
           final idx = _getAdviceIndex(key, phrases.length);
           advice = phrases[idx];
-          adviceColor = top.key == MoodCategory.positive ||
-                  top.key == MoodCategory.calm
+          adviceColor = top.key == MoodCategory.positive || top.key == MoodCategory.calm
               ? Colors.green.shade700
-              : top.key == MoodCategory.tense ||
-                      top.key == MoodCategory.melancholic
+              : top.key == MoodCategory.tense || top.key == MoodCategory.melancholic
                   ? Colors.deepOrange.shade700
                   : AppColors.primaryDeep;
         }
@@ -267,31 +251,16 @@ class _StatsScreenState extends State<StatsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(title: 'MIS EMOCIONES'),
+        _SectionTitle(title: t['my_emotions']!),
         const SizedBox(height: 12),
         Container(
-          decoration: BoxDecoration(
-            color: AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(14),
-          ),
+          decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.all(4),
           child: Row(
             children: [
-              _FilterButton(
-                label: 'Esta semana',
-                isSelected: _moodFilter == 'semana',
-                onTap: () => setState(() => _moodFilter = 'semana'),
-              ),
-              _FilterButton(
-                label: 'Este mes',
-                isSelected: _moodFilter == 'mes',
-                onTap: () => setState(() => _moodFilter = 'mes'),
-              ),
-              _FilterButton(
-                label: 'Todo',
-                isSelected: _moodFilter == 'todo',
-                onTap: () => setState(() => _moodFilter = 'todo'),
-              ),
+              _FilterButton(label: t['this_week']!, isSelected: _moodFilter == 'semana', onTap: () => setState(() => _moodFilter = 'semana')),
+              _FilterButton(label: t['this_month']!, isSelected: _moodFilter == 'mes', onTap: () => setState(() => _moodFilter = 'mes')),
+              _FilterButton(label: t['all_time']!, isSelected: _moodFilter == 'todo', onTap: () => setState(() => _moodFilter = 'todo')),
             ],
           ),
         ),
@@ -300,23 +269,12 @@ class _StatsScreenState extends State<StatsScreen> {
             ? Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: const Column(
+                decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+                child: Column(
                   children: [
-                    Text('😊', style: TextStyle(fontSize: 32)),
-                    SizedBox(height: 8),
-                    Text(
-                      'Sin entradas en este período',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
+                    const Text('😊', style: TextStyle(fontSize: 32)),
+                    const SizedBox(height: 8),
+                    Text(t['no_entries_period']!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                   ],
                 ),
               )
@@ -324,71 +282,39 @@ class _StatsScreenState extends State<StatsScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
+                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ...sortedCategories.map((entry) {
-                          final percent =
-                              total > 0 ? entry.value / total : 0.0;
-                          final emoji =
-                              MoodAnalysis.categoryEmoji[entry.key] ??
-                                  '😊';
-                          final label =
-                              MoodAnalysis.categoryLabel[entry.key] ??
-                                  '';
+                          final percent = total > 0 ? entry.value / total : 0.0;
+                          final emoji = MoodAnalysis.categoryEmoji[entry.key] ?? '😊';
+                          final label = labels[entry.key] ?? '';
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 14),
                             child: Row(
                               children: [
-                                Text(emoji,
-                                    style:
-                                        const TextStyle(fontSize: 20)),
+                                Text(emoji, style: const TextStyle(fontSize: 20)),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceBetween,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                            label,
-                                            style: const TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                          ),
-                                          Text(
-                                            '${(percent * 100).toInt()}%',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.primary,
-                                            ),
-                                          ),
+                                          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                                          Text('${(percent * 100).toInt()}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
                                         ],
                                       ),
                                       const SizedBox(height: 6),
                                       ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(6),
+                                        borderRadius: BorderRadius.circular(6),
                                         child: LinearProgressIndicator(
                                           value: percent,
                                           minHeight: 8,
                                           backgroundColor: AppColors.border,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                            _categoryColor(entry.key),
-                                          ),
+                                          valueColor: AlwaysStoppedAnimation<Color>(_categoryColor(entry.key)),
                                         ),
                                       ),
                                     ],
@@ -409,30 +335,14 @@ class _StatsScreenState extends State<StatsScreen> {
                       decoration: BoxDecoration(
                         color: adviceColor.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                            color: adviceColor.withOpacity(0.2)),
+                        border: Border.all(color: adviceColor.withOpacity(0.2)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            MoodAnalysis.categoryEmoji[
-                                    sortedCategories.first.key] ??
-                                '💬',
-                            style: const TextStyle(fontSize: 20),
-                          ),
+                          Text(MoodAnalysis.categoryEmoji[sortedCategories.first.key] ?? '💬', style: const TextStyle(fontSize: 20)),
                           const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              advice,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: adviceColor,
-                                height: 1.6,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                          ),
+                          Expanded(child: Text(advice, style: TextStyle(fontSize: 13, color: adviceColor, height: 1.6, fontStyle: FontStyle.italic))),
                         ],
                       ),
                     ),
@@ -445,79 +355,50 @@ class _StatsScreenState extends State<StatsScreen> {
 
   Color _categoryColor(MoodCategory cat) {
     switch (cat) {
-      case MoodCategory.positive:
-        return Colors.green.shade400;
-      case MoodCategory.calm:
-        return Colors.blue.shade400;
-      case MoodCategory.melancholic:
-        return Colors.blueGrey.shade400;
-      case MoodCategory.tense:
-        return Colors.deepOrange.shade400;
-      case MoodCategory.exhausted:
-        return Colors.grey.shade400;
+      case MoodCategory.positive: return Colors.green.shade400;
+      case MoodCategory.calm: return Colors.blue.shade400;
+      case MoodCategory.melancholic: return Colors.blueGrey.shade400;
+      case MoodCategory.tense: return Colors.deepOrange.shade400;
+      case MoodCategory.exhausted: return Colors.grey.shade400;
     }
   }
 
-  Widget _buildMoodCalendar(List<DiaryEntry> entries) {
+  Widget _buildMoodCalendar(List<DiaryEntry> entries, Map<String, String> t) {
     final now = DateTime.now();
     final daysInMonth = DateUtils.getDaysInMonth(now.year, now.month);
     final firstDay = DateTime(now.year, now.month, 1);
 
     final dayMoods = <int, String>{};
     for (final entry in entries) {
-      if (entry.createdAt.year == now.year &&
-          entry.createdAt.month == now.month) {
+      if (entry.createdAt.year == now.year && entry.createdAt.month == now.month) {
         dayMoods[entry.createdAt.day] = entry.emoji;
       }
     }
 
+    final weekDayLabels = t['week_days_short']!.split(',');
+    final months = t['months_long']!.split(',');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(title: 'CALENDARIO DE HUMOR'),
+        _SectionTitle(title: t['mood_calendar']!),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-          ),
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
           child: Column(
             children: [
-              Text(
-                _monthName(now.month),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryDeep,
-                ),
-              ),
+              Text(months[now.month - 1], style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryDeep)),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: ['L', 'M', 'X', 'J', 'V', 'S', 'D']
-                    .map((d) => Text(
-                          d,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textMuted,
-                          ),
-                        ))
-                    .toList(),
+                children: weekDayLabels.map((d) => Text(d, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textMuted))).toList(),
               ),
               const SizedBox(height: 8),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  mainAxisSpacing: 4,
-                  crossAxisSpacing: 4,
-                  childAspectRatio: 1.2,
-                ),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 4, crossAxisSpacing: 4, childAspectRatio: 1.2),
                 itemCount: (firstDay.weekday - 1) + daysInMonth,
                 itemBuilder: (context, index) {
                   final dayOffset = index - (firstDay.weekday - 1);
@@ -528,28 +409,14 @@ class _StatsScreenState extends State<StatsScreen> {
 
                   return Container(
                     decoration: BoxDecoration(
-                      color: isToday
-                          ? AppColors.primary.withOpacity(0.15)
-                          : AppColors.primaryLight,
+                      color: isToday ? AppColors.primary.withOpacity(0.15) : AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isToday
-                            ? AppColors.primary
-                            : Colors.transparent,
-                        width: 1.5,
-                      ),
+                      border: Border.all(color: isToday ? AppColors.primary : Colors.transparent, width: 1.5),
                     ),
                     child: Center(
                       child: emoji != null
-                          ? Text(emoji,
-                              style: const TextStyle(fontSize: 14))
-                          : Text(
-                              '$day',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
+                          ? Text(emoji, style: const TextStyle(fontSize: 14))
+                          : Text('$day', style: const TextStyle(fontSize: 10, color: AppColors.textMuted)),
                     ),
                   );
                 },
@@ -561,10 +428,9 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildHabitStats(HabitProvider habits) {
+  Widget _buildHabitStats(HabitProvider habits, Map<String, String> t) {
     if (habits.habits.isEmpty) {
-      return _buildEmptySection(
-          'HÁBITOS', '💪', 'Creá hábitos para ver tu progreso');
+      return _buildEmptySection(t['habits_section']!, '💪', t['habits_empty_progress']!);
     }
 
     final now = DateTime.now();
@@ -573,20 +439,16 @@ class _StatsScreenState extends State<StatsScreen> {
       return DateTime(day.year, day.month, day.day);
     });
 
-    final dayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    final weekDayLabels = t['week_days_short']!.split(',');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(title: 'HÁBITOS — ÚLTIMOS 7 DÍAS'),
+        _SectionTitle(title: t['habits_last7']!),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-          ),
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
           child: SizedBox(
             height: 120,
             child: BarChart(
@@ -595,30 +457,17 @@ class _StatsScreenState extends State<StatsScreen> {
                 maxY: habits.habits.length.toDouble(),
                 barTouchData: BarTouchData(enabled: false),
                 titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  rightTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  topTitles: AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (value, meta) {
                         final index = value.toInt();
-                        if (index < 0 || index >= 7)
-                          return const SizedBox();
+                        if (index < 0 || index >= 7) return const SizedBox();
                         final day = last7Days[index];
-                        return Text(
-                          dayLabels[day.weekday - 1],
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
-                        );
+                        return Text(weekDayLabels[day.weekday - 1], style: const TextStyle(fontSize: 11, color: AppColors.textMuted));
                       },
                     ),
                   ),
@@ -627,12 +476,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 borderData: FlBorderData(show: false),
                 barGroups: List.generate(7, (i) {
                   final day = last7Days[i];
-                  final completed = habits.habits
-                      .where((h) => h.completedDates.any((d) =>
-                          d.year == day.year &&
-                          d.month == day.month &&
-                          d.day == day.day))
-                      .length;
+                  final completed = habits.habits.where((h) => h.completedDates.any((d) => d.year == day.year && d.month == day.month && d.day == day.day)).length;
                   return BarChartGroupData(
                     x: i,
                     barRods: [
@@ -641,11 +485,7 @@ class _StatsScreenState extends State<StatsScreen> {
                         color: AppColors.primary,
                         width: 14,
                         borderRadius: BorderRadius.circular(6),
-                        backDrawRodData: BackgroundBarChartRodData(
-                          show: true,
-                          toY: habits.habits.length.toDouble(),
-                          color: AppColors.primaryLight,
-                        ),
+                        backDrawRodData: BackgroundBarChartRodData(show: true, toY: habits.habits.length.toDouble(), color: AppColors.primaryLight),
                       ),
                     ],
                   );
@@ -658,52 +498,27 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildHistory(List<DiaryEntry> entries, List<TaskModel> tasks,
-      HabitProvider habits) {
-    final maxStreak = habits.habits.isNotEmpty
-        ? habits.habits
-            .map((h) => h.streak)
-            .reduce((a, b) => a > b ? a : b)
-        : 0;
+  Widget _buildHistory(List<DiaryEntry> entries, List<TaskModel> tasks, HabitProvider habits, Map<String, String> t) {
+    final maxStreak = habits.habits.isNotEmpty ? habits.habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b) : 0;
     final completedTasks = tasks.where((t) => t.isCompleted).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(title: 'HISTORIAL TOTAL'),
+        _SectionTitle(title: t['total_history']!),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-          ),
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
           child: Column(
             children: [
-              _HistoryRow(
-                emoji: '📖',
-                label: 'Entradas del diario',
-                value: '${entries.length}',
-              ),
+              _HistoryRow(emoji: '📖', label: t['diary_entries']!, value: '${entries.length}'),
               const Divider(height: 20),
-              _HistoryRow(
-                emoji: '✅',
-                label: 'Tareas completadas',
-                value: '$completedTasks',
-              ),
+              _HistoryRow(emoji: '✅', label: t['completed_tasks_total']!, value: '$completedTasks'),
               const Divider(height: 20),
-              _HistoryRow(
-                emoji: '🔥',
-                label: 'Racha más larga',
-                value: '$maxStreak días',
-              ),
+              _HistoryRow(emoji: '🔥', label: t['longest_streak']!, value: '$maxStreak ${t['days']!}'),
               const Divider(height: 20),
-              _HistoryRow(
-                emoji: '💪',
-                label: 'Hábitos creados',
-                value: '${habits.habits.length}',
-              ),
+              _HistoryRow(emoji: '💪', label: t['habits_created']!, value: '${habits.habits.length}'),
             ],
           ),
         ),
@@ -720,36 +535,17 @@ class _StatsScreenState extends State<StatsScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-          ),
+          decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
           child: Column(
             children: [
               Text(emoji, style: const TextStyle(fontSize: 32)),
               const SizedBox(height: 8),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textMuted,
-                ),
-              ),
+              Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
             ],
           ),
         ),
       ],
     );
-  }
-
-  String _monthName(int month) {
-    const months = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ];
-    return months[month - 1];
   }
 }
 
@@ -759,63 +555,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.bold,
-        color: AppColors.textMuted,
-        letterSpacing: 1,
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String emoji;
-  final String value;
-  final String label;
-  final Color color;
-
-  const _StatCard({
-    required this.emoji,
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 28)),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textMuted,
-            ),
-          ),
-        ],
-      ),
-    );
+    return Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMuted, letterSpacing: 1));
   }
 }
 
@@ -824,11 +564,7 @@ class _HistoryRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _HistoryRow({
-    required this.emoji,
-    required this.label,
-    required this.value,
-  });
+  const _HistoryRow({required this.emoji, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -836,23 +572,8 @@ class _HistoryRow extends StatelessWidget {
       children: [
         Text(emoji, style: const TextStyle(fontSize: 20)),
         const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: AppColors.primary,
-          ),
-        ),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary))),
+        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary)),
       ],
     );
   }
@@ -863,11 +584,7 @@ class _FilterButton extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _FilterButton({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _FilterButton({required this.label, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -877,20 +594,8 @@ class _FilterButton extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: isSelected ? Colors.white : AppColors.primary,
-              ),
-            ),
-          ),
+          decoration: BoxDecoration(color: isSelected ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(10)),
+          child: Center(child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isSelected ? Colors.white : AppColors.primary))),
         ),
       ),
     );
