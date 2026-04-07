@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/reminder_model.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/language_provider.dart';
+import '../../../core/constants/app_translations.dart';
 
 class ReminderCard extends StatelessWidget {
   final ReminderModel reminder;
@@ -8,16 +11,11 @@ class ReminderCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  const ReminderCard({
-    super.key,
-    required this.reminder,
-    required this.onToggle,
-    required this.onEdit,
-    required this.onDelete,
-  });
+  const ReminderCard({super.key, required this.reminder, required this.onToggle, required this.onEdit, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
     final isCompleted = reminder.isCompleted;
     final isPast = reminder.isPast;
     final isUpcoming = reminder.isUpcoming;
@@ -37,15 +35,11 @@ class ReminderCard extends StatelessWidget {
     }
 
     return GestureDetector(
-      onLongPress: () => _showOptions(context),
+      onLongPress: () => _showOptions(context, t),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor),
-        ),
+        decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: borderColor)),
         child: Row(
           children: [
             GestureDetector(
@@ -57,14 +51,9 @@ class ReminderCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isCompleted ? AppColors.gold : Colors.transparent,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isCompleted ? AppColors.gold : AppColors.border,
-                    width: 2,
-                  ),
+                  border: Border.all(color: isCompleted ? AppColors.gold : AppColors.border, width: 2),
                 ),
-                child: isCompleted
-                    ? const Icon(Icons.check, color: Colors.white, size: 16)
-                    : null,
+                child: isCompleted ? const Icon(Icons.check, color: Colors.white, size: 16) : null,
               ),
             ),
             const SizedBox(width: 12),
@@ -79,12 +68,8 @@ class ReminderCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: isCompleted
-                          ? AppColors.textMuted
-                          : AppColors.textPrimary,
-                      decoration: isCompleted
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
+                      color: isCompleted ? AppColors.textMuted : AppColors.textPrimary,
+                      decoration: isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -92,14 +77,8 @@ class ReminderCard extends StatelessWidget {
                     reminder.timeLabel,
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight: isUpcoming && !isCompleted
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                      color: isPast && !isCompleted
-                          ? Colors.red.shade400
-                          : isUpcoming && !isCompleted
-                              ? AppColors.gold
-                              : AppColors.textMuted,
+                      fontWeight: isUpcoming && !isCompleted ? FontWeight.bold : FontWeight.normal,
+                      color: isPast && !isCompleted ? Colors.red.shade400 : isUpcoming && !isCompleted ? AppColors.gold : AppColors.textMuted,
                     ),
                   ),
                 ],
@@ -107,20 +86,9 @@ class ReminderCard extends StatelessWidget {
             ),
             if (isUpcoming && !isCompleted)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.gold.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  'Pronto',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.gold,
-                  ),
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: AppColors.gold.withOpacity(0.15), borderRadius: BorderRadius.circular(10)),
+                child: Text(t['soon']!, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.gold)),
               ),
           ],
         ),
@@ -128,44 +96,26 @@ class ReminderCard extends StatelessWidget {
     );
   }
 
-  void _showOptions(BuildContext context) {
+  void _showOptions(BuildContext context, Map<String, String> t) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 8),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 16),
             ListTile(
-              leading:
-                  const Icon(Icons.edit_outlined, color: AppColors.primary),
-              title: const Text('Editar recordatorio'),
-              onTap: () {
-                Navigator.pop(context);
-                onEdit();
-              },
+              leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              title: Text(t['edit_reminder']!),
+              onTap: () { Navigator.pop(context); onEdit(); },
             ),
             ListTile(
-              leading:
-                  Icon(Icons.delete_outline, color: Colors.red.shade400),
-              title: Text('Eliminar recordatorio',
-                  style: TextStyle(color: Colors.red.shade400)),
-              onTap: () {
-                Navigator.pop(context);
-                onDelete();
-              },
+              leading: Icon(Icons.delete_outline, color: Colors.red.shade400),
+              title: Text(t['delete_reminder_title']!, style: TextStyle(color: Colors.red.shade400)),
+              onTap: () { Navigator.pop(context); onDelete(); },
             ),
             const SizedBox(height: 8),
           ],

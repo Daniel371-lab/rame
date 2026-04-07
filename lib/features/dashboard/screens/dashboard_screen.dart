@@ -564,77 +564,52 @@ class _DashboardTaskCard extends StatelessWidget {
 
   Color get _priorityColor {
     switch (task.priority) {
-      case TaskPriority.high:
-        return AppColors.priorityHigh;
-      case TaskPriority.medium:
-        return AppColors.priorityMedium;
-      case TaskPriority.low:
-        return AppColors.priorityLow;
+      case TaskPriority.high: return AppColors.priorityHigh;
+      case TaskPriority.medium: return AppColors.priorityMedium;
+      case TaskPriority.low: return AppColors.priorityLow;
     }
   }
 
   Color get _priorityBgColor {
     switch (task.priority) {
-      case TaskPriority.high:
-        return AppColors.priorityHighBg;
-      case TaskPriority.medium:
-        return AppColors.priorityMediumBg;
-      case TaskPriority.low:
-        return AppColors.priorityLowBg;
+      case TaskPriority.high: return AppColors.priorityHighBg;
+      case TaskPriority.medium: return AppColors.priorityMediumBg;
+      case TaskPriority.low: return AppColors.priorityLowBg;
+    }
+  }
+
+  String _priorityLabel(Map<String, String> t) {
+    switch (task.priority) {
+      case TaskPriority.high: return t['priority_high']!;
+      case TaskPriority.medium: return t['priority_medium']!;
+      case TaskPriority.low: return t['priority_low']!;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Row(
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: _priorityColor, shape: BoxShape.circle),
-          ),
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: _priorityColor, shape: BoxShape.circle)),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              task.title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(task.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: _priorityBgColor,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              task.priority.label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: _priorityColor,
-              ),
-            ),
+            decoration: BoxDecoration(color: _priorityBgColor, borderRadius: BorderRadius.circular(20)),
+            child: Text(_priorityLabel(t), style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: _priorityColor)),
           ),
         ],
       ),
