@@ -6,7 +6,7 @@ const Map<String, Map<String, String>> appTranslations = {
     'auto_delete': 'Borrado automático del diario',
     'no_ads': '6 horas sin anuncios',
     'donate': 'Donar',
-    'rate_app': 'Calificá la app',
+    'rate_app': 'Califica la app',
     'share_app': 'Compartir Ramé',
     'about': 'Acerca de',
     'change_password': 'Cambiar contraseña',
