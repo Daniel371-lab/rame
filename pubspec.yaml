@@ -93,4 +93,4 @@ flutter:
     - assets/images/diary.jpg
     - assets/images/task.jpg
     - assets/images/notes.jpg
-  - assets/images/ramelogo.png
+    - assets/images/ramelogo.png
