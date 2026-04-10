@@ -60,8 +60,11 @@ class AboutScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const Spacer(),
-            const Text('🦋', style: TextStyle(fontSize: 40)),
+            const Spacer(),Image.asset(
+              'assets/images/ramelogo.png',
+              width: 60,
+              height: 60,
+            ),
             const SizedBox(height: 12),
             Text(t['made_with_love']!, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 24),
