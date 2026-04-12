@@ -22,21 +22,24 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final List<_OnboardingPage> _pages = [
     _OnboardingPage(
       image: 'assets/images/diary.jpg',
+      emoji: '📖',
       title: 'Escribe tus ideas',
       subtitle:
-          'Tu diario personal, seguro y siempre contigo. Expresa tus pensamientos con total libertad.',
+          'Tu diario personal, seguro y siempre contigo. Expresá tus pensamientos con total libertad.',
     ),
     _OnboardingPage(
       image: 'assets/images/task.jpg',
+      emoji: '✅',
       title: 'Controlá tus tareas',
       subtitle:
-          'Organiza todo lo que tienes pendiente. Con prioridades, fechas y subtareas para no perder nada.',
+          'Organizá todo lo que tenés pendiente. Con prioridades, fechas y subtareas para no perder nada.',
     ),
     _OnboardingPage(
       image: 'assets/images/notes.jpg',
+      emoji: '🎯',
       title: 'Visualizá tus metas',
       subtitle:
-          'Convierte tus sueños en pasos concretos. Sigue tu progreso y celebra cada logro.',
+          'Convertí tus sueños en pasos concretos. Seguí tu progreso y celebrá cada logro.',
     ),
   ];
 
@@ -327,7 +330,7 @@ class _OnboardingPage {
 
   const _OnboardingPage({
     required this.image,
-    this.emoji,
+    required this.emoji,
     required this.title,
     required this.subtitle,
   });
