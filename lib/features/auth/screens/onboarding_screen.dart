@@ -327,7 +327,7 @@ class _OnboardingPage {
 
   const _OnboardingPage({
     required this.image,
-    required this.emoji,
+    this.emoji,
     required this.title,
     required this.subtitle,
   });
