@@ -77,7 +77,7 @@ class _AppDrawerState extends State<AppDrawer> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 t['no_ads_description']!,
                 style: TextStyle(
                     fontSize: 13, color: AppColors.textMuted),
@@ -119,7 +119,7 @@ class _AppDrawerState extends State<AppDrawer> {
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context)
                                 .showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(t['ad_free_activated']!)),
                             );
                           }
