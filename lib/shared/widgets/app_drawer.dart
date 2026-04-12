@@ -11,6 +11,7 @@ import '../../core/constants/app_translations.dart';
 import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/notifications_screen.dart';
+import '../../core/services/ad_service.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -59,6 +60,84 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
           ),
         ],
+      ),
+    );
+  }
+  
+  Future<void> _showAdFreeDialog(BuildContext context) async {
+    int rewardsEarned = 0;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20)),
+          title: Text (
+		  t['no_ads']!,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                t['no_ads_description']!,
+                style: TextStyle(
+                    fontSize: 13, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 20),
+              LinearProgressIndicator(
+                value: rewardsEarned / 2,
+                backgroundColor: AppColors.border,
+                valueColor: const AlwaysStoppedAnimation(
+                    AppColors.primary),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                t['ads_watched']!.replaceAll('{count}', '$rewardsEarned'),
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textMuted),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text( t['cancel']!,
+                  style: TextStyle(color: AppColors.textMuted)),
+            ),
+            TextButton(
+              onPressed: rewardsEarned >= 2
+                  ? null
+                  : () async {
+                      final rewarded =
+                          await AdService().showRewarded();
+                      if (rewarded) {
+                        setDialogState(
+                            () => rewardsEarned++);
+                        if (rewardsEarned >= 2) {
+                          await AdService().setAdFree(6);
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    t['ad_free_activated']!
+                              ),
+                            );
+                          }
+                        }
+                      }
+                    },
+              child: Text(
+                rewardsEarned >= 2 ? t['done']! : t['watch_ad']!,
+                style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -306,16 +385,13 @@ class _AppDrawerState extends State<AppDrawer> {
                     onTap: () => _showDiaryAutoDeleteDialog(context, t),
                   ),
                   const Divider(indent: 16, endIndent: 16),
-                  _SectionLabel(title: t['community']!),
-                  _DrawerItem(
+                  _SectionLabel(title: t['community']!),                 
+				  _DrawerItem(
                     icon: Icons.card_giftcard_outlined,
                     title: t['no_ads']!,
-                    badge: t['coming_soon']!,
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('${t['coming_soon']!} 🎁')),
-                      );
+                      await _showAdFreeDialog(context);
                     },
                   ),
                   _DrawerItem(

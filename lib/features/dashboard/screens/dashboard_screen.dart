@@ -15,6 +15,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/services/firestore_service.dart';
 import '../../../core/providers/language_provider.dart';
 import '../../../core/constants/app_translations.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../../../core/services/ad_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   final VoidCallback? onGoToDiary;
@@ -127,7 +129,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: PageView(
                       controller: _carouselController,
                       children: [
-                        _CarouselCard(
+                        _CarouselCard(    
                           title: t['diary']!,
                           subtitle: t['diary_subtitle']!,
                           image: 'assets/images/diary.jpg',
@@ -148,7 +150,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+                  const _BannerAdWidget(),
+                  const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -156,7 +160,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            t['my_habits_today']!,
+                  t['my_habits_today']!,
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
@@ -615,4 +619,41 @@ class _DashboardTaskCard extends StatelessWidget {
       ),
     );
   }
+  
+  class _BannerAdWidget extends StatefulWidget {
+  const _BannerAdWidget();
+
+  @override
+  State<_BannerAdWidget> createState() => _BannerAdWidgetState();
+}
+
+class _BannerAdWidgetState extends State<_BannerAdWidget> {
+  BannerAd? _banner;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _banner = AdService().createBanner()
+      ..load().then((_) {
+        if (mounted) setState(() => _loaded = true);
+      });
+  }
+
+  @override
+  void dispose() {
+    _banner?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded || _banner == null) return const SizedBox.shrink();
+    return SizedBox(
+      width: _banner!.size.width.toDouble(),
+      height: _banner!.size.height.toDouble(),
+      child: AdWidget(ad: _banner!),
+    );
+  }
+}
 }

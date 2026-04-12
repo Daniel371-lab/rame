@@ -16,6 +16,7 @@ import 'core/providers/language_provider.dart';
 import 'core/constants/app_translations.dart';
 import 'shared/widgets/app_drawer.dart';
 import 'features/habits/widgets/missed_habits_dialog.dart';
+import 'core/services/ad_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -85,8 +86,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _navigateTo(Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  Future<void> _navigateTo(Widget screen) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => screen),
+    );
+    await AdService().showInterstitialIfNeeded();
   }
 
   @override
