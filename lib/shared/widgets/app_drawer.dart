@@ -64,7 +64,7 @@ class _AppDrawerState extends State<AppDrawer> {
     );
   }
   
-  Future<void> _showAdFreeDialog(BuildContext context) async {
+  Future<void> _showAdFreeDialog(BuildContext context, Map<String, String> t) async {
     int rewardsEarned = 0;
     showDialog(
       context: context,
@@ -73,8 +73,7 @@ class _AppDrawerState extends State<AppDrawer> {
         builder: (context, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20)),
-          title: Text (
-		  t['no_ads']!,
+          title: Text(t['no_ads']!),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -121,9 +120,7 @@ class _AppDrawerState extends State<AppDrawer> {
                             ScaffoldMessenger.of(context)
                                 .showSnackBar(
                               const SnackBar(
-                                content: Text(
-                                    t['ad_free_activated']!
-                              ),
+                                content: Text(t['ad_free_activated']!)),
                             );
                           }
                         }
@@ -391,7 +388,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     title: t['no_ads']!,
                     onTap: () async {
                       Navigator.pop(context);
-                      await _showAdFreeDialog(context);
+                      await _showAdFreeDialog(context, t);
                     },
                   ),
                   _DrawerItem(

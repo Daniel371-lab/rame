@@ -619,6 +619,7 @@ class _DashboardTaskCard extends StatelessWidget {
       ),
     );
   }
+  }
   
   class _BannerAdWidget extends StatefulWidget {
   const _BannerAdWidget();
@@ -655,5 +656,4 @@ class _BannerAdWidgetState extends State<_BannerAdWidget> {
       child: AdWidget(ad: _banner!),
     );
   }
-}
 }

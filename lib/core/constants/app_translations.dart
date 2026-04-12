@@ -208,7 +208,7 @@ const Map<String, Map<String, String>> appTranslations = {
 'habit_pick_day': 'Elige al menos un día',
 'notifications_note': 'Las notificaciones se activarán cuando conectemos Firebase.',
   'breathe_in': 'Inhala',
-'breathe_out': 'Exhala,
+'breathe_out': 'Exhala',
 'hold': 'Reten',
 'breathing_square': 'Respiración cuadrada',
 'breathing_478': 'Respiración 4-7-8',
