@@ -350,6 +350,7 @@ class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
       ],
     );
   }
+  }
 class _OnboardingPage {
   final String image;
   final String title;
