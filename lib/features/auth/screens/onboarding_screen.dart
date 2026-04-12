@@ -22,24 +22,27 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final List<_OnboardingPage> _pages = [
     _OnboardingPage(
       image: 'assets/images/diary.jpg',
-      emoji: '📖',
       title: 'Escribe tus ideas',
       subtitle:
           'Tu diario personal, seguro y siempre contigo. Expresá tus pensamientos con total libertad.',
     ),
     _OnboardingPage(
       image: 'assets/images/task.jpg',
-      emoji: '✅',
       title: 'Controlá tus tareas',
       subtitle:
           'Organizá todo lo que tenés pendiente. Con prioridades, fechas y subtareas para no perder nada.',
     ),
     _OnboardingPage(
       image: 'assets/images/notes.jpg',
-      emoji: '🎯',
       title: 'Visualizá tus metas',
       subtitle:
           'Convertí tus sueños en pasos concretos. Seguí tu progreso y celebrá cada logro.',
+    ),
+    _OnboardingPage(
+      image: 'assets/images/splash.jpg',
+      title: 'RAMÉ',
+      subtitle: 'Encuentra paz dentro del caos',
+      isFinal: true,
     ),
   ];
 
@@ -114,20 +117,34 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     page.image,
                     fit: BoxFit.cover,
                   ),
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withOpacity(0.1),
-                          Colors.black.withOpacity(0.5),
-                          Colors.black.withOpacity(0.92),
-                        ],
-                        stops: const [0.0, 0.5, 1.0],
+                  if (!page.isFinal)
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withOpacity(0.1),
+                            Colors.black.withOpacity(0.5),
+                            Colors.black.withOpacity(0.92),
+                          ],
+                          stops: const [0.0, 0.5, 1.0],
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.black.withOpacity(0.45),
+                            Colors.transparent,
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                 ],
               );
             },
@@ -277,27 +294,40 @@ class _AnimatedFeatureItem extends StatefulWidget {
 
 class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
   @override
+  @override
   Widget build(BuildContext context) {
+    if (widget.page.isFinal) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.page.title,
+            style: const TextStyle(
+              fontSize: 52,
+              fontWeight: FontWeight.bold,
+              color: AppColors.gold,
+              letterSpacing: 10,
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            "'${widget.page.subtitle}'",
+            style: TextStyle(
+              fontSize: 22,
+              color: Colors.white.withOpacity(0.9),
+              height: 1.4,
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w300,
+            ),
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-                color: Colors.white.withOpacity(0.2)),
-          ),
-          child: Center(
-            child: Text(
-              widget.page.emoji,
-              style: const TextStyle(fontSize: 28),
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
         Text(
           widget.page.title,
           style: const TextStyle(
@@ -320,18 +350,16 @@ class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
       ],
     );
   }
-}
-
 class _OnboardingPage {
   final String image;
-  final String emoji;
   final String title;
   final String subtitle;
+  final bool isFinal;
 
   const _OnboardingPage({
     required this.image,
-    required this.emoji,
     required this.title,
     required this.subtitle,
+    this.isFinal = false,
   });
 }
