@@ -151,7 +151,7 @@ class DiaryThemes {
       textColor: Color(0xFFE1BEE7),
       textFieldColor: Color(0x4412005E),
       isPremium: true,
-      assetImage: 'assets/diary_themes/cosmos.jpg',
+      assetImage: 'assets/diary_themes/cosmos.webp',
     ),
     DiaryTheme(
       id: 'premium_auroraboreal',
@@ -161,7 +161,7 @@ class DiaryThemes {
       textColor: Color(0xFFE0F7FA),
       textFieldColor: Color(0x4400695C),
       isPremium: true,
-      assetImage: 'assets/diary_themes/auroraboreal.jpg',
+      assetImage: 'assets/diary_themes/auroraboreal.webp',
     ),
     DiaryTheme(
       id: 'premium_sunset',
@@ -171,7 +171,7 @@ class DiaryThemes {
       textColor: Color(0xFFFCE4EC),
       textFieldColor: Color(0x44880E4F),
       isPremium: true,
-      assetImage: 'assets/diary_themes/sunset.jpg',
+      assetImage: 'assets/diary_themes/sunset.webp',
     ),
     DiaryTheme(
       id: 'premium_atardecer',
@@ -181,7 +181,7 @@ class DiaryThemes {
       textColor: Color(0xFF4E342E),
       textFieldColor: Color(0x44FFF8E1),
       isPremium: true,
-      assetImage: 'assets/diary_themes/atardecer.jpg',
+      assetImage: 'assets/diary_themes/atardecer.webp',
     ),
     DiaryTheme(
       id: 'premium_bosque',
@@ -191,7 +191,7 @@ class DiaryThemes {
       textColor: Color(0xFFE8F5E9),
       textFieldColor: Color(0x44388E3C),
       isPremium: true,
-      assetImage: 'assets/diary_themes/bosque.jpg',
+      assetImage: 'assets/diary_themes/bosque.webp',
     ),
     DiaryTheme(
       id: 'premium_invierno',
@@ -201,7 +201,7 @@ class DiaryThemes {
       textColor: Color(0xFF0D47A1),
       textFieldColor: Color(0x44BBDEFB),
       isPremium: true,
-      assetImage: 'assets/diary_themes/invierno.jpg',
+      assetImage: 'assets/diary_themes/invierno.webp',
     ),
     DiaryTheme(
       id: 'premium_minimalista',
@@ -211,7 +211,7 @@ class DiaryThemes {
       textColor: Color(0xFF212121),
       textFieldColor: Color(0x44FFFFFF),
       isPremium: true,
-      assetImage: 'assets/diary_themes/minimalista.jpg',
+      assetImage: 'assets/diary_themes/minimalista.webp',
     ),
     DiaryTheme(
       id: 'premium_otono',
@@ -221,7 +221,7 @@ class DiaryThemes {
       textColor: Color(0xFF4E342E),
       textFieldColor: Color(0x44FFF8E1),
       isPremium: true,
-      assetImage: 'assets/diary_themes/otono.jpg',
+      assetImage: 'assets/diary_themes/otono.webp',
     ),
     DiaryTheme(
       id: 'premium_pink',
@@ -231,7 +231,7 @@ class DiaryThemes {
       textColor: Color(0xFF880E4F),
       textFieldColor: Color(0x44FCE4EC),
       isPremium: true,
-      assetImage: 'assets/diary_themes/Pink.jpg',
+      assetImage: 'assets/diary_themes/Pink.webp',
     ),
     DiaryTheme(
       id: 'premium_skyline',
@@ -241,7 +241,7 @@ class DiaryThemes {
       textColor: Color(0xFFE8EAF6),
       textFieldColor: Color(0x441A237E),
       isPremium: true,
-      assetImage: 'assets/diary_themes/skyline.jpg',
+      assetImage: 'assets/diary_themes/skyline.webp',
     ),
     DiaryTheme(
       id: 'premium_acuarela',
@@ -251,7 +251,7 @@ class DiaryThemes {
       textColor: Color(0xFF4A148C),
       textFieldColor: Color(0x44E1F5FE),
       isPremium: true,
-      assetImage: 'assets/diary_themes/acuarela.jpg',
+      assetImage: 'assets/diary_themes/acuarela.webp',
     ),
     DiaryTheme(
       id: 'premium_vintage',
@@ -261,7 +261,7 @@ class DiaryThemes {
       textColor: Color(0xFF3E2723),
       textFieldColor: Color(0x44EFEBE9),
       isPremium: true,
-      assetImage: 'assets/diary_themes/vintage.jpg',
+      assetImage: 'assets/diary_themes/vintage.webp',
     ),
   ];
 

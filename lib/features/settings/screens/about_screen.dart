@@ -61,7 +61,7 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
             const Spacer(),Image.asset(
-              'assets/images/ramelogo.png',
+              'assets/images/ramelogo.webp',
               width: 60,
               height: 60,
             ),

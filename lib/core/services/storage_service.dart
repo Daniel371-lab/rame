@@ -28,7 +28,7 @@ class StorageService {
       if (uid == null) return null;
 
       final tempDir = await getTemporaryDirectory();
-      final targetPath = '${tempDir.path}/profile_$uid.jpg';
+      final targetPath = '${tempDir.path}/profile_$uid.webp';
 
       final compressed = await FlutterImageCompress.compressAndGetFile(
         picked.path,
@@ -41,7 +41,7 @@ class StorageService {
 
       if (compressed == null) return null;
 
-      final ref = _storage.ref().child('profile_photos/$uid.jpg');
+      final ref = _storage.ref().child('profile_photos/$uid.webp');
       await ref.putFile(File(compressed.path));
       final url = await ref.getDownloadURL();
       return url;
@@ -54,7 +54,7 @@ class StorageService {
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
-      await _storage.ref().child('profile_photos/$uid.jpg').delete();
+      await _storage.ref().child('profile_photos/$uid.webp').delete();
     } catch (_) {}
   }
 }

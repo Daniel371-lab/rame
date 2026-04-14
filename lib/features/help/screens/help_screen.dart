@@ -18,8 +18,8 @@ class _HelpScreenState extends State<HelpScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    precacheImage(const AssetImage('assets/images/Dia.jpg'), context);
-    precacheImage(const AssetImage('assets/images/noche.jpg'), context);
+    precacheImage(const AssetImage('assets/images/Dia.webp'), context);
+    precacheImage(const AssetImage('assets/images/noche.webp'), context);
   }
 
   @override

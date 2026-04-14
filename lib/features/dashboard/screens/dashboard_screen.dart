@@ -132,19 +132,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         _CarouselCard(    
                           title: t['diary']!,
                           subtitle: t['diary_subtitle']!,
-                          image: 'assets/images/diary.jpg',
+                          image: 'assets/images/diary.webp',
                           onTap: () => widget.onGoToDiary?.call(),
                         ),
                         _CarouselCard(
                           title: t['tasks']!,
                           subtitle: t['tasks_subtitle']!,
-                          image: 'assets/images/task.jpg',
+                          image: 'assets/images/task.webp',
                           onTap: () => widget.onGoToTasks?.call(),
                         ),
                         _CarouselCard(
                           title: t['goals']!,
                           subtitle: t['goals_subtitle']!,
-                          image: 'assets/images/notes.jpg',
+                          image: 'assets/images/notes.webp',
                           onTap: () => widget.onGoToGoals?.call(),
                         ),
                       ],

@@ -21,25 +21,25 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   final List<_OnboardingPage> _pages = [
     _OnboardingPage(
-      image: 'assets/images/diary.jpg',
+      image: 'assets/images/diary.webp',
       title: 'Escribe tus ideas',
       subtitle:
           'Tu diario personal, seguro y siempre contigo. Expresá tus pensamientos con total libertad.',
     ),
     _OnboardingPage(
-      image: 'assets/images/task.jpg',
+      image: 'assets/images/task.webp',
       title: 'Controlá tus tareas',
       subtitle:
           'Organizá todo lo que tenés pendiente. Con prioridades, fechas y subtareas para no perder nada.',
     ),
     _OnboardingPage(
-      image: 'assets/images/notes.jpg',
+      image: 'assets/images/notes.webp',
       title: 'Visualizá tus metas',
       subtitle:
           'Convertí tus sueños en pasos concretos. Seguí tu progreso y celebrá cada logro.',
     ),
     _OnboardingPage(
-      image: 'assets/images/splash.jpg',
+      image: 'assets/images/splash.webp',
       title: 'RAMÉ',
       subtitle: 'Encuentra paz dentro del caos',
       isFinal: true,

@@ -35,18 +35,18 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/diary_themes/acuarela.jpg
-    - assets/diary_themes/atardecer.jpg
-    - assets/diary_themes/auroraboreal.jpg
-    - assets/diary_themes/bosque.jpg
-    - assets/diary_themes/cosmos.jpg
-    - assets/diary_themes/invierno.jpg
-    - assets/diary_themes/minimalista.jpg
-    - assets/diary_themes/otono.jpg
-    - assets/diary_themes/Pink.jpg
-    - assets/diary_themes/skyline.jpg
-    - assets/diary_themes/sunset.jpg
-    - assets/diary_themes/vintage.jpg
+    - assets/diary_themes/acuarela.webp
+    - assets/diary_themes/atardecer.webp
+    - assets/diary_themes/auroraboreal.webp
+    - assets/diary_themes/bosque.webp
+    - assets/diary_themes/cosmos.webp
+    - assets/diary_themes/invierno.webp
+    - assets/diary_themes/minimalista.webp
+    - assets/diary_themes/otono.webp
+    - assets/diary_themes/Pink.webp
+    - assets/diary_themes/skyline.webp
+    - assets/diary_themes/sunset.webp
+    - assets/diary_themes/vintage.webp
     - assets/sounds/blanco.wav
     - assets/sounds/fuego.wav
     - assets/sounds/olas.wav
@@ -91,8 +91,8 @@ flutter:
     - assets/pets/pinguino.json
     - assets/pets/robot.json
     - assets/pets/tortuga.json
-    - assets/images/diary.jpg
-    - assets/images/task.jpg
-    - assets/images/notes.jpg
-    - assets/images/ramelogo.png
-    - assets/images/splash.jpg
+    - assets/images/diary.webp
+    - assets/images/task.webp
+    - assets/images/notes.webp
+    - assets/images/ramelogo.webp
+    - assets/images/splash.webp
