@@ -15,6 +15,7 @@ class AboutScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
+        elevation: 0, 
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
@@ -60,12 +61,7 @@ class AboutScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const Spacer(),Image.asset(
-              'assets/images/ramelogo.webp',
-              width: 60,
-              height: 60,
-            ),
-            const SizedBox(height: 12),
+            const Spacer(),
             Text(t['made_with_love']!, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 24),
           ],
