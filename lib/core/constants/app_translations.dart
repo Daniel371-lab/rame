@@ -276,7 +276,7 @@ const Map<String, Map<String, String>> appTranslations = {
 'sound_brown': 'Ruido Marrón',
 'sound_fan': 'Ventilador',
 'night_affirmations': 'Hoy hiciste lo mejor que pudiste. Eso es suficiente.|Mereces descansar. Tu cuerpo y tu mente lo necesitan.|Mañana es una nueva oportunidad. Por ahora, suelta.|Respira profundo. Estás a salvo. Todo está bien.|Fuiste valiente hoy. Cierra los ojos con paz.|El descanso también es productivo. Dormí tranquilo.|Sos más fuerte de lo que creés. Descansá en esa certeza.',
- 'version': 'Versión',(
+ 'version': 'Versión',
 'developed_by': 'Desarrollado por',
 'contact': 'Contacto',
 'made_with_love': 'Hecho con ❤️ para organizar tu vida',
