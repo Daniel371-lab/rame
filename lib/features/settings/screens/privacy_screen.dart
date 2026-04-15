@@ -32,7 +32,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     });
   }
 
-  // ==================== SECCIÓN DE BLOQUEO MEJORADA ====================
+  // ====================== TARJETA MEJORADA ======================
   Widget _buildLockSection({
     required String sectionTitle,
     required String lockTitle,
@@ -112,7 +112,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   activeTrackColor: colors.primaryLight,
                 ),
               ),
-
               if (enabled) ...[
                 const Divider(height: 1, indent: 24, endIndent: 24),
                 ListTile(
@@ -141,12 +140,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  // ==================== DIÁLOGOS (sin cambios en textos) ====================
-  // Mantengo exactamente las mismas claves que tenías
-
+  // ====================== CAMPO DE PIN ======================
   Widget _buildPinField(TextEditingController controller, String hint) {
     final colors = context.colors;
-
     return TextField(
       controller: controller,
       keyboardType: TextInputType.number,
@@ -173,6 +169,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
+  // ====================== DIÁLOGO: CREAR PIN ======================
   void _showSetPinDialog(String type, Map<String, String> t) {
     final pinController = TextEditingController();
     final confirmController = TextEditingController();
@@ -187,14 +184,15 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          backgroundColor: context.colors.surface,
           title: Text('${t['create']!} $title'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 isDiary ? t['pin_set_diary_desc']! : t['pin_set_app_desc']!,
-                style: TextStyle(fontSize: 13, color: AppColors.textMuted), // temporal, luego cambiamos
+                style: TextStyle(fontSize: 13, color: context.colors.textMuted),
               ),
               const SizedBox(height: 16),
               _buildPinField(pinController, 'PIN'),
@@ -202,14 +200,14 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               _buildPinField(confirmController, t['confirm_pin']!),
               if (error != null) ...[
                 const SizedBox(height: 8),
-                Text(error!, style: TextStyle(fontSize: 12, color: Colors.red.shade400)),
+                Text(error!, style: const TextStyle(fontSize: 12, color: Colors.red)),
               ],
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+              child: Text(t['cancel']!, style: TextStyle(color: context.colors.textMuted)),
             ),
             TextButton(
               onPressed: () async {
@@ -235,7 +233,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   );
                 }
               },
-              child: Text(t['save']!, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+              child: Text(t['save']!, style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -243,37 +241,162 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  // Los otros dos diálogos (_showDisablePinDialog y _showChangePinDialog) 
-  // los dejo igual por ahora para no equivocarme con las claves.
+  // ====================== DIÁLOGO: DESACTIVAR PIN ======================
+  void _showDisablePinDialog(String type, Map<String, String> t) {
+    final pinController = TextEditingController();
+    String? error;
+    final isDiary = type == 'diary';
+    final title = isDiary ? t['diary_pin_title']! : t['app_pin_title']!;
+    final pinKey = isDiary ? 'diary_pin' : 'app_pin';
+    final enabledKey = isDiary ? 'diary_lock_enabled' : 'app_lock_enabled';
 
-  // (Si querés, en el próximo paso te paso los 3 diálogos completos con context.colors)
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          backgroundColor: context.colors.surface,
+          title: Text('${t['disable']!} $title'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(t['pin_disable_desc']!, style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
+              const SizedBox(height: 16),
+              _buildPinField(pinController, t['current_pin']!),
+              if (error != null) ...[
+                const SizedBox(height: 8),
+                Text(error!, style: const TextStyle(fontSize: 12, color: Colors.red)),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t['cancel']!, style: TextStyle(color: context.colors.textMuted)),
+            ),
+            TextButton(
+              onPressed: () async {
+                final prefs = await SharedPreferences.getInstance();
+                final savedPin = prefs.getString(pinKey) ?? '';
+                if (pinController.text != savedPin) {
+                  setDialogState(() => error = t['wrong_pin']!);
+                  return;
+                }
+                await prefs.setBool(enabledKey, false);
+                await prefs.remove(pinKey);
+                if (mounted) {
+                  setState(() {
+                    if (isDiary) _diaryLockEnabled = false;
+                    else _appLockEnabled = false;
+                  });
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('$title ${t['deactivated']!}')),
+                  );
+                }
+              },
+              child: Text(t['disable']!, style: TextStyle(color: Colors.red.shade400, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ====================== DIÁLOGO: CAMBIAR PIN ======================
+  void _showChangePinDialog(String type, Map<String, String> t) {
+    final currentController = TextEditingController();
+    final newController = TextEditingController();
+    final confirmController = TextEditingController();
+    String? error;
+    final isDiary = type == 'diary';
+    final pinKey = isDiary ? 'diary_pin' : 'app_pin';
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          backgroundColor: context.colors.surface,
+          title: Text(t['change_pin']!),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildPinField(currentController, t['current_pin']!),
+              const SizedBox(height: 12),
+              _buildPinField(newController, t['new_pin']!),
+              const SizedBox(height: 12),
+              _buildPinField(confirmController, t['confirm_new_pin']!),
+              if (error != null) ...[
+                const SizedBox(height: 8),
+                Text(error!, style: const TextStyle(fontSize: 12, color: Colors.red)),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t['cancel']!, style: TextStyle(color: context.colors.textMuted)),
+            ),
+            TextButton(
+              onPressed: () async {
+                final prefs = await SharedPreferences.getInstance();
+                final savedPin = prefs.getString(pinKey) ?? '';
+                if (currentController.text != savedPin) {
+                  setDialogState(() => error = t['pin_current_wrong']!);
+                  return;
+                }
+                if (newController.text.length < 4) {
+                  setDialogState(() => error = t['pin_new_too_short']!);
+                  return;
+                }
+                if (newController.text != confirmController.text) {
+                  setDialogState(() => error = t['pin_no_match']!);
+                  return;
+                }
+                await prefs.setString(pinKey, newController.text);
+                if (mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(t['pin_changed']!)),
+                  );
+                }
+              },
+              child: Text(t['save']!, style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
-    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: colors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: context.colors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           t['privacy']!,
           style: TextStyle(
-            color: colors.textPrimary,
+            color: context.colors.textPrimary,
             fontWeight: FontWeight.w700,
             fontSize: 20,
           ),
         ),
       ),
       body: _loading
-          ? Center(child: CircularProgressIndicator(color: colors.primary))
+          ? Center(child: CircularProgressIndicator(color: context.colors.primary))
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
               child: Column(
