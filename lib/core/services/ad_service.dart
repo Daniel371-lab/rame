@@ -1,5 +1,6 @@
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
 
 class AdService {
   static final AdService _instance = AdService._internal();
@@ -69,14 +70,32 @@ class AdService {
   }
 
   Future<bool> showRewarded() async {
+    if (_rewardedAd == null) await loadRewarded();
     if (_rewardedAd == null) return false;
-    bool rewarded = false;
-    _rewardedAd!.show(
-      onUserEarnedReward: (_, __) => rewarded = true,
+
+    final completer = Completer<bool>();
+
+    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        _rewardedAd = null;
+        loadRewarded();
+        if (!completer.isCompleted) completer.complete(false);
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        _rewardedAd = null;
+        if (!completer.isCompleted) completer.complete(false);
+      },
     );
-    _rewardedAd = null;
-    await loadRewarded();
-    return rewarded;
+
+    _rewardedAd!.show(
+      onUserEarnedReward: (_, __) {
+        if (!completer.isCompleted) completer.complete(true);
+      },
+    );
+
+    return completer.future;
   }
 
   BannerAd createBanner() {
