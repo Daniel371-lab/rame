@@ -496,8 +496,18 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildHistory(List<DiaryEntry> entries, List<TaskModel> tasks, HabitProvider habits, Map<String, String> t) {
-    final maxStreak = habits.habits.isNotEmpty ? habits.habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b) : 0;
+  Widget _buildHistory(
+    List<DiaryEntry> entries, 
+    List<TaskModel> tasks, 
+    HabitProvider habits, 
+    Map<String, String> t,
+  ) {
+    final colors = context.colors;
+
+    final maxStreak = habits.habits.isNotEmpty 
+        ? habits.habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b) 
+        : 0;
+
     final completedTasks = tasks.where((t) => t.isCompleted).length;
 
     return Column(
@@ -505,19 +515,39 @@ class _StatsScreenState extends State<StatsScreen> {
       children: [
         _SectionTitle(title: t['total_history']!),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
-          child: Column(
-            children: [
-              _HistoryRow(emoji: '📖', label: t['diary_entries']!, value: '${entries.length}'),
-              const Divider(height: 20),
-              _HistoryRow(emoji: '✅', label: t['completed_tasks_total']!, value: '$completedTasks'),
-              const Divider(height: 20),
-              _HistoryRow(emoji: '🔥', label: t['longest_streak']!, value: '$maxStreak ${t['days']!}'),
-              const Divider(height: 20),
-              _HistoryRow(emoji: '💪', label: t['habits_created']!, value: '${habits.habits.length}'),
-            ],
+
+        Card(
+          color: colors.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: colors.border, width: 1.2),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                _HistoryRow(
+                  label: t['diary_entries']!,
+                  value: entries.length.toString(),
+                ),
+                const Divider(height: 32, thickness: 1),
+                _HistoryRow(
+                  label: t['completed_tasks_total']!,
+                  value: completedTasks.toString(),
+                ),
+                const Divider(height: 32, thickness: 1),
+                _HistoryRow(
+                  label: t['longest_streak']!,
+                  value: '$maxStreak ${t['days']!}',
+                ),
+                const Divider(height: 32, thickness: 1),
+                _HistoryRow(
+                  label: t['habits_created']!,
+                  value: habits.habits.length.toString(),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -558,20 +588,38 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _HistoryRow extends StatelessWidget {
-  final String emoji;
   final String label;
   final String value;
 
-  const _HistoryRow({required this.emoji, required this.label, required this.value});
+  const _HistoryRow({
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Row(
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 20)),
-        const SizedBox(width: 12),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary))),
-        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary)),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 15,
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: colors.primary,
+          ),
+        ),
       ],
     );
   }
