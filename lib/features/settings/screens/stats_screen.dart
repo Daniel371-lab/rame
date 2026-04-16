@@ -427,8 +427,14 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   Widget _buildHabitStats(HabitProvider habits, Map<String, String> t) {
+    final colors = context.colors;
+
     if (habits.habits.isEmpty) {
-      return _buildEmptySection(t['habits_section']!, '💪', t['habits_empty_progress']!);
+      return _buildEmptySection(
+        t['habits_section']!,
+        '',              
+        t['habits_empty_progress']!,
+      );
     }
 
     final now = DateTime.now();
@@ -444,50 +450,75 @@ class _StatsScreenState extends State<StatsScreen> {
       children: [
         _SectionTitle(title: t['habits_last7']!),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
-          child: SizedBox(
-            height: 120,
-            child: BarChart(
-              BarChartData(
-                alignment: BarChartAlignment.spaceAround,
-                maxY: habits.habits.length.toDouble(),
-                barTouchData: BarTouchData(enabled: false),
-                titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (value, meta) {
-                        final index = value.toInt();
-                        if (index < 0 || index >= 7) return const SizedBox();
-                        final day = last7Days[index];
-                        return Text(weekDayLabels[day.weekday - 1], style: const TextStyle(fontSize: 11, color: AppColors.textMuted));
-                      },
+
+        Card(
+          color: colors.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: colors.border, width: 1.2),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: SizedBox(
+              height: 140,   
+              child: BarChart(
+                BarChartData(
+                  alignment: BarChartAlignment.spaceAround,
+                  maxY: habits.habits.length.toDouble(),
+                  barTouchData: BarTouchData(enabled: false),
+                  titlesData: FlTitlesData(
+                    leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (value, meta) {
+                          final index = value.toInt();
+                          if (index < 0 || index >= 7) return const SizedBox();
+                          final day = last7Days[index];
+                          return Text(
+                            weekDayLabels[day.weekday - 1],
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colors.textMuted,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
+                  gridData: FlGridData(show: false),
+                  borderData: FlBorderData(show: false),
+                  barGroups: List.generate(7, (i) {
+                    final day = last7Days[i];
+                    final completed = habits.habits.where((h) => 
+                      h.completedDates.any((d) => 
+                        d.year == day.year && 
+                        d.month == day.month && 
+                        d.day == day.day
+                      )
+                    ).length;
+
+                    return BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: completed.toDouble(),
+                          color: colors.primary,
+                          width: 14,
+                          borderRadius: BorderRadius.circular(6),
+                          backDrawRodData: BackgroundBarChartRodData(
+                            show: true, 
+                            toY: habits.habits.length.toDouble(), 
+                            color: colors.primaryLight,
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
                 ),
-                gridData: FlGridData(show: false),
-                borderData: FlBorderData(show: false),
-                barGroups: List.generate(7, (i) {
-                  final day = last7Days[i];
-                  final completed = habits.habits.where((h) => h.completedDates.any((d) => d.year == day.year && d.month == day.month && d.day == day.day)).length;
-                  return BarChartGroupData(
-                    x: i,
-                    barRods: [
-                      BarChartRodData(
-                        toY: completed.toDouble(),
-                        color: AppColors.primary,
-                        width: 14,
-                        borderRadius: BorderRadius.circular(6),
-                        backDrawRodData: BackgroundBarChartRodData(show: true, toY: habits.habits.length.toDouble(), color: AppColors.primaryLight),
-                      ),
-                    ],
-                  );
-                }),
               ),
             ),
           ),

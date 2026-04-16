@@ -65,6 +65,22 @@ class _AppDrawerState extends State<AppDrawer> {
   }
   
   Future<void> _showAdFreeDialog(BuildContext context, Map<String, String> t) async {
+    final prefs = await SharedPreferences.getInstance();
+    final until = prefs.getInt('ad_free_until') ?? 0;
+    final isAdFree = DateTime.now().millisecondsSinceEpoch < until;
+
+    if (isAdFree) {
+      final untilTime = DateTime.fromMillisecondsSinceEpoch(until);
+      final h = untilTime.hour.toString().padLeft(2, '0');
+      final m = untilTime.minute.toString().padLeft(2, '0');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Sin anuncios hasta las $h:$m')),
+        );
+      }
+      return;
+    }
+
     int rewardsEarned = 0;
     showDialog(
       context: context,

@@ -477,6 +477,7 @@ const Map<String, Map<String, String>> appTranslations = {
 'watch_ad': 'Ver anuncio',
 'done': '¡Listo!',
 'ad_free_activated': '🎉 6 horas sin anuncios activadas',
+'ad_free_active': 'Sin anuncios hasta las {time}',
   },
   'en': {
     'language': 'Language',
@@ -956,6 +957,7 @@ const Map<String, Map<String, String>> appTranslations = {
 'watch_ad': 'Watch ad',
 'done': 'Done!',
 'ad_free_activated': '🎉 6 ad-free hours activated',
+'ad_free_active': 'Ad-free until {time}',
   },
   'pt': {
     'language': 'Idioma',
@@ -1435,5 +1437,6 @@ const Map<String, Map<String, String>> appTranslations = {
 'watch_ad': 'Ver anúncio',
 'done': 'Pronto!',
 'ad_free_activated': '🎉 6 horas sem anúncios ativadas',
+'ad_free_active': 'Sem anúncios até às {time}',
   },
 };

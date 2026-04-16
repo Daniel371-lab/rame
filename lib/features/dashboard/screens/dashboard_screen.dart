@@ -631,10 +631,22 @@ class _DashboardTaskCard extends StatelessWidget {
 class _BannerAdWidgetState extends State<_BannerAdWidget> {
   BannerAd? _banner;
   bool _loaded = false;
+  bool _adFree = false;
 
   @override
   void initState() {
     super.initState();
+    _checkAndLoad();
+  }
+
+  Future<void> _checkAndLoad() async {
+    final prefs = await SharedPreferences.getInstance();
+    final until = prefs.getInt('ad_free_until') ?? 0;
+    final isAdFree = DateTime.now().millisecondsSinceEpoch < until;
+    if (isAdFree) {
+      if (mounted) setState(() => _adFree = true);
+      return;
+    }
     _banner = AdService().createBanner()
       ..load().then((_) {
         if (mounted) setState(() => _loaded = true);
@@ -649,7 +661,9 @@ class _BannerAdWidgetState extends State<_BannerAdWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded || _banner == null) return const SizedBox.shrink();
+    if (_adFree || !_loaded || _banner == null) {
+      return const SizedBox.shrink();
+    }
     return SizedBox(
       width: _banner!.size.width.toDouble(),
       height: _banner!.size.height.toDouble(),
