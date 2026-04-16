@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../providers/dashboard_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../habits/providers/habit_provider.dart';
 import '../../habits/models/habit_model.dart';
 import '../../habits/widgets/habit_tile.dart';
