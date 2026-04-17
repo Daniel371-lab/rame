@@ -19,6 +19,17 @@ class GoalsScreen extends StatelessWidget {
       builder: (context, provider, _) {
         return Scaffold(
           backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.primary,
+            automaticallyImplyLeading: false,
+            title: Text(
+              t['goals']!,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
           floatingActionButton: FloatingActionButton(
             onPressed: () async {
               final result = await Navigator.push<GoalModel>(

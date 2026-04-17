@@ -39,6 +39,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final PageController _carouselController = PageController(
     viewportFraction: 0.88,
   );
+  int _adFreeUntil = 0;
 
   @override
   void initState() {
@@ -47,8 +48,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final langCode = context.read<LanguageProvider>().locale.languageCode;
       context.read<DashboardProvider>().init(langCode);
     });
+    _loadAdFreeStatus();
   }
 
+  Future<void> _loadAdFreeStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final until = prefs.getInt('ad_free_until') ?? 0;
+    if (mounted) setState(() => _adFreeUntil = until);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadAdFreeStatus();
+  }
+  
   @override
   void dispose() {
     _carouselController.dispose();
@@ -152,7 +166,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const _BannerAdWidget(),
+                  _BannerAdWidget(key: ValueKey(_adFreeUntil)),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
