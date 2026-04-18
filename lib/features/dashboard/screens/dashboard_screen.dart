@@ -637,7 +637,7 @@ class _DashboardTaskCard extends StatelessWidget {
   }
   
   class _BannerAdWidget extends StatefulWidget {
-  const _BannerAdWidget();
+  const _BannerAdWidget({super.key});
 
   @override
   State<_BannerAdWidget> createState() => _BannerAdWidgetState();

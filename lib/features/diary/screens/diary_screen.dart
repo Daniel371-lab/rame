@@ -112,7 +112,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: (context) => _openNew(context),
+        onPressed: () => _openNew(context),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
