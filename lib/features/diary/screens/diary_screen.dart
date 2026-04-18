@@ -111,12 +111,57 @@ class _DiaryScreenState extends State<DiaryScreen> {
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      body: StreamBuilder<List<DiaryEntry>>(
+        stream: _firestoreService.getDiaryEntries(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+          }
 
           final entries = snapshot.data ?? [];
+          final filtered = _filterEntries(entries);
+          final displayed = _showAll || _searchQuery.isNotEmpty
+              ? filtered
+              : filtered.take(5).toList();
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (val) => setState(() => _searchQuery = val),
+                  decoration: InputDecoration(
+                    hintText: t['search_diary']!,
+                    hintStyle: const TextStyle(color: AppColors.textMuted),
+                    prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? GestureDetector(
+                            onTap: () => setState(() {
+                              _searchQuery = '';
+                              _searchController.clear();
+                            }),
+                            child: const Icon(Icons.close, color: AppColors.textMuted),
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+			  
           final filtered = _filterEntries(entries);
           final displayed = _showAll || _searchQuery.isNotEmpty
               ? filtered
@@ -221,18 +266,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                              ],
-                            ),
-                          ),
-              ),
-            ],
-          );
+              ],
+            );
         },
-      ),
-    );
-  }
-
-  Widget _buildEmpty(Map<String, String> t) {
+      );
+    },
+  );
     return PetEmptyWidget(
       emoji: '📖',
       title: t['diary_empty_title']!,
