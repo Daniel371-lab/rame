@@ -63,20 +63,23 @@ class _DiaryScreenState extends State<DiaryScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: Text(t['delete_entry_title']!),
         content: Text(t['delete_entry_body']!),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+            child: Text(t['cancel']!,
+                style: const TextStyle(color: AppColors.textMuted)),
           ),
           TextButton(
             onPressed: () async {
               await _firestoreService.deleteDiaryEntry(entry.id);
               if (context.mounted) Navigator.pop(context);
             },
-            child: Text(t['delete']!, style: TextStyle(color: Colors.red.shade400)),
+            child: Text(t['delete']!,
+                style: TextStyle(color: Colors.red.shade400)),
           ),
         ],
       ),
@@ -91,7 +94,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+    final t = appTranslations[
+            context.watch<LanguageProvider>().locale.languageCode] ??
+        appTranslations['es']!;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -107,7 +112,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _openNew,
+        onPressed: (context) => _openNew(context),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: Colors.white),
       ),
@@ -115,7 +120,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
         stream: _firestoreService.getDiaryEntries(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            return const Center(
+                child: CircularProgressIndicator(
+                    color: AppColors.primary));
           }
 
           final entries = snapshot.data ?? [];
@@ -130,76 +137,40 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (val) => setState(() => _searchQuery = val),
+                  onChanged: (val) =>
+                      setState(() => _searchQuery = val),
                   decoration: InputDecoration(
                     hintText: t['search_diary']!,
-                    hintStyle: const TextStyle(color: AppColors.textMuted),
-                    prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+                    hintStyle: const TextStyle(
+                        color: AppColors.textMuted),
+                    prefixIcon: const Icon(Icons.search,
+                        color: AppColors.primary),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? GestureDetector(
                             onTap: () => setState(() {
                               _searchQuery = '';
                               _searchController.clear();
                             }),
-                            child: const Icon(Icons.close, color: AppColors.textMuted),
+                            child: const Icon(Icons.close,
+                                color: AppColors.textMuted),
                           )
                         : null,
                     filled: true,
                     fillColor: AppColors.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide:
+                          const BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide:
+                          const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
-                    ),
-                  ),
-                ),
-              ),
-			  
-          final filtered = _filterEntries(entries);
-          final displayed = _showAll || _searchQuery.isNotEmpty
-              ? filtered
-              : filtered.take(5).toList();
-
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (val) => setState(() => _searchQuery = val),
-                  decoration: InputDecoration(
-                    hintText: t['search_diary']!,
-                    hintStyle: const TextStyle(color: AppColors.textMuted),
-                    prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? GestureDetector(
-                            onTap: () => setState(() {
-                              _searchQuery = '';
-                              _searchController.clear();
-                            }),
-                            child: const Icon(Icons.close, color: AppColors.textMuted),
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: AppColors.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                      borderSide: const BorderSide(
+                          color: AppColors.primary, width: 2),
                     ),
                   ),
                 ),
@@ -210,36 +181,51 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     : filtered.isEmpty
                         ? _buildNoResults(t)
                         : SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+                            padding: const EdgeInsets.fromLTRB(
+                                16, 0, 16, 80),
                             child: Column(
                               children: [
                                 ListView.separated(
                                   shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
+                                  physics:
+                                      const NeverScrollableScrollPhysics(),
                                   itemCount: displayed.length,
-                                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(height: 12),
                                   itemBuilder: (context, index) {
                                     final entry = displayed[index];
                                     return DiaryCard(
                                       entry: entry,
-                                      onTap: () => _openDetail(entry),
-                                      onEdit: () => _openEdit(entry),
-                                      onDelete: () => _delete(entry, t),
+                                      onTap: () =>
+                                          _openDetail(entry),
+                                      onEdit: () =>
+                                          _openEdit(entry),
+                                      onDelete: () =>
+                                          _delete(entry, t),
                                     );
                                   },
                                 ),
-                                if (filtered.length > 5 && _searchQuery.isEmpty)
+                                if (filtered.length > 5 &&
+                                    _searchQuery.isEmpty)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 16),
+                                    padding: const EdgeInsets.only(
+                                        top: 16),
                                     child: GestureDetector(
-                                      onTap: () => setState(() => _showAll = !_showAll),
+                                      onTap: () => setState(() =>
+                                          _showAll = !_showAll),
                                       child: Container(
                                         width: double.infinity,
-                                        padding: const EdgeInsets.all(14),
+                                        padding:
+                                            const EdgeInsets.all(14),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primaryLight,
-                                          borderRadius: BorderRadius.circular(14),
-                                          border: Border.all(color: AppColors.border),
+                                          color:
+                                              AppColors.primaryLight,
+                                          borderRadius:
+                                              BorderRadius.circular(
+                                                  14),
+                                          border: Border.all(
+                                              color:
+                                                  AppColors.border),
                                         ),
                                         child: Text(
                                           _showAll
@@ -248,7 +234,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                           textAlign: TextAlign.center,
                                           style: const TextStyle(
                                             fontSize: 13,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight:
+                                                FontWeight.bold,
                                             color: AppColors.primary,
                                           ),
                                         ),
@@ -266,12 +253,18 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-              ],
-            );
+                              ],
+                            ),
+                          ),
+              ),
+            ],
+          );
         },
-      );
-    },
-  );
+      ),
+    );
+  }
+
+  Widget _buildEmpty(Map<String, String> t) {
     return PetEmptyWidget(
       emoji: '📖',
       title: t['diary_empty_title']!,
@@ -298,7 +291,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
           Text(
             '${t['no_results_for']!} "$_searchQuery"',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+            style: const TextStyle(
+                fontSize: 13, color: AppColors.textMuted),
           ),
         ],
       ),
