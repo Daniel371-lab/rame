@@ -24,23 +24,23 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       image: 'assets/images/diary.webp',
       title: 'Escribe tus ideas',
       subtitle:
-          'Tu diario personal, seguro y siempre contigo. Expresá tus pensamientos con total libertad.',
+          'Tu diario personal, seguro y siempre contigo. Expresa tus pensamientos con total libertad.',
     ),
     _OnboardingPage(
       image: 'assets/images/task.webp',
-      title: 'Controlá tus tareas',
+      title: 'Controla tus tareas',
       subtitle:
-          'Organizá todo lo que tenés pendiente. Con prioridades, fechas y subtareas para no perder nada.',
+          'Organiza todo lo que tienes pendiente. Con prioridades, fechas y subtareas para no perder nada.',
     ),
     _OnboardingPage(
       image: 'assets/images/notes.webp',
-      title: 'Visualizá tus metas',
+      title: 'Visualiza tus metas',
       subtitle:
-          'Convertí tus sueños en pasos concretos. Seguí tu progreso y celebrá cada logro.',
+          'Convierte tus sueños en pasos concretos. Sigue tu progreso y celebra cada logro.',
     ),
     _OnboardingPage(
       image: 'assets/images/splash.webp',
-      title: 'RAMÉ',
+      title: '',
       subtitle: 'Encuentra paz dentro del caos',
       isFinal: true,
     ),
