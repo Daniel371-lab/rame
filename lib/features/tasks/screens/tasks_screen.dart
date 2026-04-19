@@ -137,7 +137,10 @@ class _TasksScreenState extends State<TasksScreen> {
     final allCompleted = !task.isCompleted;
     final updated = task.copyWith(
       isCompleted: allCompleted,
-      subtasks: task.subtasks.map((s) => s.copyWith(isCompleted: allCompleted)).toList(),
+      completedAt: allCompleted ? DateTime.now() : null,
+      subtasks: task.subtasks
+          .map((s) => s.copyWith(isCompleted: allCompleted))
+          .toList(),
     );
     await _firestoreService.saveTask(updated);
   }

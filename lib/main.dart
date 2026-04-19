@@ -24,6 +24,7 @@ void main() async {
   await AdService().loadInterstitial();
   await AdService().loadRewarded();
   await _checkAutoDiaryDelete();
+  await _checkAutoCleanup();
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -76,7 +77,65 @@ Future<void> _checkAutoDiaryDelete() async {
       await doc.reference.delete();
     }
   } catch (e) {
-    debugPrint('Auto delete error: $e');
+    debugPrint('Auto delete diary error: $e');
+  }
+}
+
+Future<void> _checkAutoCleanup() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final lastCheck = prefs.getString('auto_cleanup_last_check');
+    final now = DateTime.now();
+
+    if (lastCheck != null) {
+      final last = DateTime.parse(lastCheck);
+      if (now.difference(last).inHours < 24) return;
+    }
+
+    await prefs.setString(
+        'auto_cleanup_last_check', now.toIso8601String());
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final cutoff = now.subtract(const Duration(hours: 24));
+    final uid = user.uid;
+    final firestore = FirebaseFirestore.instance;
+
+    final tasks = await firestore
+        .collection('users')
+        .doc(uid)
+        .collection('tasks')
+        .where('isCompleted', isEqualTo: true)
+        .get();
+
+    for (final doc in tasks.docs) {
+      final data = doc.data();
+      final completedAt = data['completedAt'] as String?;
+      if (completedAt == null) {
+        await doc.reference.delete();
+        continue;
+      }
+      if (DateTime.parse(completedAt).isBefore(cutoff)) {
+        await doc.reference.delete();
+      }
+    }
+
+    final reminders = await firestore
+        .collection('users')
+        .doc(uid)
+        .collection('reminders')
+        .where('isCompleted', isEqualTo: true)
+        .get();
+
+    for (final doc in reminders.docs) {
+      final data = doc.data();
+      final type = data['type'] as String? ?? 'once';
+      if (type == 'daily' || type == 'interval') continue;
+      await doc.reference.delete();
+    }
+  } catch (e) {
+    debugPrint('Auto cleanup error: $e');
   }
 }
 
@@ -87,7 +146,8 @@ class RameApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => LanguageProvider()..loadLanguage()),
+        ChangeNotifierProvider(
+            create: (_) => LanguageProvider()..loadLanguage()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => DashboardProvider()),
         ChangeNotifierProvider(create: (_) => HabitProvider()),

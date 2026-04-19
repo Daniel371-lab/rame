@@ -42,7 +42,7 @@ class _CalmScreenState extends State<CalmScreen> {
       await _player.stop();
       setState(() => _isPlaying = false);
     } else {
-      await _player.setAsset('assets/sounds/pajaros.wav');
+      await _player.setAsset('assets/sounds/pajaros.mp3');
       await _player.setLoopMode(LoopMode.one);
       await _player.play();
       setState(() => _isPlaying = true);

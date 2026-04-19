@@ -36,9 +36,10 @@ class FirestoreService {
     await _diary.doc(id).delete();
   }
 
-  Stream<List<DiaryEntry>> getDiaryEntries() {
+  Stream<List<DiaryEntry>> getDiaryEntries({int limit = 50}) {
     return _diary
         .orderBy('createdAt', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snap) => snap.docs
             .map((d) => DiaryEntry.fromMap(d.data() as Map<String, dynamic>))

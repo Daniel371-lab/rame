@@ -62,6 +62,7 @@ class TaskModel {
   bool isCompleted;
   final DateTime createdAt;
   final DateTime? dueDate;
+  final DateTime? completedAt;
   final List<SubTask> subtasks;
 
   TaskModel({
@@ -72,10 +73,12 @@ class TaskModel {
     this.isCompleted = false,
     required this.createdAt,
     this.dueDate,
+    this.completedAt,
     this.subtasks = const [],
   });
 
-  int get completedSubtasks => subtasks.where((s) => s.isCompleted).length;
+  int get completedSubtasks =>
+      subtasks.where((s) => s.isCompleted).length;
   bool get hasSubtasks => subtasks.isNotEmpty;
 
   String get progressText {
@@ -96,6 +99,7 @@ class TaskModel {
     bool? isCompleted,
     DateTime? createdAt,
     DateTime? dueDate,
+    DateTime? completedAt,
     List<SubTask>? subtasks,
   }) {
     return TaskModel(
@@ -106,6 +110,7 @@ class TaskModel {
       isCompleted: isCompleted ?? this.isCompleted,
       createdAt: createdAt ?? this.createdAt,
       dueDate: dueDate ?? this.dueDate,
+      completedAt: completedAt ?? this.completedAt,
       subtasks: subtasks ?? this.subtasks,
     );
   }
@@ -119,6 +124,7 @@ class TaskModel {
       'isCompleted': isCompleted,
       'createdAt': createdAt.toIso8601String(),
       'dueDate': dueDate?.toIso8601String(),
+      'completedAt': completedAt?.toIso8601String(),
       'subtasks': subtasks.map((s) => s.toMap()).toList(),
     };
   }
@@ -134,7 +140,12 @@ class TaskModel {
       ),
       isCompleted: map['isCompleted'] ?? false,
       createdAt: DateTime.parse(map['createdAt']),
-      dueDate: map['dueDate'] != null ? DateTime.parse(map['dueDate']) : null,
+      dueDate: map['dueDate'] != null
+          ? DateTime.parse(map['dueDate'])
+          : null,
+      completedAt: map['completedAt'] != null
+          ? DateTime.parse(map['completedAt'])
+          : null,
       subtasks: (map['subtasks'] as List<dynamic>? ?? [])
           .map((s) => SubTask.fromMap(s))
           .toList(),
