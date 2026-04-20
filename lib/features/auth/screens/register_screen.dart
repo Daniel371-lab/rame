@@ -41,8 +41,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() => _error = t['error_passwords_no_match']);
       return;
     }
-    if (_passwordController.text.length < 6) {
+    if (_passwordController.text.length < 8) {
       setState(() => _error = t['error_password_short']);
+      return;
+    }
+    final hasLetter = RegExp(r'[a-zA-Z]').hasMatch(_passwordController.text);
+    final hasNumber = RegExp(r'[0-9]').hasMatch(_passwordController.text);
+    if (!hasLetter || !hasNumber) {
+      setState(() => _error = t['error_password_weak']);
       return;
     }
     setState(() {

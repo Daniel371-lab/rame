@@ -12,6 +12,7 @@ import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/notifications_screen.dart';
 import '../../core/services/ad_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -58,6 +59,82 @@ class _AppDrawerState extends State<AppDrawer> {
               t['send_email']!,
               style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  void _showDonateDialog(BuildContext context, Map<String, String> t) {
+    final options = [
+      {'label': t['donate_coffee']!, 'amount': '1', 'url': 'https://jplabs.com/donar?amount=1'},
+      {'label': t['donate_lunch']!, 'amount': '5', 'url': 'https://jplabs.com/donar?amount=5'},
+      {'label': t['donate_dinner']!, 'amount': '10', 'url': 'https://jplabs.com/donar?amount=10'},
+      {'label': t['donate_banquet']!, 'amount': '20', 'url': 'https://jplabs.com/donar?amount=20'},
+    ];
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(t['donate_title']!,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              t['donate_description']!,
+              style: const TextStyle(
+                  fontSize: 13, color: AppColors.textMuted, height: 1.5),
+            ),
+            const SizedBox(height: 20),
+            ...options.map((opt) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: GestureDetector(
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _launchUrl(context, opt['url']!);
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            opt['label']!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            '\$${opt['amount']}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['cancel']!,
+                style: const TextStyle(color: AppColors.textMuted)),
           ),
         ],
       ),
@@ -398,7 +475,18 @@ class _AppDrawerState extends State<AppDrawer> {
                     onTap: () => _showDiaryAutoDeleteDialog(context, t),
                   ),
                   const Divider(indent: 16, endIndent: 16),
-                  _SectionLabel(title: t['community']!),                 
+                  _DrawerItem(
+                    icon: Icons.workspace_premium_outlined,
+                    title: t['get_premium']!,
+                    onTap: () {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(t['premium_soon']!)),
+                      );
+                    },
+                  ),
+                  const Divider(indent: 16, endIndent: 16),
+                  _SectionLabel(title: t['community']!),             
 				  _DrawerItem(
                     icon: Icons.card_giftcard_outlined,
                     title: t['no_ads']!,
@@ -412,7 +500,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     title: t['donate']!,
                     onTap: () {
                       Navigator.pop(context);
-                      _launchUrl(context, 'https://jplabs.com/donar');
+                      _showDonateDialog(context, t);
                     },
                   ),
                   _DrawerItem(
@@ -471,18 +559,27 @@ class _AppDrawerState extends State<AppDrawer> {
     );
   }
 
-  void _launchUrl(BuildContext context, String url) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Abriendo: $url')),
-    );
-  }
-
-  void _shareApp(BuildContext context, Map<String, String> t) {
-    const text = '¡Organizá tu vida con Ramé! Descargala en https://play.google.com/store/apps/details?id=com.jplabs.rame';
-    Clipboard.setData(const ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(t['link_copied']!)),
-    );
+  Future<void> _launchUrl(BuildContext context, String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo abrir el enlace')),
+        );
+      }
+    }
+}
+  Future<void> _shareApp(BuildContext context) async {
+    const text =
+        '¡Organizá tu vida con Ramé! Descargala en https://play.google.com/store/apps/details?id=com.jplabs.rame';
+    await Clipboard.setData(const ClipboardData(text: text));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enlace copiado al portapapeles 📋')),
+      );
+    }
   }
 }
 
