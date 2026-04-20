@@ -516,7 +516,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     title: t['share_app']!,
                     onTap: () {
                       Navigator.pop(context);
-                      _shareApp(context, t);
+                      _shareApp(context);
                     },
                   ),
                   _DrawerItem(
