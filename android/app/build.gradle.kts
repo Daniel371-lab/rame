@@ -32,15 +32,6 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("/home/test/rame-keystore.jks")
-            storePassword = "rame371"
-            keyAlias = "rame"
-            keyPassword = "rame371"
-        }
-    }
-
-    signingConfigs {
-        create("release") {
             val keystorePropertiesFile = rootProject.file("key.properties")
             val keystoreProperties = Properties()
             if (keystorePropertiesFile.exists()) {
@@ -59,6 +50,7 @@ android {
         }
     }
 }
+
 flutter {
     source = "../.."
 }
