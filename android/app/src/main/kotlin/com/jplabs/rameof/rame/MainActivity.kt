@@ -1,4 +1,4 @@
-package com.jplabs.rame
+package com.jplabs.rameof
 
 import io.flutter.embedding.android.FlutterActivity
 

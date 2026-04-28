@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.jplabs.rame"
+    namespace = "com.jplabs.rameof"
     compileSdk = 35
     ndkVersion = "29.0.14206865"
 
@@ -23,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.jplabs.rame"
+        applicationId = "com.jplabs.rameof"
         minSdk = 23
         targetSdk = 35
         versionCode = 1

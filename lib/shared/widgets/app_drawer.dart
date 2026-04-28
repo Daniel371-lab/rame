@@ -508,7 +508,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     title: t['rate_app']!,
                     onTap: () {
                       Navigator.pop(context);
-                      _launchUrl(context, 'https://play.google.com/store/apps/details?id=com.jplabs.rame');
+                      _launchUrl(context, 'https://play.google.com/store/apps/details?id=com.jplabs.rameof');
                     },
                   ),
                   _DrawerItem(
@@ -573,7 +573,7 @@ class _AppDrawerState extends State<AppDrawer> {
 }
   Future<void> _shareApp(BuildContext context) async {
     const text =
-        '¡Organizá tu vida con Ramé! Descargala en https://play.google.com/store/apps/details?id=com.jplabs.rame';
+        '¡Organizá tu vida con Ramé! Descargala en https://play.google.com/store/apps/details?id=com.jplabs.rameof';
     await Clipboard.setData(const ClipboardData(text: text));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
