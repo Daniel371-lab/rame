@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:9209614990:android:e256f41939b410690a6fdf",
+        "mobilesdk_app_id": "1:9209614990:android:4f7904e0f12190c90a6fdf",
         "android_client_info": {
-          "package_name": "com.jplabs.rame"
+          "package_name": "com.jplabs.rameof"
         }
       },
       "oauth_client": [],
