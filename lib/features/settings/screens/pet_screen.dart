@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/language_provider.dart';
 import '../../../core/constants/app_translations.dart';
+import '../../../core/services/premium_service.dart';
 
 class PetScreen extends StatefulWidget {
   const PetScreen({super.key});
@@ -15,6 +16,7 @@ class PetScreen extends StatefulWidget {
 
 class _PetScreenState extends State<PetScreen> {
   String? _selectedPet;
+  bool _isPremium = false;
 
   List<Map<String, dynamic>> _buildPets(Map<String, String> t) => [
     {'id': 'perro', 'name': t['pet_dog']!, 'emoji': '🐶', 'premium': false},
@@ -32,15 +34,23 @@ class _PetScreenState extends State<PetScreen> {
   @override
   void initState() {
     super.initState();
-    _loadSelectedPet();
+    _load();
   }
 
-  Future<void> _loadSelectedPet() async {
+  Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _selectedPet = prefs.getString('selected_pet'));
+    final premium = await PremiumService().isPremium();
+    setState(() {
+      _selectedPet = prefs.getString('selected_pet');
+      _isPremium = premium;
+    });
   }
 
   Future<void> _selectPet(String petId, bool isPremium, Map<String, String> t) async {
+    if (isPremium && !_isPremium) {
+      _showPremiumDialog(t);
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     if (_selectedPet == petId) {
       await prefs.remove('selected_pet');
@@ -59,6 +69,27 @@ class _PetScreenState extends State<PetScreen> {
         SnackBar(content: Text(t['pet_selected']!)),
       );
     }
+  }
+
+  void _showPremiumDialog(Map<String, String> t) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('👑 Premium'),
+        content: Text(t['premium_required']!),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['get_premium']!, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -81,62 +112,36 @@ class _PetScreenState extends State<PetScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (_selectedPet != null) ...[
-              Center(
-                child: Column(
-                  children: [
-                    Container(
-                      width: 160,
-                      height: 160,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.primary, width: 2),
-                      ),
-                      child: ClipOval(
-                        child: Lottie.asset('assets/pets/$_selectedPet.json', fit: BoxFit.cover),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      pets.firstWhere((p) => p['id'] == _selectedPet, orElse: () => {'name': ''})['name'] ?? '',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryDeep),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(t['current_companion']!, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 32),
-            ],
             Text(
-              t['pick_companion']!,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textMuted, letterSpacing: 1.5),
+              t['pet_subtitle']!,
+              style: const TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.5),
             ),
-            const SizedBox(height: 12),
-            GridView.builder(
+            const SizedBox(height: 20),
+            GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.9,
-              ),
-              itemCount: pets.length,
-              itemBuilder: (context, index) {
-                final pet = pets[index];
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.85,
+              children: pets.map((pet) {
                 final isSelected = _selectedPet == pet['id'];
-                final isPremium = pet['premium'] as bool;
+                final isPremiumPet = pet['premium'] as bool;
+                final isLocked = isPremiumPet && !_isPremium;
 
                 return GestureDetector(
-                  onTap: () => _selectPet(pet['id'], isPremium, t),
+                  onTap: () => _selectPet(pet['id'], isPremiumPet, t),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primaryLight : AppColors.surface,
+                      color: isSelected
+                          ? AppColors.primary.withOpacity(0.1)
+                          : AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: isSelected ? AppColors.primary : AppColors.border, width: isSelected ? 2 : 1),
+                      border: Border.all(
+                        color: isSelected ? AppColors.primary : AppColors.border,
+                        width: isSelected ? 2 : 1,
+                      ),
                     ),
                     child: Stack(
                       children: [
@@ -146,7 +151,7 @@ class _PetScreenState extends State<PetScreen> {
                             Expanded(
                               child: Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: isPremium
+                                child: isLocked
                                     ? ColorFiltered(
                                         colorFilter: const ColorFilter.matrix([
                                           0.2126, 0.7152, 0.0722, 0, 0,
@@ -154,27 +159,53 @@ class _PetScreenState extends State<PetScreen> {
                                           0.2126, 0.7152, 0.0722, 0, 0,
                                           0, 0, 0, 1, 0,
                                         ]),
-                                        child: Lottie.asset('assets/pets/${pet['id']}.json', fit: BoxFit.contain),
+                                        child: Lottie.asset(
+                                          'assets/pets/${pet['id']}.json',
+                                          fit: BoxFit.contain,
+                                        ),
                                       )
-                                    : Lottie.asset('assets/pets/${pet['id']}.json', fit: BoxFit.contain),
+                                    : Lottie.asset(
+                                        'assets/pets/${pet['id']}.json',
+                                        fit: BoxFit.contain,
+                                      ),
                               ),
                             ),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: Text(
                                 pet['name'],
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: isSelected ? AppColors.primary : AppColors.textPrimary),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: isLocked ? AppColors.textMuted : AppColors.textPrimary,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        if (isPremium) const Positioned(top: 8, right: 8, child: Text('👑', style: TextStyle(fontSize: 16))),
-                        if (isSelected) const Positioned(top: 8, left: 8, child: Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20)),
+                        if (isPremiumPet)
+                          const Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Text('👑', style: TextStyle(fontSize: 14)),
+                          ),
+                        if (isLocked)
+                          const Positioned(
+                            bottom: 36,
+                            right: 8,
+                            child: Icon(Icons.lock_rounded, color: AppColors.textMuted, size: 16),
+                          ),
+                        if (isSelected)
+                          const Positioned(
+                            top: 8,
+                            left: 8,
+                            child: Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+                          ),
                       ],
                     ),
                   ),
                 );
-              },
+              }).toList(),
             ),
           ],
         ),

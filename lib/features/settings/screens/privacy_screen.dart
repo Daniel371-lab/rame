@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/language_provider.dart';
 import '../../../core/constants/app_translations.dart';
+import '../../../core/services/premium_service.dart';
 
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
@@ -16,6 +17,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   bool _diaryLockEnabled = false;
   bool _appLockEnabled = false;
   bool _loading = true;
+  bool _isPremium = false;
 
   @override
   void initState() {
@@ -25,14 +27,36 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
+    final premium = await PremiumService().isPremium();
     setState(() {
       _diaryLockEnabled = prefs.getBool('diary_lock_enabled') ?? false;
       _appLockEnabled = prefs.getBool('app_lock_enabled') ?? false;
+      _isPremium = premium;
       _loading = false;
     });
   }
 
-  // ====================== TARJETA MEJORADA ======================
+  void _showPremiumDialog(Map<String, String> t) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('👑 Premium'),
+        content: Text(t['premium_required']!),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['get_premium']!, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildLockSection({
     required String sectionTitle,
     required String lockTitle,
@@ -75,7 +99,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           ],
         ),
         const SizedBox(height: 12),
-
         Card(
           color: colors.surface,
           elevation: 0,
@@ -97,22 +120,44 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   ),
                 ),
                 subtitle: Text(
-                  enabled ? t['pin_active']! : t['no_lock']!,
+                  _isPremium
+                      ? (enabled ? t['pin_active']! : t['no_lock']!)
+                      : t['premium_required']!,
                   style: TextStyle(
                     fontSize: 13.5,
-                    color: enabled ? colors.primary : colors.textMuted,
+                    color: enabled && _isPremium ? colors.primary : colors.textMuted,
                   ),
                 ),
-                trailing: Switch(
-                  value: enabled,
-                  onChanged: (val) => val 
-                      ? _showSetPinDialog(type, t) 
-                      : _showDisablePinDialog(type, t),
-                  activeColor: colors.primary,
-                  activeTrackColor: colors.primaryLight,
-                ),
+                trailing: _isPremium
+                    ? Switch(
+                        value: enabled,
+                        onChanged: (val) async {
+                          if (val) {
+                            _showSetPinDialog(type, t);
+                          } else {
+                            _showDisablePinDialog(type, t);
+                          }
+                        },
+                        activeColor: colors.primary,
+                        activeTrackColor: colors.primaryLight,
+                      )
+                    : GestureDetector(
+                        onTap: () => _showPremiumDialog(t),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.gold.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.gold.withOpacity(0.3)),
+                          ),
+                          child: const Text(
+                            '👑',
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      ),
               ),
-              if (enabled) ...[
+              if (enabled && _isPremium) ...[
                 const Divider(height: 1, indent: 24, endIndent: 24),
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -140,7 +185,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  // ====================== CAMPO DE PIN ======================
   Widget _buildPinField(TextEditingController controller, String hint) {
     final colors = context.colors;
     return TextField(
@@ -169,7 +213,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  // ====================== DIÁLOGO: CREAR PIN ======================
   void _showSetPinDialog(String type, Map<String, String> t) {
     final pinController = TextEditingController();
     final confirmController = TextEditingController();
@@ -241,7 +284,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  // ====================== DIÁLOGO: DESACTIVAR PIN ======================
   void _showDisablePinDialog(String type, Map<String, String> t) {
     final pinController = TextEditingController();
     String? error;
@@ -304,7 +346,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 
-  // ====================== DIÁLOGO: CAMBIAR PIN ======================
   void _showChangePinDialog(String type, Map<String, String> t) {
     final currentController = TextEditingController();
     final newController = TextEditingController();

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/diary_themes.dart';
 import '../../../core/providers/language_provider.dart';
 import '../../../core/constants/app_translations.dart';
+import '../../../core/services/premium_service.dart';
 
 class NewDiaryScreen extends StatefulWidget {
   final DiaryEntry? entry;
@@ -23,6 +24,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
   Color _paperColor = Colors.white;
   String? _selectedThemeId;
   int _selectedCategoryIndex = 0;
+  bool _isPremium = false;
 
   final List<Color> _paperColors = [
     Colors.white,
@@ -84,6 +86,33 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
       _paperColor = widget.entry!.paperColor;
       _selectedThemeId = widget.entry!.themeId;
     }
+    _loadPremium();
+  }
+
+  Future<void> _loadPremium() async {
+    final premium = await PremiumService().isPremium();
+    if (mounted) setState(() => _isPremium = premium);
+  }
+
+  void _showPremiumDialog(Map<String, String> t) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('👑 Premium'),
+        content: Text(t['premium_required']!),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['get_premium']!, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -394,7 +423,13 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
               itemBuilder: (context, index) {
                 final isSelected = _selectedCategoryIndex == index;
                 return GestureDetector(
-                  onTap: () => setState(() => _selectedCategoryIndex = index),
+                  onTap: () {
+                    if (categories[index]['category'] == DiaryThemeCategory.premium && !_isPremium) {
+                      _showPremiumDialog(t);
+                      return;
+                    }
+                    setState(() => _selectedCategoryIndex = index);
+                  },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.only(right: 8),
@@ -464,7 +499,13 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                   final theme = DiaryThemes.byCategory(categories[_selectedCategoryIndex]['category'])[index];
                   final isSelected = _selectedThemeId == theme.id;
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedThemeId = theme.id),
+                    onTap: () {
+                      if (theme.isPremium && !_isPremium) {
+                        _showPremiumDialog(t);
+                        return;
+                      }
+                      setState(() => _selectedThemeId = theme.id);
+                    },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       margin: const EdgeInsets.only(right: 10),

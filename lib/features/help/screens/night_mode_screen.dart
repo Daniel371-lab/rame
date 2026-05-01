@@ -8,6 +8,7 @@ import 'dart:math';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/language_provider.dart';
 import '../../../core/constants/app_translations.dart';
+import '../../../core/services/premium_service.dart';
 
 class NightModeScreen extends StatefulWidget {
   const NightModeScreen({super.key});
@@ -24,6 +25,7 @@ class _NightModeScreenState extends State<NightModeScreen> with TickerProviderSt
   int _timerSecondsLeft = 0;
   bool _timerRunning = false;
   String? _selectedPet;
+  bool _isPremium = false;
 
   late AnimationController _starsController;
   late AnimationController _moonController;
@@ -67,7 +69,11 @@ class _NightModeScreenState extends State<NightModeScreen> with TickerProviderSt
 
   Future<void> _loadPet() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() => _selectedPet = prefs.getString('selected_pet'));
+    final premium = await PremiumService().isPremium();
+    setState(() {
+      _selectedPet = prefs.getString('selected_pet');
+      _isPremium = premium;
+    });
   }
 
   @override
@@ -94,7 +100,12 @@ class _NightModeScreenState extends State<NightModeScreen> with TickerProviderSt
     setState(() => _isPlaying = false);
   }
 
-  Future<void> _selectSound(Map<String, dynamic> sound) async {
+  Future<void> _selectSound(Map<String, dynamic> sound, Map<String, String> t) async {
+    final isPremiumSound = sound['premium'] as bool;
+    if (isPremiumSound && !_isPremium) {
+      _showPremiumDialog(t);
+      return;
+    }
     if (_selectedSound == sound['id']) {
       await _stopSound();
       setState(() => _selectedSound = null);
@@ -102,6 +113,27 @@ class _NightModeScreenState extends State<NightModeScreen> with TickerProviderSt
     }
     setState(() => _selectedSound = sound['id']);
     await _playSound(sound['asset']);
+  }
+
+  void _showPremiumDialog(Map<String, String> t) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('👑 Premium'),
+        content: Text(t['premium_required']!),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t['get_premium']!, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 
   void _startTimer(int minutes) {
@@ -146,15 +178,23 @@ class _NightModeScreenState extends State<NightModeScreen> with TickerProviderSt
       childAspectRatio: 0.85,
       children: sounds.map((sound) {
         final isSelected = _selectedSound == sound['id'];
-        final isPremium = sound['premium'] as bool;
+        final isPremiumSound = sound['premium'] as bool;
+        final isLocked = isPremiumSound && !_isPremium;
         return GestureDetector(
-          onTap: () => _selectSound(sound),
+          onTap: () => _selectSound(sound, t),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
-              color: isSelected ? Colors.white.withOpacity(0.2) : Colors.white.withOpacity(0.06),
+              color: isSelected
+                  ? Colors.white.withOpacity(0.2)
+                  : isLocked
+                      ? Colors.white.withOpacity(0.03)
+                      : Colors.white.withOpacity(0.06),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: isSelected ? Colors.white54 : Colors.white.withOpacity(0.1), width: isSelected ? 1.5 : 1),
+              border: Border.all(
+                color: isSelected ? Colors.white54 : Colors.white.withOpacity(0.1),
+                width: isSelected ? 1.5 : 1,
+              ),
             ),
             child: Stack(
               children: [
@@ -163,7 +203,15 @@ class _NightModeScreenState extends State<NightModeScreen> with TickerProviderSt
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Image.asset(sound['icon'], width: 36, height: 36, fit: BoxFit.contain),
+                      child: Opacity(
+                        opacity: isLocked ? 0.3 : 1.0,
+                        child: Image.asset(
+                          sound['icon'],
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Padding(
@@ -173,13 +221,33 @@ class _NightModeScreenState extends State<NightModeScreen> with TickerProviderSt
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 9, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal, color: isSelected ? Colors.white : Colors.white54),
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isLocked
+                              ? Colors.white24
+                              : isSelected
+                                  ? Colors.white
+                                  : Colors.white54,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                if (isPremium) const Positioned(top: 3, right: 3, child: Text('👑', style: TextStyle(fontSize: 8))),
-                if (isSelected) const Positioned(bottom: 3, right: 3, child: Icon(Icons.volume_up_rounded, color: Colors.white54, size: 10)),
+                if (isPremiumSound)
+                  const Positioned(top: 3, right: 3, child: Text('👑', style: TextStyle(fontSize: 8))),
+                if (isLocked)
+                  const Positioned(
+                    bottom: 3,
+                    left: 3,
+                    child: Icon(Icons.lock_rounded, color: Colors.white24, size: 10),
+                  ),
+                if (isSelected)
+                  const Positioned(
+                    bottom: 3,
+                    right: 3,
+                    child: Icon(Icons.volume_up_rounded, color: Colors.white54, size: 10),
+                  ),
               ],
             ),
           ),
