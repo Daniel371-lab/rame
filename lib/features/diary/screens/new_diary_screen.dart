@@ -528,6 +528,40 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                       ),
                       child: Stack(
                         children: [
+                          if (isSelected)
+                            const Center(child: Icon(Icons.check, color: Colors.white, size: 20)),
+                          if (theme.isPremium && !_isPremium)
+                            const Positioned(
+                              bottom: 4,
+                              right: 4,
+                              child: Text('👑', style: TextStyle(fontSize: 10)),
+                            ),
+                          Positioned(
+                            bottom: 4,
+                            left: 0,
+                            right: theme.isPremium ? 16 : 0,
+                            child: Text(
+                              theme.name.replaceAll(' ✨', '').replaceAll('👑 ', ''),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: theme.textColor.withOpacity(0.8)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                            : [],
+                        image: theme.assetImage != null
+                            ? DecorationImage(image: AssetImage(theme.assetImage!), fit: BoxFit.cover)
+                            : null,
+                        gradient: theme.assetImage == null
+                            ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: theme.colors)
+                            : null,
+                      ),
+                      child: Stack(
+                        children: [
                           if (isSelected) const Center(child: Icon(Icons.check, color: Colors.white, size: 20)),
                           if (theme.isPremium) const Positioned(bottom: 4, right: 4, child: Text('👑', style: TextStyle(fontSize: 12))),
                           Positioned(

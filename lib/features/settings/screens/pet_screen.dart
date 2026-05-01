@@ -19,16 +19,16 @@ class _PetScreenState extends State<PetScreen> {
   bool _isPremium = false;
 
   List<Map<String, dynamic>> _buildPets(Map<String, String> t) => [
-    {'id': 'perro', 'name': t['pet_dog']!, 'emoji': '🐶', 'premium': false},
-    {'id': 'gato', 'name': t['pet_cat']!, 'emoji': '🐱', 'premium': false},
-    {'id': 'panda', 'name': t['pet_panda']!, 'emoji': '🐼', 'premium': true},
-    {'id': 'tortuga', 'name': t['pet_turtle']!, 'emoji': '🐢', 'premium': true},
-    {'id': 'buho', 'name': t['pet_owl']!, 'emoji': '🦉', 'premium': true},
-    {'id': 'cuervo', 'name': t['pet_crow']!, 'emoji': '🐦', 'premium': true},
-    {'id': 'mono', 'name': t['pet_monkey']!, 'emoji': '🐒', 'premium': true},
-    {'id': 'oso', 'name': t['pet_bear']!, 'emoji': '🐻', 'premium': true},
-    {'id': 'pinguino', 'name': t['pet_penguin']!, 'emoji': '🐧', 'premium': true},
-    {'id': 'robot', 'name': t['pet_robot']!, 'emoji': '🤖', 'premium': true},
+    {'id': 'perro', 'name': t['pet_dog']!, 'premium': false},
+    {'id': 'gato', 'name': t['pet_cat']!, 'premium': false},
+    {'id': 'panda', 'name': t['pet_panda']!, 'premium': true},
+    {'id': 'tortuga', 'name': t['pet_turtle']!, 'premium': true},
+    {'id': 'buho', 'name': t['pet_owl']!, 'premium': true},
+    {'id': 'cuervo', 'name': t['pet_crow']!, 'premium': true},
+    {'id': 'mono', 'name': t['pet_monkey']!, 'premium': true},
+    {'id': 'oso', 'name': t['pet_bear']!, 'premium': true},
+    {'id': 'pinguino', 'name': t['pet_penguin']!, 'premium': true},
+    {'id': 'robot', 'name': t['pet_robot']!, 'premium': true},
   ];
 
   @override
@@ -46,8 +46,8 @@ class _PetScreenState extends State<PetScreen> {
     });
   }
 
-  Future<void> _selectPet(String petId, bool isPremium, Map<String, String> t) async {
-    if (isPremium && !_isPremium) {
+  Future<void> _selectPet(String petId, bool isPremiumPet, Map<String, String> t) async {
+    if (isPremiumPet && !_isPremium) {
       _showPremiumDialog(t);
       return;
     }
@@ -81,11 +81,14 @@ class _PetScreenState extends State<PetScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+            child: Text(t['cancel']!,
+                style: const TextStyle(color: AppColors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(t['get_premium']!, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold)),
+            child: Text(t['get_premium']!,
+                style: const TextStyle(
+                    color: AppColors.gold, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -94,7 +97,9 @@ class _PetScreenState extends State<PetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+    final t = appTranslations[
+            context.watch<LanguageProvider>().locale.languageCode] ??
+        appTranslations['es']!;
     final pets = _buildPets(t);
 
     return Scaffold(
@@ -105,7 +110,9 @@ class _PetScreenState extends State<PetScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(t['my_pet']!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(t['my_pet']!,
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -114,7 +121,8 @@ class _PetScreenState extends State<PetScreen> {
           children: [
             Text(
               t['pet_subtitle']!,
-              style: const TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.5),
+              style: const TextStyle(
+                  fontSize: 13, color: AppColors.textMuted, height: 1.5),
             ),
             const SizedBox(height: 20),
             GridView.count(
@@ -139,7 +147,11 @@ class _PetScreenState extends State<PetScreen> {
                           : AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isSelected ? AppColors.primary : AppColors.border,
+                        color: isSelected
+                            ? AppColors.primary
+                            : isLocked
+                                ? AppColors.gold.withOpacity(0.3)
+                                : AppColors.border,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -151,23 +163,10 @@ class _PetScreenState extends State<PetScreen> {
                             Expanded(
                               child: Padding(
                                 padding: const EdgeInsets.all(12),
-                                child: isLocked
-                                    ? ColorFiltered(
-                                        colorFilter: const ColorFilter.matrix([
-                                          0.2126, 0.7152, 0.0722, 0, 0,
-                                          0.2126, 0.7152, 0.0722, 0, 0,
-                                          0.2126, 0.7152, 0.0722, 0, 0,
-                                          0, 0, 0, 1, 0,
-                                        ]),
-                                        child: Lottie.asset(
-                                          'assets/pets/${pet['id']}.json',
-                                          fit: BoxFit.contain,
-                                        ),
-                                      )
-                                    : Lottie.asset(
-                                        'assets/pets/${pet['id']}.json',
-                                        fit: BoxFit.contain,
-                                      ),
+                                child: Lottie.asset(
+                                  'assets/pets/${pet['id']}.json',
+                                  fit: BoxFit.contain,
+                                ),
                               ),
                             ),
                             Padding(
@@ -177,29 +176,33 @@ class _PetScreenState extends State<PetScreen> {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: isLocked ? AppColors.textMuted : AppColors.textPrimary,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        if (isPremiumPet)
-                          const Positioned(
+                        if (isLocked)
+                          Positioned(
                             top: 8,
                             right: 8,
-                            child: Text('👑', style: TextStyle(fontSize: 14)),
-                          ),
-                        if (isLocked)
-                          const Positioned(
-                            bottom: 36,
-                            right: 8,
-                            child: Icon(Icons.lock_rounded, color: AppColors.textMuted, size: 16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.gold.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text('👑',
+                                  style: TextStyle(fontSize: 12)),
+                            ),
                           ),
                         if (isSelected)
                           const Positioned(
                             top: 8,
                             left: 8,
-                            child: Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+                            child: Icon(Icons.check_circle_rounded,
+                                color: AppColors.primary, size: 20),
                           ),
                       ],
                     ),

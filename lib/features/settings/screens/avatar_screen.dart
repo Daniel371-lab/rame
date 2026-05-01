@@ -81,8 +81,6 @@ class _AvatarScreenState extends State<AvatarScreen> {
   Widget build(BuildContext context) {
     final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
     final pack = AvatarPacks.all[_selectedPackIndex];
-    final isPackPremium = _selectedPackIndex > 0;
-    final isLocked = isPackPremium && !_isPremium;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -153,16 +151,9 @@ class _AvatarScreenState extends State<AvatarScreen> {
             child: Row(
               children: List.generate(AvatarPacks.all.length, (index) {
                 final isSelected = _selectedPackIndex == index;
-                final packIsPremium = index > 0;
                 return Expanded(
                   child: GestureDetector(
-                    onTap: () {
-                      if (packIsPremium && !_isPremium) {
-                        _showPremiumDialog(t);
-                        return;
-                      }
-                      setState(() => _selectedPackIndex = index);
-                    },
+                    onTap: () => setState(() => _selectedPackIndex = index),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -170,18 +161,10 @@ class _AvatarScreenState extends State<AvatarScreen> {
                         color: isSelected ? AppColors.primary : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            AvatarPacks.all[index].name,
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isSelected ? Colors.white : AppColors.primary),
-                          ),
-                          if (packIsPremium) ...[
-                            const SizedBox(width: 3),
-                            const Text('👑', style: TextStyle(fontSize: 10)),
-                          ],
-                        ],
+                      child: Text(
+                        AvatarPacks.all[index].name,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isSelected ? Colors.white : AppColors.primary),
                       ),
                     ),
                   ),
@@ -189,8 +172,8 @@ class _AvatarScreenState extends State<AvatarScreen> {
               }),
             ),
           ),
-          const SizedBox(height: 12),
-          if (isLocked)
+          const SizedBox(height: 8),
+          if (!_isPremium)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.all(12),
@@ -214,91 +197,73 @@ class _AvatarScreenState extends State<AvatarScreen> {
             ),
           const SizedBox(height: 8),
           Expanded(
-            child: isLocked
-                ? GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 1,
-                    ),
-                    itemCount: pack.seeds.length,
-                    itemBuilder: (context, index) {
-                      return GestureDetector(
-                        onTap: () => _showPremiumDialog(t),
-                        child: Stack(
-                          children: [
-                            ClipOval(
-                              child: ColorFiltered(
-                                colorFilter: const ColorFilter.matrix([
-                                  0.2126, 0.7152, 0.0722, 0, 0,
-                                  0.2126, 0.7152, 0.0722, 0, 0,
-                                  0.2126, 0.7152, 0.0722, 0, 0,
-                                  0, 0, 0, 0.4, 0,
-                                ]),
-                                child: Image.network(
-                                  pack.getUrl(pack.seeds[index]),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    color: AppColors.primaryLight,
-                                    child: const Icon(Icons.person, color: AppColors.primary),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const Center(
-                              child: Icon(Icons.lock_rounded, color: AppColors.gold, size: 20),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 1,
-                    ),
-                    itemCount: pack.seeds.length,
-                    itemBuilder: (context, index) {
-                      final url = pack.getUrl(pack.seeds[index]);
-                      final isSelected = _selectedAvatarUrl == url;
-                      return GestureDetector(
-                        onTap: () => setState(() {
-                          _selectedAvatarUrl = _selectedAvatarUrl == url ? null : url;
-                        }),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: isSelected ? AppColors.primary : AppColors.border, width: isSelected ? 3 : 1.5),
-                            boxShadow: isSelected ? [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 8)] : [],
+            child: GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1,
+              ),
+              itemCount: pack.seeds.length,
+              itemBuilder: (context, index) {
+                final url = pack.getUrl(pack.seeds[index]);
+                final isSelected = _selectedAvatarUrl == url;
+                return GestureDetector(
+                  onTap: () {
+                    if (!_isPremium) {
+                      _showPremiumDialog(t);
+                      return;
+                    }
+                    setState(() {
+                      _selectedAvatarUrl = _selectedAvatarUrl == url ? null : url;
+                    });
+                  },
+                  child: Stack(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected ? AppColors.primary : AppColors.border,
+                            width: isSelected ? 3 : 1.5,
                           ),
-                          child: ClipOval(
-                            child: Image.network(
-                              url,
-                              fit: BoxFit.cover,
-                              loadingBuilder: (context, child, progress) {
-                                if (progress == null) return child;
-                                return Container(
-                                  color: AppColors.primaryLight,
-                                  child: const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2)),
-                                );
-                              },
-                              errorBuilder: (_, __, ___) => Container(
+                          boxShadow: isSelected ? [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 8)] : [],
+                        ),
+                        child: ClipOval(
+                          child: Image.network(
+                            url,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return Container(
                                 color: AppColors.primaryLight,
-                                child: const Icon(Icons.person, color: AppColors.primary),
-                              ),
+                                child: const Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2)),
+                              );
+                            },
+                            errorBuilder: (_, __, ___) => Container(
+                              color: AppColors.primaryLight,
+                              child: const Icon(Icons.person, color: AppColors.primary),
                             ),
                           ),
                         ),
-                      );
-                    },
+                      ),
+                      if (!_isPremium)
+                        const Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: CircleAvatar(
+                            radius: 10,
+                            backgroundColor: AppColors.gold,
+                            child: Text('👑', style: TextStyle(fontSize: 10)),
+                          ),
+                        ),
+                    ],
                   ),
+                );
+              },
+            ),
           ),
         ],
       ),
