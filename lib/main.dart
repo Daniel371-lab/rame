@@ -19,7 +19,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp();
-  
+  await FirebaseAuth.instance.authStateChanges().first;
+
   await NotificationService().init();
   await AdService().initialize();
   await AdService().loadInterstitial();
