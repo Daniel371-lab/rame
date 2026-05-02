@@ -53,12 +53,10 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
-    // Esperar a que Firebase Auth resuelva el estado
-    final user = await FirebaseAuth.instance
-        .authStateChanges()
-        .first;
-
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
+
+    final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
       Navigator.pushReplacement(
