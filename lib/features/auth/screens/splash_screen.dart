@@ -34,43 +34,54 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
     );
     _controller.forward();
+    _navigate();
+  }
 
-    Future.delayed(const Duration(seconds: 3), () async {
+  Future<void> _navigate() async {
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    final seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
+
+    if (!seenOnboarding) {
       if (!mounted) return;
-      final prefs = await SharedPreferences.getInstance();
-      final seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      );
+      return;
+    }
 
-      if (!seenOnboarding) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-        );
-        return;
-      }
+    // Esperar a que Firebase Auth resuelva el estado
+    final user = await FirebaseAuth.instance
+        .authStateChanges()
+        .first;
 
-      final user = FirebaseAuth.instance.currentUser;
+    if (!mounted) return;
 
-      if (user == null) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
-        return;
-      }
+    if (user == null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
+      return;
+    }
 
-      final appLockEnabled = prefs.getBool('app_lock_enabled') ?? false;
-      if (appLockEnabled && mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const AppLockScreen()),
-        );
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-        );
-      }
-    });
+    final appLockEnabled = prefs.getBool('app_lock_enabled') ?? false;
+    if (!mounted) return;
+
+    if (appLockEnabled) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const AppLockScreen()),
+      );
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
+    }
   }
 
   @override
