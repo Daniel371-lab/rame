@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
-import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -85,17 +84,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('seen_onboarding', true);
     if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
+      Navigator.pushReplacementNamed(context, '/login');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -277,7 +271,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 }
 
-class _AnimatedFeatureItem extends StatefulWidget {
+class _AnimatedFeatureItem extends StatelessWidget {
   final _OnboardingPage page;
   final int delay;
   final AnimationController controller;
@@ -289,19 +283,13 @@ class _AnimatedFeatureItem extends StatefulWidget {
   });
 
   @override
-  State<_AnimatedFeatureItem> createState() => _AnimatedFeatureItemState();
-}
-
-class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
-  @override
-  @override
   Widget build(BuildContext context) {
-    if (widget.page.isFinal) {
+    if (page.isFinal) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.page.title,
+            page.title,
             style: const TextStyle(
               fontSize: 52,
               fontWeight: FontWeight.bold,
@@ -312,7 +300,7 @@ class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
           ),
           const SizedBox(height: 16),
           Text(
-            "'${widget.page.subtitle}'",
+            "'${page.subtitle}'",
             style: TextStyle(
               fontSize: 22,
               color: Colors.white.withOpacity(0.9),
@@ -329,7 +317,7 @@ class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.page.title,
+          page.title,
           style: const TextStyle(
             fontSize: 36,
             fontWeight: FontWeight.bold,
@@ -340,7 +328,7 @@ class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
         ),
         const SizedBox(height: 12),
         Text(
-          widget.page.subtitle,
+          page.subtitle,
           style: TextStyle(
             fontSize: 16,
             color: Colors.white.withOpacity(0.75),
@@ -350,7 +338,8 @@ class _AnimatedFeatureItemState extends State<_AnimatedFeatureItem> {
       ],
     );
   }
-  }
+}
+
 class _OnboardingPage {
   final String image;
   final String title;
