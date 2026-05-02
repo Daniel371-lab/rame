@@ -482,12 +482,6 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 final isSelected = _selectedCategoryIndex == index;
                 return GestureDetector(
                   onTap: () {
-                    if (categories[index]['category'] ==
-                            DiaryThemeCategory.premium &&
-                        !_isPremium) {
-                      _showPremiumDialog(t);
-                      return;
-                    }
                     setState(() => _selectedCategoryIndex = index);
                   },
                   child: AnimatedContainer(

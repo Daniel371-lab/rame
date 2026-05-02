@@ -166,6 +166,25 @@ class _PetScreenState extends State<PetScreen> {
                                 child: Lottie.asset(
                                   'assets/pets/${pet['id']}.json',
                                   fit: BoxFit.contain,
+                                  frameBuilder: (context, child, composition) {
+                                    if (composition == null) {
+                                      return Center(
+                                        child: Text(
+                                          pet['id'] == 'perro' ? '🐶' :
+                                          pet['id'] == 'gato' ? '🐱' :
+                                          pet['id'] == 'panda' ? '🐼' :
+                                          pet['id'] == 'tortuga' ? '🐢' :
+                                          pet['id'] == 'buho' ? '🦉' :
+                                          pet['id'] == 'cuervo' ? '🐦' :
+                                          pet['id'] == 'mono' ? '🐒' :
+                                          pet['id'] == 'oso' ? '🐻' :
+                                          pet['id'] == 'pinguino' ? '🐧' : '🤖',
+                                          style: const TextStyle(fontSize: 36),
+                                        ),
+                                      );
+                                    }
+                                    return child;
+                                  },
                                 ),
                               ),
                             ),

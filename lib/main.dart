@@ -14,11 +14,14 @@ import 'features/goals/providers/goal_provider.dart';
 import 'features/auth/screens/splash_screen.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/ad_service.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   await NotificationService().init();
   await AdService().initialize();
   await AdService().loadInterstitial();
