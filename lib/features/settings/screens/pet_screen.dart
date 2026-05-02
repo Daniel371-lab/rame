@@ -38,12 +38,18 @@ class _PetScreenState extends State<PetScreen> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final premium = await PremiumService().isPremium();
-    setState(() {
-      _selectedPet = prefs.getString('selected_pet');
-      _isPremium = premium;
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final premium = await PremiumService().isPremium();
+      if (mounted) {
+        setState(() {
+          _selectedPet = prefs.getString('selected_pet');
+          _isPremium = premium;
+        });
+      }
+    } catch (e) {
+      debugPrint('PetScreen load error: $e');
+    }
   }
 
   Future<void> _selectPet(String petId, bool isPremiumPet, Map<String, String> t) async {
@@ -54,7 +60,7 @@ class _PetScreenState extends State<PetScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (_selectedPet == petId) {
       await prefs.remove('selected_pet');
-      setState(() => _selectedPet = null);
+      if (mounted) setState(() => _selectedPet = null);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(t['pet_deselected']!)),
@@ -63,7 +69,7 @@ class _PetScreenState extends State<PetScreen> {
       return;
     }
     await prefs.setString('selected_pet', petId);
-    setState(() => _selectedPet = petId);
+    if (mounted) setState(() => _selectedPet = petId);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(t['pet_selected']!)),
@@ -75,7 +81,8 @@ class _PetScreenState extends State<PetScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: const Text('👑 Premium'),
         content: Text(t['premium_required']!),
         actions: [
@@ -88,7 +95,8 @@ class _PetScreenState extends State<PetScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(t['get_premium']!,
                 style: const TextStyle(
-                    color: AppColors.gold, fontWeight: FontWeight.bold)),
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -97,141 +105,190 @@ class _PetScreenState extends State<PetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = appTranslations[
-            context.watch<LanguageProvider>().locale.languageCode] ??
-        appTranslations['es']!;
-    final pets = _buildPets(t);
+    try {
+      final t = appTranslations[
+              context.watch<LanguageProvider>().locale.languageCode] ??
+          appTranslations['es']!;
+      final pets = _buildPets(t);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(t['my_pet']!,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t['pet_subtitle']!,
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: Text(t['my_pet']!,
               style: const TextStyle(
-                  fontSize: 13, color: AppColors.textMuted, height: 1.5),
-            ),
-            const SizedBox(height: 20),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 0.85,
-              children: pets.map((pet) {
-                final isSelected = _selectedPet == pet['id'];
-                final isPremiumPet = pet['premium'] as bool;
-                final isLocked = isPremiumPet && !_isPremium;
+                  color: Colors.white, fontWeight: FontWeight.bold)),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t['pet_subtitle']!,
+                style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textMuted,
+                    height: 1.5),
+              ),
+              const SizedBox(height: 20),
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.85,
+                padding: EdgeInsets.zero,
+                children: pets.map((pet) {
+                  final isSelected = _selectedPet == pet['id'];
+                  final isPremiumPet = pet['premium'] as bool;
+                  final isLocked = isPremiumPet && !_isPremium;
 
-                return GestureDetector(
-                  onTap: () => _selectPet(pet['id'], isPremiumPet, t),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.primary.withOpacity(0.1)
-                          : AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
+                  return GestureDetector(
+                    onTap: () => _selectPet(pet['id'], isPremiumPet, t),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.primary
-                            : isLocked
-                                ? AppColors.gold.withOpacity(0.3)
-                                : AppColors.border,
-                        width: isSelected ? 2 : 1,
+                            ? AppColors.primary.withOpacity(0.1)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.primary
+                              : isLocked
+                                  ? AppColors.gold.withOpacity(0.3)
+                                  : AppColors.border,
+                          width: isSelected ? 2 : 1,
+                        ),
+                      ),
+                      child: Stack(
+                        children: [
+                          Column(
+                            mainAxisAlignment:
+                                MainAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Lottie.asset(
+                                    'assets/pets/${pet['id']}.json',
+                                    fit: BoxFit.contain,
+                                    frameBuilder:
+                                        (context, child, composition) {
+                                      if (composition == null) {
+                                        return Center(
+                                          child: Text(
+                                            pet['id'] == 'perro'
+                                                ? '🐶'
+                                                : pet['id'] == 'gato'
+                                                    ? '🐱'
+                                                    : pet['id'] == 'panda'
+                                                        ? '🐼'
+                                                        : pet['id'] ==
+                                                                'tortuga'
+                                                            ? '🐢'
+                                                            : pet['id'] ==
+                                                                    'buho'
+                                                                ? '🦉'
+                                                                : pet['id'] ==
+                                                                        'cuervo'
+                                                                    ? '🐦'
+                                                                    : pet['id'] ==
+                                                                            'mono'
+                                                                        ? '🐒'
+                                                                        : pet['id'] ==
+                                                                                'oso'
+                                                                            ? '🐻'
+                                                                            : pet['id'] ==
+                                                                                    'pinguino'
+                                                                                ? '🐧'
+                                                                                : '🤖',
+                                            style: const TextStyle(
+                                                fontSize: 36),
+                                          ),
+                                        );
+                                      }
+                                      return child;
+                                    },
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(bottom: 12),
+                                child: Text(
+                                  pet['name'],
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (isLocked)
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color:
+                                      AppColors.gold.withOpacity(0.15),
+                                  borderRadius:
+                                      BorderRadius.circular(8),
+                                ),
+                                child: const Text('👑',
+                                    style: TextStyle(fontSize: 12)),
+                              ),
+                            ),
+                          if (isSelected)
+                            const Positioned(
+                              top: 8,
+                              left: 8,
+                              child: Icon(Icons.check_circle_rounded,
+                                  color: AppColors.primary, size: 20),
+                            ),
+                        ],
                       ),
                     ),
-                    child: Stack(
-                      children: [
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Lottie.asset(
-                                  'assets/pets/${pet['id']}.json',
-                                  fit: BoxFit.contain,
-                                  frameBuilder: (context, child, composition) {
-                                    if (composition == null) {
-                                      return Center(
-                                        child: Text(
-                                          pet['id'] == 'perro' ? '🐶' :
-                                          pet['id'] == 'gato' ? '🐱' :
-                                          pet['id'] == 'panda' ? '🐼' :
-                                          pet['id'] == 'tortuga' ? '🐢' :
-                                          pet['id'] == 'buho' ? '🦉' :
-                                          pet['id'] == 'cuervo' ? '🐦' :
-                                          pet['id'] == 'mono' ? '🐒' :
-                                          pet['id'] == 'oso' ? '🐻' :
-                                          pet['id'] == 'pinguino' ? '🐧' : '🤖',
-                                          style: const TextStyle(fontSize: 36),
-                                        ),
-                                      );
-                                    }
-                                    return child;
-                                  },
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Text(
-                                pet['name'],
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (isLocked)
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: AppColors.gold.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Text('👑',
-                                  style: TextStyle(fontSize: 12)),
-                            ),
-                          ),
-                        if (isSelected)
-                          const Positioned(
-                            top: 8,
-                            left: 8,
-                            child: Icon(Icons.check_circle_rounded,
-                                color: AppColors.primary, size: 20),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text('Mascotas',
+              style: TextStyle(color: Colors.white)),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'Error: $e',
+              style: const TextStyle(color: Colors.red, fontSize: 13),
+            ),
+          ),
+        ),
+      );
+    }
   }
 }
