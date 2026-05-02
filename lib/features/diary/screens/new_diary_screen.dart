@@ -98,17 +98,23 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: const Text('👑 Premium'),
         content: Text(t['premium_required']!),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(t['cancel']!, style: const TextStyle(color: AppColors.textMuted)),
+            child: Text(t['cancel']!,
+                style:
+                    const TextStyle(color: AppColors.textMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(t['get_premium']!, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold)),
+            child: Text(t['get_premium']!,
+                style: const TextStyle(
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -128,7 +134,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => DraggableScrollableSheet(
         initialChildSize: 0.6,
@@ -158,27 +165,37 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
             const SizedBox(height: 4),
             Text(
               t['prompts_subtitle']!,
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+              style: const TextStyle(
+                  fontSize: 12, color: AppColors.textMuted),
             ),
             const SizedBox(height: 16),
             Expanded(
               child: ListView.separated(
                 controller: scrollController,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16),
                 itemCount: prompts.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                separatorBuilder: (_, __) =>
+                    const SizedBox(height: 8),
                 itemBuilder: (context, index) {
                   return GestureDetector(
                     onTap: () {
                       Navigator.pop(context);
                       final current = _contentController.text;
                       if (current.isEmpty) {
-                        _contentController.text = prompts[index] + '\n\n';
+                        _contentController.text =
+                            prompts[index] + '\n\n';
                       } else {
-                        _contentController.text = current + '\n\n' + prompts[index] + '\n\n';
+                        _contentController.text = current +
+                            '\n\n' +
+                            prompts[index] +
+                            '\n\n';
                       }
-                      _contentController.selection = TextSelection.fromPosition(
-                        TextPosition(offset: _contentController.text.length),
+                      _contentController.selection =
+                          TextSelection.fromPosition(
+                        TextPosition(
+                            offset:
+                                _contentController.text.length),
                       );
                     },
                     child: Container(
@@ -187,11 +204,15 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border),
+                        border:
+                            Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         children: [
-                          const Text('✦', style: TextStyle(color: AppColors.primary, fontSize: 12)),
+                          const Text('✦',
+                              style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 12)),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -232,10 +253,13 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
     }
 
     final entry = DiaryEntry(
-      id: widget.entry?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      id: widget.entry?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       emoji: _selectedEmoji,
       emojiLabel: _selectedLabel,
-      title: _titleController.text.trim().isEmpty ? null : _titleController.text.trim(),
+      title: _titleController.text.trim().isEmpty
+          ? null
+          : _titleController.text.trim(),
       content: _contentController.text.trim(),
       createdAt: widget.entry?.createdAt ?? DateTime.now(),
       paperColor: _paperColor,
@@ -268,7 +292,9 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
         if (theme.assetImage != null) {
           return Container(
             decoration: BoxDecoration(
-              image: DecorationImage(image: AssetImage(theme.assetImage!), fit: BoxFit.cover),
+              image: DecorationImage(
+                  image: AssetImage(theme.assetImage!),
+                  fit: BoxFit.cover),
             ),
             child: child,
           );
@@ -290,7 +316,9 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = appTranslations[context.watch<LanguageProvider>().locale.languageCode] ?? appTranslations['es']!;
+    final t = appTranslations[
+            context.watch<LanguageProvider>().locale.languageCode] ??
+        appTranslations['es']!;
     final isEditing = widget.entry != null;
 
     return Scaffold(
@@ -302,14 +330,18 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
         ),
         title: Text(
           isEditing ? t['edit_entry']! : t['new_entry']!,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
         ),
         actions: [
           TextButton(
             onPressed: () => _save(t),
             child: Text(
               t['save']!,
-              style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 16),
+              style: const TextStyle(
+                  color: AppColors.gold,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16),
             ),
           ),
         ],
@@ -329,7 +361,10 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
         children: [
           Text(
             t['how_do_you_feel']!,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _textColor),
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: _textColor),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -351,27 +386,41 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                     margin: const EdgeInsets.only(right: 10),
                     width: 64,
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : AppColors.primary.withOpacity(0.1),
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.primary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isSelected ? AppColors.primary : AppColors.border,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.border,
                         width: 2,
                       ),
                       boxShadow: isSelected
-                          ? [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 2))]
+                          ? [
+                              BoxShadow(
+                                  color: AppColors.primary
+                                      .withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2))
+                            ]
                           : [],
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(emoji, style: const TextStyle(fontSize: 24)),
+                        Text(emoji,
+                            style:
+                                const TextStyle(fontSize: 24)),
                         const SizedBox(height: 4),
                         Text(
                           label,
                           style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.bold,
-                            color: isSelected ? Colors.white : _textColor.withOpacity(0.6),
+                            color: isSelected
+                                ? Colors.white
+                                : _textColor.withOpacity(0.6),
                           ),
                           textAlign: TextAlign.center,
                           maxLines: 1,
@@ -389,7 +438,8 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
             onTap: () => _showPrompts(context, t),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(14),
@@ -397,14 +447,19 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
               ),
               child: Row(
                 children: [
-                  const Text('💡', style: TextStyle(fontSize: 16)),
+                  const Text('💡',
+                      style: TextStyle(fontSize: 16)),
                   const SizedBox(width: 10),
                   Text(
                     t['dont_know_what_to_write']!,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary),
                   ),
                   const Spacer(),
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppColors.textMuted),
+                  const Icon(Icons.arrow_forward_ios_rounded,
+                      size: 12, color: AppColors.textMuted),
                 ],
               ),
             ),
@@ -412,7 +467,10 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
           const SizedBox(height: 24),
           Text(
             t['theme']!,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _textColor),
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: _textColor),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -424,7 +482,9 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                 final isSelected = _selectedCategoryIndex == index;
                 return GestureDetector(
                   onTap: () {
-                    if (categories[index]['category'] == DiaryThemeCategory.premium && !_isPremium) {
+                    if (categories[index]['category'] ==
+                            DiaryThemeCategory.premium &&
+                        !_isPremium) {
                       _showPremiumDialog(t);
                       return;
                     }
@@ -433,18 +493,26 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     margin: const EdgeInsets.only(right: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : AppColors.primary.withOpacity(0.1),
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.primary.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: isSelected ? AppColors.primary : AppColors.border),
+                      border: Border.all(
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.border),
                     ),
                     child: Text(
                       categories[index]['label'],
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : AppColors.primary,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.primary,
                       ),
                     ),
                   ),
@@ -459,10 +527,12 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _paperColors.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                separatorBuilder: (_, __) =>
+                    const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final color = _paperColors[index];
-                  final isSelected = _paperColor == color && _selectedThemeId == null;
+                  final isSelected =
+                      _paperColor == color && _selectedThemeId == null;
                   return GestureDetector(
                     onTap: () => setState(() {
                       _paperColor = color;
@@ -476,14 +546,24 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                         color: color,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isSelected ? AppColors.primary : AppColors.border,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.border,
                           width: isSelected ? 3 : 1.5,
                         ),
                         boxShadow: isSelected
-                            ? [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 8)]
+                            ? [
+                                BoxShadow(
+                                    color: AppColors.primary
+                                        .withOpacity(0.3),
+                                    blurRadius: 8)
+                              ]
                             : [],
                       ),
-                      child: isSelected ? const Icon(Icons.check, color: AppColors.primary, size: 18) : null,
+                      child: isSelected
+                          ? const Icon(Icons.check,
+                              color: AppColors.primary, size: 18)
+                          : null,
                     ),
                   );
                 },
@@ -494,9 +574,11 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
               height: 80,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                itemCount: DiaryThemes.byCategory(categories[_selectedCategoryIndex]['category']).length,
+                itemCount: DiaryThemes.byCategory(
+                    categories[_selectedCategoryIndex]['category']).length,
                 itemBuilder: (context, index) {
-                  final theme = DiaryThemes.byCategory(categories[_selectedCategoryIndex]['category'])[index];
+                  final theme = DiaryThemes.byCategory(
+                      categories[_selectedCategoryIndex]['category'])[index];
                   final isSelected = _selectedThemeId == theme.id;
                   return GestureDetector(
                     onTap: () {
@@ -513,65 +595,58 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isSelected ? AppColors.primary : AppColors.border,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.border,
                           width: isSelected ? 3 : 1.5,
                         ),
                         boxShadow: isSelected
-                            ? [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 8)]
+                            ? [
+                                BoxShadow(
+                                    color: AppColors.primary
+                                        .withOpacity(0.3),
+                                    blurRadius: 8)
+                              ]
                             : [],
                         image: theme.assetImage != null
-                            ? DecorationImage(image: AssetImage(theme.assetImage!), fit: BoxFit.cover)
+                            ? DecorationImage(
+                                image: AssetImage(theme.assetImage!),
+                                fit: BoxFit.cover)
                             : null,
                         gradient: theme.assetImage == null
-                            ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: theme.colors)
+                            ? LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: theme.colors)
                             : null,
                       ),
                       child: Stack(
                         children: [
                           if (isSelected)
-                            const Center(child: Icon(Icons.check, color: Colors.white, size: 20)),
+                            const Center(
+                                child: Icon(Icons.check,
+                                    color: Colors.white, size: 20)),
                           if (theme.isPremium && !_isPremium)
                             const Positioned(
                               bottom: 4,
                               right: 4,
-                              child: Text('👑', style: TextStyle(fontSize: 10)),
+                              child: Text('👑',
+                                  style: TextStyle(fontSize: 10)),
                             ),
                           Positioned(
                             bottom: 4,
                             left: 0,
                             right: theme.isPremium ? 16 : 0,
                             child: Text(
-                              theme.name.replaceAll(' ✨', '').replaceAll('👑 ', ''),
+                              theme.name
+                                  .replaceAll(' ✨', '')
+                                  .replaceAll('👑 ', ''),
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: theme.textColor.withOpacity(0.8)),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                            : [],
-                        image: theme.assetImage != null
-                            ? DecorationImage(image: AssetImage(theme.assetImage!), fit: BoxFit.cover)
-                            : null,
-                        gradient: theme.assetImage == null
-                            ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: theme.colors)
-                            : null,
-                      ),
-                      child: Stack(
-                        children: [
-                          if (isSelected) const Center(child: Icon(Icons.check, color: Colors.white, size: 20)),
-                          if (theme.isPremium) const Positioned(bottom: 4, right: 4, child: Text('👑', style: TextStyle(fontSize: 12))),
-                          Positioned(
-                            bottom: 4,
-                            left: 0,
-                            right: theme.isPremium ? 16 : 0,
-                            child: Text(
-                              theme.name.replaceAll(' ✨', '').replaceAll('👑 ', ''),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: theme.textColor.withOpacity(0.8)),
+                              style: TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.textColor
+                                      .withOpacity(0.8)),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -586,7 +661,10 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
           const SizedBox(height: 24),
           Text(
             t['title_optional']!,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _textColor),
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: _textColor),
           ),
           const SizedBox(height: 8),
           TextField(
@@ -594,18 +672,31 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
             style: TextStyle(color: _textColor),
             decoration: InputDecoration(
               hintText: t['title_hint']!,
-              hintStyle: TextStyle(color: _textColor.withOpacity(0.5)),
+              hintStyle:
+                  TextStyle(color: _textColor.withOpacity(0.5)),
               filled: true,
               fillColor: _fieldColor,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide:
+                      const BorderSide(color: AppColors.border)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide:
+                      const BorderSide(color: AppColors.border)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                      color: AppColors.primary, width: 2)),
             ),
           ),
           const SizedBox(height: 16),
           Text(
             t['write_about_day']!,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _textColor),
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: _textColor),
           ),
           const SizedBox(height: 8),
           TextField(
@@ -614,12 +705,22 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
             style: TextStyle(color: _textColor),
             decoration: InputDecoration(
               hintText: t['content_hint']!,
-              hintStyle: TextStyle(color: _textColor.withOpacity(0.5)),
+              hintStyle:
+                  TextStyle(color: _textColor.withOpacity(0.5)),
               filled: true,
               fillColor: _fieldColor,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide:
+                      const BorderSide(color: AppColors.border)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide:
+                      const BorderSide(color: AppColors.border)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                      color: AppColors.primary, width: 2)),
             ),
           ),
         ],
