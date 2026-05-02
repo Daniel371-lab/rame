@@ -37,22 +37,24 @@ class _SplashScreenState extends State<SplashScreen>
 
     Future.delayed(const Duration(seconds: 3), () async {
       if (!mounted) return;
-      final user = FirebaseAuth.instance.currentUser;
       final prefs = await SharedPreferences.getInstance();
       final seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
 
+      if (!seenOnboarding) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+        );
+        return;
+      }
+
+      final user = FirebaseAuth.instance.currentUser;
+
       if (user == null) {
-        if (!seenOnboarding) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-          );
-        } else {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const LoginScreen()),
-          );
-        }
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
         return;
       }
 
