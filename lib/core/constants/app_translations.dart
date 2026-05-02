@@ -488,6 +488,7 @@ const Map<String, Map<String, String>> appTranslations = {
 'donate_dinner': 'Una cena',
 'donate_banquet': 'Un banquete',
 'premium_required': 'Esta función es exclusiva de usuarios Premium. Actualizá tu plan para disfrutarla.',
+'pet_subtitle': 'Elige tu compañero.',
   },
   'en': {
     'language': 'Language',
@@ -977,6 +978,7 @@ const Map<String, Map<String, String>> appTranslations = {
 'donate_dinner': 'A dinner',
 'donate_banquet': 'A banquet',
 'premium_required': 'This feature is exclusive to Premium users. Upgrade your plan to enjoy it.',
+'pet_subtitle': 'Choose your companion.',
   },
   'pt': {
     'language': 'Idioma',
@@ -1466,5 +1468,6 @@ const Map<String, Map<String, String>> appTranslations = {
 'donate_dinner': 'Um jantar',
 'donate_banquet': 'Um banquete',
 'premium_required': 'Este recurso é exclusivo para usuários Premium. Atualize seu plano para aproveitá-lo.',
+'pet_subtitle': 'Escolha seu companheiro.',
   },
 };
