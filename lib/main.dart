@@ -12,9 +12,6 @@ import 'features/dashboard/providers/dashboard_provider.dart';
 import 'features/habits/providers/habit_provider.dart';
 import 'features/goals/providers/goal_provider.dart';
 import 'features/auth/screens/splash_screen.dart';
-import 'features/auth/screens/onboarding_screen.dart';
-import 'features/auth/screens/login_screen.dart';
-import 'features/dashboard/screens/dashboard_screen.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/ad_service.dart';
 import 'core/services/purchase_service.dart';
@@ -26,7 +23,6 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  await FirebaseAuth.instance.authStateChanges().first;
 
   await NotificationService().init();
   await AdService().initialize();
@@ -174,13 +170,7 @@ class RameApp extends StatelessWidget {
                 ? ThemeMode.dark
                 : ThemeMode.light,
             locale: languageProvider.locale,
-            initialRoute: '/splash',
-            routes: {
-              '/splash': (context) => const SplashScreen(),
-              '/onboarding': (context) => const OnboardingScreen(),
-              '/login': (context) => const LoginScreen(),
-              '/home': (context) => const DashboardScreen(),
-            },
+            home: const SplashScreen(),
           );
         },
       ),
