@@ -68,7 +68,8 @@ class _AppDrawerState extends State<AppDrawer> {
     );
   }
   
-  void _showDonateDialog(BuildContext context, Map<String, String> t) {
+  Future<void> _showDonateDialog(BuildContext context, Map<String, String> t) async {
+    final products = await PurchaseService().getProducts();
     final options = [
       {'label': t['donate_coffee']!, 'id': PurchaseService.donateCoffe},
       {'label': t['donate_lunch']!, 'id': PurchaseService.donateLunch},
@@ -97,7 +98,6 @@ class _AppDrawerState extends State<AppDrawer> {
                     onTap: () async {
                       Navigator.pop(context);
                       try {
-                        final products = await PurchaseService().getProducts();
                         final product = products.firstWhere(
                           (p) => p.id == opt['id'],
                         );
@@ -130,24 +130,15 @@ class _AppDrawerState extends State<AppDrawer> {
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          FutureBuilder<List<ProductDetails>>(
-                            future: PurchaseService().getProducts(),
-                            builder: (context, snapshot) {
-                              final price = snapshot.data
-                                  ?.firstWhere(
-                                    (p) => p.id == opt['id'],
-                                    orElse: () => snapshot.data!.first,
-                                  )
-                                  .price ?? '';
-                              return Text(
-                                price,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
-                                ),
-                              );
-                            },
+                          Text(
+                            products.where((p) => p.id == opt['id']).isNotEmpty
+                                ? products.firstWhere((p) => p.id == opt['id']).price
+                                : '',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ],
                       ),
