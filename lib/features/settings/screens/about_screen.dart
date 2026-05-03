@@ -53,7 +53,7 @@ class AboutScreen extends StatelessWidget {
                   const SizedBox(height: 24),
                   Container(height: 1, color: AppColors.border),
                   const SizedBox(height: 24),
-                  _InfoRow(label: t['version']!, value: '1.0.1'),
+                  _InfoRow(label: t['version']!, value: '1.0.2'),
                   const SizedBox(height: 12),
                   _InfoRow(label: t['developed_by']!, value: 'JPLABS'),
                   const SizedBox(height: 12),
