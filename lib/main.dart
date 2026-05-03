@@ -17,6 +17,7 @@ import 'features/auth/screens/login_screen.dart';
 import 'features/dashboard/screens/dashboard_screen.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/ad_service.dart';
+import 'core/services/purchase_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,7 @@ void main() async {
 
   await NotificationService().init();
   await AdService().initialize();
+  PurchaseService().initialize();
   await AdService().loadInterstitial();
   await AdService().loadRewarded();
   await _checkAutoDiaryDelete();

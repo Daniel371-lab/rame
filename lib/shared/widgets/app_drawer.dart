@@ -68,10 +68,10 @@ class _AppDrawerState extends State<AppDrawer> {
   
   void _showDonateDialog(BuildContext context, Map<String, String> t) {
     final options = [
-      {'label': t['donate_coffee']!, 'amount': '1', 'url': 'https://jplabs.com/donar?amount=1'},
-      {'label': t['donate_lunch']!, 'amount': '5', 'url': 'https://jplabs.com/donar?amount=5'},
-      {'label': t['donate_dinner']!, 'amount': '10', 'url': 'https://jplabs.com/donar?amount=10'},
-      {'label': t['donate_banquet']!, 'amount': '20', 'url': 'https://jplabs.com/donar?amount=20'},
+      {'label': t['donate_coffee']!, 'amount': '\$1', 'id': PurchaseService.donateCoffe},
+      {'label': t['donate_lunch']!, 'amount': '\$5', 'id': PurchaseService.donateLunch},
+      {'label': t['donate_dinner']!, 'amount': '\$10', 'id': PurchaseService.donateDinner},
+      {'label': t['donate_banquet']!, 'amount': '\$20', 'id': PurchaseService.donateBanquet},
     ];
 
     showDialog(
@@ -94,7 +94,12 @@ class _AppDrawerState extends State<AppDrawer> {
                   child: GestureDetector(
                     onTap: () async {
                       Navigator.pop(context);
-                      await _launchUrl(context, opt['url']!);
+                      final products = await PurchaseService().getProducts();
+                      final product = products.firstWhere(
+                        (p) => p.id == opt['id'],
+                        orElse: () => throw Exception('Producto no encontrado'),
+                      );
+                      await PurchaseService().buyDonation(product);
                     },
                     child: Container(
                       width: double.infinity,
@@ -479,11 +484,21 @@ class _AppDrawerState extends State<AppDrawer> {
                   _DrawerItem(
                     icon: Icons.workspace_premium_outlined,
                     title: t['get_premium']!,
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(t['premium_soon']!)),
-                      );
+                      final products = await PurchaseService().getProducts();
+                      try {
+                        final product = products.firstWhere(
+                          (p) => p.id == PurchaseService.premiumId,
+                        );
+                        await PurchaseService().buyProduct(product);
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(t['premium_soon']!)),
+                          );
+                        }
+                      }
                     },
                   ),
                   const Divider(indent: 16, endIndent: 16),
