@@ -14,6 +14,7 @@ import '../../features/settings/screens/notifications_screen.dart';
 import '../../core/services/ad_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../core/services/purchase_service.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
