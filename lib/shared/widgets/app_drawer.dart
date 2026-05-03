@@ -15,6 +15,7 @@ import '../../core/services/ad_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/purchase_service.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
