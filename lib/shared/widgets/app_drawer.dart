@@ -69,12 +69,12 @@ class _AppDrawerState extends State<AppDrawer> {
   
   void _showDonateDialog(BuildContext context, Map<String, String> t) {
     final options = [
-      {'label': t['donate_coffee']!, 'amount': '\$1', 'id': PurchaseService.donateCoffe},
-      {'label': t['donate_lunch']!, 'amount': '\$5', 'id': PurchaseService.donateLunch},
-      {'label': t['donate_dinner']!, 'amount': '\$10', 'id': PurchaseService.donateDinner},
-      {'label': t['donate_banquet']!, 'amount': '\$20', 'id': PurchaseService.donateBanquet},
+      {'label': t['donate_coffee']!, 'id': PurchaseService.donateCoffe},
+      {'label': t['donate_lunch']!, 'id': PurchaseService.donateLunch},
+      {'label': t['donate_dinner']!, 'id': PurchaseService.donateDinner},
+      {'label': t['donate_banquet']!, 'id': PurchaseService.donateBanquet},
     ];
-
+	
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -95,12 +95,19 @@ class _AppDrawerState extends State<AppDrawer> {
                   child: GestureDetector(
                     onTap: () async {
                       Navigator.pop(context);
-                      final products = await PurchaseService().getProducts();
-                      final product = products.firstWhere(
-                        (p) => p.id == opt['id'],
-                        orElse: () => throw Exception('Producto no encontrado'),
-                      );
-                      await PurchaseService().buyDonation(product);
+                      try {
+                        final products = await PurchaseService().getProducts();
+                        final product = products.firstWhere(
+                          (p) => p.id == opt['id'],
+                        );
+                        await PurchaseService().buyDonation(product);
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('No se pudo procesar el pago')),
+                          );
+                        }
+                      }
                     },
                     child: Container(
                       width: double.infinity,
@@ -122,13 +129,24 @@ class _AppDrawerState extends State<AppDrawer> {
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          Text(
-                            '\$${opt['amount']}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
-                            ),
+                          FutureBuilder<List<ProductDetails>>(
+                            future: PurchaseService().getProducts(),
+                            builder: (context, snapshot) {
+                              final price = snapshot.data
+                                  ?.firstWhere(
+                                    (p) => p.id == opt['id'],
+                                    orElse: () => snapshot.data!.first,
+                                  )
+                                  .price ?? '';
+                              return Text(
+                                price,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ),
