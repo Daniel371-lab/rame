@@ -13,6 +13,7 @@ import '../../features/settings/screens/privacy_screen.dart';
 import '../../features/settings/screens/notifications_screen.dart';
 import '../../core/services/ad_service.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});
@@ -572,14 +573,9 @@ class _AppDrawerState extends State<AppDrawer> {
     }
 }
   Future<void> _shareApp(BuildContext context) async {
-    const text =
-        '¡Organizá tu vida con Ramé! Descargala en https://play.google.com/store/apps/details?id=com.jplabs.rameof';
-    await Clipboard.setData(const ClipboardData(text: text));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enlace copiado al portapapeles 📋')),
-      );
-    }
+    await Share.share(
+      '¡Organizá tu vida con Ramé! Descargala en https://play.google.com/store/apps/details?id=com.jplabs.rameof',
+    );
   }
 }
 
