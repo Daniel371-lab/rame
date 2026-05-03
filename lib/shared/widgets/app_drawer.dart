@@ -96,11 +96,12 @@ class _AppDrawerState extends State<AppDrawer> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: GestureDetector(
                     onTap: () async {
-                      Navigator.pop(context);
                       try {
                         final product = products.firstWhere(
                           (p) => p.id == opt['id'],
                         );
+                        Navigator.pop(context);
+                        await Future.delayed(const Duration(milliseconds: 300));
                         await PurchaseService().buyDonation(product);
                       } catch (e) {
                         if (context.mounted) {

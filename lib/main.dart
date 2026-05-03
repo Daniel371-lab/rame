@@ -18,11 +18,14 @@ import 'features/dashboard/screens/dashboard_screen.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/ad_service.dart';
 import 'core/services/purchase_service.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   await FirebaseAuth.instance.authStateChanges().first;
 
   await NotificationService().init();

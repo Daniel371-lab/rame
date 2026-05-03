@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../home_screen.dart';
+import 'login_screen.dart';
+import 'app_lock_screen.dart';
+import 'onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -42,14 +46,28 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (!seenOnboarding) {
       if (!mounted) return;
-      Navigator.pushReplacementNamed(context, '/onboarding');
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      );
       return;
     }
 
-    final user = FirebaseAuth.instance.currentUser;
+    final user = await FirebaseAuth.instance
+        .authStateChanges()
+        .first
+        .timeout(
+          const Duration(seconds: 5),
+          onTimeout: () => null,
+        );
+
+    if (!mounted) return;
 
     if (user == null) {
-      Navigator.pushReplacementNamed(context, '/login');
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
       return;
     }
 
@@ -57,9 +75,15 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     if (appLockEnabled) {
-      Navigator.pushReplacementNamed(context, '/app_lock');
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const AppLockScreen()),
+      );
     } else {
-      Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
     }
   }
 
